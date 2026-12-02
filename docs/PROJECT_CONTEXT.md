@@ -33,7 +33,7 @@ Published Storyline output cannot be meaningfully edited, so without the source 
 ## 4. Decision status
 
 - **Proposed:** rebuild all fourteen sessions from scratch in React, hosted on Cloudflare, with a git-based CMS for GWEP editors, maintained by OSS. The proposal went to the GWEP contacts in November 2026.
-- **Not yet approved.** The first prototype is meant to show the idea at the GWEP meeting on **Monday, November 23, 2026**.
+- **Not yet approved.** The M0 prototype was demonstrated at the GWEP meeting on **Monday, November 23, 2026**. No formal decision on the rebuild has been recorded yet.
 - Efforts to recover access from the original developer continue in parallel. Recovery would help (original audio and images, the domain) but the rebuild does not depend on it.
 - The existing Scope of Work (SOW) was written for fixing the Storyline modules. If GWEP approves the rebuild, the SOW will be amended. Code must not assume anything about money or contracts.
 
@@ -164,7 +164,7 @@ Source: the signed Scope of Work, Deliverable #7, which quotes GWEP's `orientati
 
 Each prompt is a `reveal` slide that pairs an image with an answer; the answer appears only when the facilitator activates the Reveal control. In M0, both the image and the answer are placeholders and are clearly labeled as placeholders.
 
-Note: Mathew will ask GWEP to confirm whether prompt 1 is missing a final "in". M0 keeps the supplied wording above.
+Note: Mathew will ask GWEP to confirm whether prompt 1 is missing a final "in". Not yet confirmed (November 25, 2026), so the supplied wording above stays unchanged.
 
 ## 11. Open questions sent to GWEP (answers requested by November 20, 2026)
 
@@ -179,6 +179,12 @@ Note: Mathew will ask GWEP to confirm whether prompt 1 is missing a final "in". 
 9. Branding (SLU or GWEP logos, colors, site name).
 10. What the mid-December prototype must show to count as a success.
 
+No answers had been recorded by November 25, 2026. Also still pending after the November 23 demo:
+
+- Formal approval of the rebuild.
+- Who edits content, and who reviews changes before they go live.
+- Who supplies the approved Orientation images, answers and audio, and confirms the rights to use them.
+
 Until answers arrive, follow the assumptions in section 6 and keep choices easy to change.
 
 ## 12. Constraints
@@ -192,11 +198,13 @@ Until answers arrive, follow the assumptions in section 6 and keep choices easy 
 
 | Milestone | Target date | Scope |
 | --- | --- | --- |
-| M0: Demo prototype | Monday, November 23, 2026 | Session list, session player, core slide types, Orientation session with placeholder media, CMS editing shown locally |
+| M0: Demo prototype | Monday, November 23, 2026 (done: demonstrated that day) | Session list, session player, core slide types, Orientation session with placeholder media, CMS editing shown locally |
 | M1: MVP | Mid-December 2026 (by December 18) | Deployed on Cloudflare, CMS with editor login, Orientation complete with the four new slides, shared slides finished, accessibility checks passing in CI |
 | M2: All sessions | End of February 2027 | Remaining thirteen sessions, all corrections built in, GWEP review of each session |
 | M3: Launch | March 2027 | Accessibility review, testing with facilitators, editor training, operations handbook, switch to the new address |
 | Handover | Before May 2027 | Documentation complete so other OSS developers can take over |
+
+M1 target for December 18: one deployed, GWEP-approved Orientation session and one verified staff editing workflow.
 
 Status reports go to GWEP every Friday before the biweekly Monday meetings (starting November 23, 2026).
 
