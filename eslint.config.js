@@ -8,6 +8,7 @@ export default tseslint.config(
       "dist/",
       "dist-request-fixture/",
       ".vite/",
+      ".wrangler/",
       "coverage/",
       "test-results/",
       "playwright-report/",

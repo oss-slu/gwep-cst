@@ -5,14 +5,17 @@ on:
   push:
     branches: [main]
 
-# Read-only token for every job. No job uses secrets, and pull requests
-# from forks run with the same read-only token.
+# Read-only token for every job. Only the deploy job uses a secret (the
+# Cloudflare deploy token), and it never runs for pull requests from forks or
+# from Dependabot, which GitHub runs without repository secrets anyway.
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run. Runs on main are never
+# cancelled, so a staging deploy always finishes.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -46,6 +49,12 @@ jobs:
       - run: npm run test:timezones
       - run: npm run build
       - run: npm run check:bundle
+      # The deploy job publishes exactly this tested build.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/
+          retention-days: 3
 
   e2e:
     name: e2e
@@ -148,3 +157,87 @@ jobs:
       # added while resolving a merge conflict is found too.
       - name: Scan the full git history, including merge commits
         run: ./gitleaks git --redact --no-banner --exit-code 1 --log-opts="--full-history --all -m" .
+
+  # Staging (#43): a push to main deploys https://gwep-cst.<subdomain>.workers.dev;
+  # a pull request from this repository gets its own preview address. Only
+  # after every check, end-to-end test and Lighthouse budget passes. See the
+  # README's "Staging deployment" section for setup and rollback.
+  deploy:
+    name: deploy
+    needs: [checks, e2e, lighthouse]
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # One deploy per branch at a time.
+    concurrency:
+      group: deploy-${{ github.ref }}
+      cancel-in-progress: false
+    # The token itself is given only to the two wrangler steps, never to
+    # npm ci (whose install scripts run third-party code) or the checks.
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      # Until the token and the two variables are set (README), say so and
+      # skip the remaining steps instead of failing.
+      - name: Check the deploy settings
+        id: settings
+        run: |
+          if [ "$HAS_TOKEN" != "true" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$WORKERS_SUBDOMAIN" ]; then
+            echo "::notice::Not deployed: set the CLOUDFLARE_API_TOKEN secret and the CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_WORKERS_SUBDOMAIN variables (README, Staging deployment)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.settings.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.settings.outputs.ready == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist/
+      - name: Deploy staging
+        if: steps.settings.outputs.ready == 'true' && github.event_name == 'push'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          ./node_modules/.bin/wrangler deploy
+          echo "SITE_URL=https://gwep-cst.${WORKERS_SUBDOMAIN}.workers.dev" >> "$GITHUB_ENV"
+      - name: Upload a preview
+        if: steps.settings.outputs.ready == 'true' && github.event_name == 'pull_request'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ALIAS: pr-${{ github.event.pull_request.number }}
+        run: |
+          ./node_modules/.bin/wrangler versions upload --preview-alias "$ALIAS"
+          echo "SITE_URL=https://${ALIAS}-gwep-cst.${WORKERS_SUBDOMAIN}.workers.dev" >> "$GITHUB_ENV"
+      - name: Check the deployment
+        if: steps.settings.outputs.ready == 'true'
+        run: |
+          echo "Deployed to $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+          npm run check:deployment -- "$SITE_URL"
+      # Budgets on the real network: the home page and a deep link to a slide
+      # with a picture (#28).
+      - name: Lighthouse on staging
+        if: steps.settings.outputs.ready == 'true' && github.event_name == 'push'
+        run: npm run check:lighthouse -- "$SITE_URL/" "$SITE_URL/sessions/orientation/landmark-state"
+      - if: always() && steps.settings.outputs.ready == 'true' && github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staging-lighthouse-reports
+          path: lighthouse-reports/
+          retention-days: 14

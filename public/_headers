@@ -7,6 +7,8 @@
 # only: no other origin and no 'unsafe-eval'. It needs inline styles, and
 # blob: and data: for picture previews and uploads. Production sign-in will
 # add the GitHub API to connect-src (M1).
+# X-Robots-Tag keeps staging and pull request previews out of search engines.
+# Remove it when the site launches at its public address (M3).
 
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
@@ -16,6 +18,7 @@
   Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
+  X-Robots-Tag: noindex
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
