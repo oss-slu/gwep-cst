@@ -7,6 +7,7 @@ import {
   deploymentOrigin,
   firstScript,
   headerProblems,
+  MISSING_ASSETS,
   pagePaths,
   REDIRECTS,
   UNKNOWN_PATH,
@@ -21,6 +22,12 @@ type Fake = (path: string) => Response;
 
 /** A deployment that behaves the way Cloudflare does with this repository. */
 const healthy: Fake = (path) => {
+  if (MISSING_ASSETS.includes(path)) {
+    return new Response("Not found\n", {
+      status: 404,
+      headers: { "cache-control": "no-store" },
+    });
+  }
   const headers = new Headers(effectiveHeaders(rules, path));
   const target = REDIRECTS[path];
   if (target !== undefined) {
@@ -140,6 +147,7 @@ describe("checkDeployment", () => {
       SCRIPT,
       "/admin",
       "/admin/index.html",
+      ...MISSING_ASSETS,
     ]);
   });
 
@@ -196,6 +204,22 @@ describe("checkDeployment", () => {
     );
     expect(await checkDeployment(BASE, rules, pages, fetchPage)).toEqual([
       `${SCRIPT}: status 200 "text/html; charset=utf-8", expected 200 JavaScript`,
+    ]);
+  });
+
+  it("reports a missing built file answered with the app page and a long cache", async () => {
+    const { fetchPage } = serve((path) =>
+      path === MISSING_ASSETS[0]
+        ? new Response("<!doctype html>", {
+            headers: {
+              "content-type": "text/html",
+              "cache-control": "public, max-age=31536000, immutable",
+            },
+          })
+        : healthy(path),
+    );
+    expect(await checkDeployment(BASE, rules, pages, fetchPage)).toEqual([
+      `${String(MISSING_ASSETS[0])}: status 200, cache "public, max-age=31536000, immutable", expected 404, cache "no-store"`,
     ]);
   });
 

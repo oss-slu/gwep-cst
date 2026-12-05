@@ -148,11 +148,12 @@ Security headers live in `public/_headers` (Cloudflare format). `/admin` keeps e
 
 ## Staging deployment
 
-The site is deployed to Cloudflare Workers as static files only (`wrangler.jsonc`), on the organisation-owned Cloudflare account. Nothing is deployed until `checks`, `e2e` and `lighthouse` pass.
+The site is deployed to Cloudflare Workers as static files (`wrangler.jsonc`), on the organisation-owned Cloudflare account. Nothing is deployed until `checks`, `e2e` and `lighthouse` pass.
 
 - **Staging:** every push to `main` deploys `https://gwep-cst.<subdomain>.workers.dev`, then checks it and runs Lighthouse on the home page and a deep link.
 - **Previews:** each pull request from this repository gets `https://pr-<number>-gwep-cst.<subdomain>.workers.dev`, checked the same way. Pull requests from forks and Dependabot are not deployed.
 - **Not in search engines:** every page sends `X-Robots-Tag: noindex` (`public/_headers`). Remove it when the site launches at its public address (M3).
+- **One small Worker:** `worker/index.ts` runs only for `/assets/` and `/admin/assets/`. Existing files pass through unchanged; a missing one gets a 404 that is never cached, instead of the app page with a one-year cache. Its requests count against the free plan's 100,000 a day; browsers cache built files for a year, so only first downloads count.
 - **Not deployed yet:** editor sign-in (#44). On staging, `/admin` loads but can only work with a folder on the visitor's own computer.
 
 ### One-time setup (an account administrator)
@@ -165,7 +166,7 @@ Until all three are set, the `deploy` job says so and skips.
 
 ### Checking a deployment
 
-`npm run check:deployment -- https://gwep-cst.<subdomain>.workers.dev` checks every Orientation deep link, an unknown address (the app's own "not found" page), the editor, a built script, the headers each path should get from `public/_headers`, and that `/admin` and `/admin/index.html` redirect to `/admin/` with status 307. To try the same against Cloudflare's local emulator: `npm run build`, then `./node_modules/.bin/wrangler dev --port 8790`, then check `http://127.0.0.1:8790`.
+`npm run check:deployment -- https://gwep-cst.<subdomain>.workers.dev` checks every Orientation deep link, an unknown address (the app's own "not found" page), the editor, a built script, the headers each path should get from `public/_headers`, that `/admin` and `/admin/index.html` redirect to `/admin/` with status 307, and that a missing file under `/assets/` or `/admin/assets/` is an uncached 404. To try the same against Cloudflare's local emulator: `npm run build`, then `./node_modules/.bin/wrangler dev --port 8790`, then check `http://127.0.0.1:8790`.
 
 ### Rolling back
 
