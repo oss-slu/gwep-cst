@@ -14,6 +14,10 @@ const PORT = 4174;
 const LOCAL_URL = `http://localhost:${String(PORT)}/`;
 const deployedUrls = process.argv.slice(2);
 const RUNS = 3;
+// A run that crashes (no report, or a report without the metrics) is tried
+// again, up to this many attempts. A run that measures a page over budget is
+// never retried: the median of three decides.
+const ATTEMPTS = 3;
 const STARTUP_TIMEOUT_MS = 30_000;
 const REPORT_DIR = "lighthouse-reports";
 const BIN = join("node_modules", ".bin");
@@ -49,16 +53,54 @@ async function lighthouseRun(url, page, index) {
     REPORT_DIR,
     `${page === 1 ? "" : `page-${String(page)}-`}run-${String(index)}.json`,
   );
-  await run(join(BIN, "lighthouse"), [
-    url,
-    "--only-categories=performance,accessibility",
-    "--output=json",
-    `--output-path=${outputPath}`,
-    "--chrome-flags=--headless=new",
-    "--quiet",
-  ]);
+  try {
+    await run(join(BIN, "lighthouse"), [
+      url,
+      "--only-categories=performance,accessibility",
+      "--output=json",
+      `--output-path=${outputPath}`,
+      "--chrome-flags=--headless=new",
+      "--quiet",
+    ]);
+  } catch (error) {
+    // Lighthouse explains itself on its last line of error output.
+    const reason = String(error?.stderr ?? "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line !== "")
+      .pop();
+    throw new Error(
+      `Run ${String(index)}: Lighthouse failed: ${reason ?? String(error)}`,
+      { cause: error },
+    );
+  }
   const report = JSON.parse(readFileSync(outputPath, "utf8"));
+  if (report.runtimeError !== undefined) {
+    throw new Error(
+      `Run ${String(index)}: Lighthouse could not measure the page: ${String(report.runtimeError.code)} ${String(report.runtimeError.message ?? "")}`.trim(),
+    );
+  }
   return readMetrics(report, `Run ${String(index)}`);
+}
+
+/** One measured run, trying again if Lighthouse itself fails. */
+async function measuredRun(url, page, index) {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await lighthouseRun(url, page, index);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      if (attempt >= ATTEMPTS) {
+        throw new Error(
+          `${url}: run ${String(index)} failed ${String(ATTEMPTS)} times; last: ${reason}`,
+          { cause: error },
+        );
+      }
+      console.warn(
+        `${url}: run ${String(index)} attempt ${String(attempt)} failed (${reason.split("\n")[0] ?? reason}); trying again.`,
+      );
+    }
+  }
 }
 
 function report(results) {
@@ -91,7 +133,7 @@ async function checkPages(urls) {
     console.log(`\n${url}`);
     const results = [];
     for (let index = 1; index <= RUNS; index += 1) {
-      results.push(await lighthouseRun(url, page + 1, index));
+      results.push(await measuredRun(url, page + 1, index));
     }
     passed = report(results) && passed;
   }

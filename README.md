@@ -174,7 +174,7 @@ Until all three are set, the `deploy` job says so and skips.
 
 ### Checking a deployment
 
-`npm run check:deployment -- https://gwep-cst.<subdomain>.workers.dev` checks every Orientation deep link, an unknown address (the app's own "not found" page), the editor, a built script, the headers each path should get from `public/_headers`, that `/admin` and `/admin/index.html` redirect to `/admin/` with status 307, and that a missing file under `/assets/` or `/admin/assets/` is an uncached 404. To try the same against Cloudflare's local emulator: `npm run build`, then `./node_modules/.bin/wrangler dev --port 8790`, then check `http://127.0.0.1:8790`.
+`npm run check:deployment -- https://gwep-cst.<subdomain>.workers.dev` checks every Orientation deep link, an unknown address (the app's own "not found" page), the editor, a built script, the headers each path should get from `public/_headers`, that `/admin` and `/admin/index.html` redirect to `/admin/` with status 307, and that a missing file under `/assets/` or `/admin/assets/` is an uncached 404. When `dist/` holds the deployed build, as in CI, it first waits up to 90 s until the site serves that build, so it never checks the previous deployment. `check:lighthouse` tries a run again (up to three attempts) only when Lighthouse itself fails, printing why; a page over budget is never retried. To try the same against Cloudflare's local emulator: `npm run build`, then `./node_modules/.bin/wrangler dev --port 8790`, then check `http://127.0.0.1:8790`.
 
 ### Rolling back
 

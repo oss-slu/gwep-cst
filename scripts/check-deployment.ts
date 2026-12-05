@@ -4,16 +4,18 @@
 // - every response has the headers public/_headers gives its path, including
 //   the noindex header that keeps staging and previews out of search engines;
 // - a built script loads as JavaScript with its long-term cache header;
+// - with dist/ present, the site serves that build before anything is checked;
 // - /admin and /admin/index.html redirect to /admin/ with status 307;
 // - a missing file under /assets/ or /admin/assets/ is a 404 that is never
 //   cached (worker/index.ts).
 // Usage: node scripts/check-deployment.ts https://gwep-cst.<subdomain>.workers.dev
 // Only staging, pull request previews and the local emulator are accepted.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { parseHeadersFile } from "./headers.ts";
 import {
   checkDeployment,
   deploymentOrigin,
+  firstScript,
   MISSING_ASSETS,
   pagePaths,
   REDIRECTS,
@@ -39,20 +41,37 @@ const pages = pagePaths(
   orientation.slides.map((slide) => slide.id),
 );
 
-// A new deployment can take a few seconds to reach every Cloudflare location.
+// A new deployment can take a few seconds to reach every Cloudflare location,
+// and until then the old version still answers. With the build that was
+// deployed in dist/ (as in CI), wait until the site serves that build: its
+// home page loads the same built script. Otherwise wait for any answer.
+const BUILD = "dist/index.html";
+const expected = existsSync(BUILD)
+  ? firstScript(readFileSync(BUILD, "utf8"))
+  : undefined;
 const deadline = Date.now() + READY_TIMEOUT_MS;
+let served: string | undefined;
 for (;;) {
-  const status = await fetch(base).then(
-    (response) => response.status,
-    () => 0,
-  );
-  if (status === 200) break;
+  const response = await fetch(base).catch(() => undefined);
+  if (response?.status === 200) {
+    served = firstScript(await response.text());
+    if (expected === undefined || served === expected) break;
+  }
   if (Date.now() > deadline) {
-    console.error(`check-deployment: ${base} did not answer 200 in time.`);
+    console.error(
+      expected === undefined || response?.status !== 200
+        ? `check-deployment: ${base} did not answer 200 in time.`
+        : `check-deployment: ${base} still serves ${String(served)}, not this build's ${expected}, after ${String(READY_TIMEOUT_MS / 1000)} s.`,
+    );
     process.exit(1);
   }
   await new Promise((resolve) => setTimeout(resolve, 3000));
 }
+console.log(
+  expected === undefined
+    ? `check-deployment: ${base} answers (no local build to compare with).`
+    : `check-deployment: ${base} serves this build (${expected}).`,
+);
 
 const problems = await checkDeployment(base, rules, pages);
 
