@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { effectiveHeaders, parseHeadersFile } from "../../scripts/headers.ts";
 import {
   checkDeployment,
+  deploymentOrigin,
   firstScript,
   headerProblems,
   pagePaths,
@@ -47,6 +48,44 @@ function serve(fake: Fake) {
   };
   return { requested, fetchPage };
 }
+
+describe("deploymentOrigin", () => {
+  it("accepts staging, previews and the local emulator", () => {
+    expect(deploymentOrigin("https://gwep-cst.gwep-oss.workers.dev")).toBe(
+      "https://gwep-cst.gwep-oss.workers.dev",
+    );
+    expect(
+      deploymentOrigin("https://pr-48-gwep-cst.gwep-oss.workers.dev/"),
+    ).toBe("https://pr-48-gwep-cst.gwep-oss.workers.dev");
+    expect(deploymentOrigin("http://127.0.0.1:8790")).toBe(
+      "http://127.0.0.1:8790",
+    );
+    expect(deploymentOrigin("http://localhost:8790/")).toBe(
+      "http://localhost:8790",
+    );
+  });
+
+  it("refuses every other address", () => {
+    for (const address of [
+      "",
+      "not a url",
+      "https://example.com",
+      "https://other-app.gwep-oss.workers.dev",
+      "https://gwep-cst.gwep-oss.workers.dev.example.com",
+      "http://gwep-cst.gwep-oss.workers.dev",
+      "https://gwep-cst.gwep-oss.workers.dev:8443",
+      "https://user:pass@gwep-cst.gwep-oss.workers.dev",
+      "https://gwep-cst.gwep-oss.workers.dev/sessions",
+      "https://gwep-cst.gwep-oss.workers.dev/?x=1",
+      "https://127.0.0.1:8790",
+      "http://169.254.169.254",
+      "http://10.0.0.1:8790",
+      "file:///etc/passwd",
+    ]) {
+      expect(deploymentOrigin(address), address).toBe(undefined);
+    }
+  });
+});
 
 describe("pagePaths", () => {
   it("lists the home page, the session, each slide, an unknown address and the editor", () => {
@@ -102,6 +141,14 @@ describe("checkDeployment", () => {
       "/admin",
       "/admin/index.html",
     ]);
+  });
+
+  it("requests nothing from an address that is not this site", async () => {
+    const { requested, fetchPage } = serve(healthy);
+    expect(
+      await checkDeployment("http://169.254.169.254", rules, pages, fetchPage),
+    ).toEqual(["http://169.254.169.254: not a deployment of this site"]);
+    expect(requested).toEqual([]);
   });
 
   it("reports a deep link that does not load", async () => {

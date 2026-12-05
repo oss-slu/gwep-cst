@@ -7,16 +7,23 @@
 // - /admin and /admin/index.html redirect to /admin/ with status 307.
 // It also reports, without failing, what a missing /assets/ file returns.
 // Usage: node scripts/check-deployment.ts https://gwep-cst.<subdomain>.workers.dev
+// Only staging, pull request previews and the local emulator are accepted.
 import { readFileSync } from "node:fs";
 import { parseHeadersFile } from "./headers.ts";
-import { checkDeployment, pagePaths, REDIRECTS } from "./deployment-checks.ts";
+import {
+  checkDeployment,
+  deploymentOrigin,
+  pagePaths,
+  REDIRECTS,
+} from "./deployment-checks.ts";
 
 const READY_TIMEOUT_MS = 90_000;
 
-const base = process.argv[2];
-if (base === undefined || !/^https?:\/\/[^/]+\/?$/.test(base)) {
+const base = deploymentOrigin(process.argv[2] ?? "");
+if (base === undefined) {
   console.error(
-    "Usage: node scripts/check-deployment.ts https://gwep-cst.<subdomain>.workers.dev",
+    "Usage: node scripts/check-deployment.ts https://gwep-cst.<subdomain>.workers.dev\n" +
+      "Only this site's staging and preview addresses on workers.dev, or the local emulator at http://127.0.0.1:<port>, are accepted.",
   );
   process.exit(2);
 }

@@ -16,6 +16,39 @@ export const REDIRECT_STATUS = 307;
 
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
+/** Staging (gwep-cst.<subdomain>.workers.dev) and previews (pr-<n>-gwep-cst...). */
+const DEPLOYED_HOST =
+  /^(?:pr-\d{1,6}-)?gwep-cst\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.workers\.dev$/;
+const LOCAL_HOSTS: ReadonlySet<string> = new Set(["127.0.0.1", "localhost"]);
+
+/**
+ * The origin to check, or undefined if `address` is not one of this site's
+ * own deployments: https staging or a preview on workers.dev, or Cloudflare's
+ * local emulator over http. Refusing any other address keeps the checker from
+ * sending requests wherever a command line points it.
+ */
+export function deploymentOrigin(address: string): string | undefined {
+  if (!URL.canParse(address)) return undefined;
+  const url = new URL(address);
+  if (url.username !== "" || url.password !== "") return undefined;
+  if (url.pathname !== "/" || url.search !== "" || url.hash !== "") {
+    return undefined;
+  }
+  if (
+    url.protocol === "https:" &&
+    url.port === "" &&
+    DEPLOYED_HOST.test(url.hostname)
+  ) {
+    return `https://${url.hostname}`;
+  }
+  if (url.protocol === "http:" && LOCAL_HOSTS.has(url.hostname)) {
+    return url.port === ""
+      ? `http://${url.hostname}`
+      : `http://${url.hostname}:${url.port}`;
+  }
+  return undefined;
+}
+
 /** Every address that must answer 200 with an HTML page. */
 export function pagePaths(sessionSlug: string, slideIds: readonly string[]) {
   return [
@@ -48,15 +81,17 @@ export function firstScript(html: string): string | undefined {
 }
 
 /**
- * Checks a deployment at `base` and returns every problem found, each
+ * Checks a deployment at `address` and returns every problem found, each
  * starting with the path it concerns. An empty list means it passed.
  */
 export async function checkDeployment(
-  base: string,
+  address: string,
   rules: readonly HeaderRule[],
   pages: readonly string[],
   fetchPage: Fetch = fetch,
 ): Promise<string[]> {
+  const base = deploymentOrigin(address);
+  if (base === undefined) return [`${address}: not a deployment of this site`];
   const problems: string[] = [];
   const get = (path: string) =>
     fetchPage(new URL(path, base).href, { redirect: "manual" });
