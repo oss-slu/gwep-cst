@@ -3,9 +3,11 @@ import { execFile } from "node:child_process";
 import {
   chmod,
   copyFile,
+  cp,
   mkdir,
   mkdtemp,
   readdir,
+  readFile,
   rm,
   symlink,
   writeFile,
@@ -160,6 +162,44 @@ describe("validate-content", () => {
       expect(result.code).toBe(1);
       expect(result.stderr).toContain(
         "content/catalog.json: sessions: The catalog must list all 14 sessions",
+      );
+    });
+  });
+
+  it("reads picture sizes from the files and explains pictures that cannot be used", async () => {
+    await inTempProject(async (project) => {
+      // The real Orientation content and its pictures.
+      for (const folder of ["content", "public/media/orientation"]) {
+        await cp(folder, join(project, folder), { recursive: true });
+      }
+      expect((await runValidator(project)).code).toBe(0);
+
+      const file = join(project, SESSIONS, "orientation.json");
+      const session = JSON.parse(await readFile(file, "utf8")) as {
+        slides: { image?: Record<string, unknown> }[];
+      };
+      const [first, second] = session.slides.flatMap((slide, index) =>
+        slide.image === undefined ? [] : [{ slide, index }],
+      );
+      if (first?.slide.image === undefined || second?.slide.image === undefined)
+        throw new Error("Orientation needs two pictures for this test");
+      first.slide.image.width = 1200;
+      first.slide.image.variants = [];
+      second.slide.image.src = "/media/orientation/missing.png";
+      await writeFile(file, JSON.stringify(session));
+
+      const result = await runValidator(project);
+      expect(result.code).toBe(1);
+      const at = (index: number) =>
+        `${SESSIONS}/orientation.json: slides[${String(index)}].image`;
+      expect(result.stderr).toContain(
+        `${at(first.index)}.width: Remove "width": picture sizes and smaller copies now come from the picture file`,
+      );
+      expect(result.stderr).toContain(
+        `${at(first.index)}.variants: Remove "variants": picture sizes and smaller copies now come from the picture file`,
+      );
+      expect(result.stderr).toContain(
+        `${at(second.index)}.src: /media/orientation/missing.png could not be read as a picture. Upload it again as a JPEG, PNG, WebP or AVIF file`,
       );
     });
   });

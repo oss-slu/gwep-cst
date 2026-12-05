@@ -84,19 +84,7 @@
       "prompt": "What state is the famous landmark located?",
       "image": {
         "src": "/media/orientation/placeholder-1.png",
-        "alt": "Placeholder picture 1 for the famous landmark question about its state. GWEP will supply the real photograph.",
-        "width": 1200,
-        "height": 900,
-        "variants": [
-          {
-            "src": "/media/orientation/placeholder-1-800.png",
-            "width": 800
-          },
-          {
-            "src": "/media/orientation/placeholder-1-400.png",
-            "width": 400
-          }
-        ]
+        "alt": "Placeholder picture 1 for the famous landmark question about its state. GWEP will supply the real photograph."
       },
       "answer": "Placeholder answer: GWEP will supply the real answer."
     },
@@ -107,19 +95,7 @@
       "prompt": "The famous landmark is located in what country?",
       "image": {
         "src": "/media/orientation/placeholder-2.png",
-        "alt": "Placeholder picture 2 for the famous landmark question about its country. GWEP will supply the real photograph.",
-        "width": 1200,
-        "height": 900,
-        "variants": [
-          {
-            "src": "/media/orientation/placeholder-2-800.png",
-            "width": 800
-          },
-          {
-            "src": "/media/orientation/placeholder-2-400.png",
-            "width": 400
-          }
-        ]
+        "alt": "Placeholder picture 2 for the famous landmark question about its country. GWEP will supply the real photograph."
       },
       "answer": "Placeholder answer: GWEP will supply the real answer."
     },
@@ -130,19 +106,7 @@
       "prompt": "What countries are known for this food?",
       "image": {
         "src": "/media/orientation/placeholder-3.png",
-        "alt": "Placeholder picture 3 for the food question. GWEP will supply the real photograph.",
-        "width": 1200,
-        "height": 900,
-        "variants": [
-          {
-            "src": "/media/orientation/placeholder-3-800.png",
-            "width": 800
-          },
-          {
-            "src": "/media/orientation/placeholder-3-400.png",
-            "width": 400
-          }
-        ]
+        "alt": "Placeholder picture 3 for the food question. GWEP will supply the real photograph."
       },
       "answer": "Placeholder answer: GWEP will supply the real answer."
     },
@@ -153,19 +117,7 @@
       "prompt": "What country is known for this type of clothing?",
       "image": {
         "src": "/media/orientation/placeholder-4.png",
-        "alt": "Placeholder picture 4 for the clothing question. GWEP will supply the real photograph.",
-        "width": 1200,
-        "height": 900,
-        "variants": [
-          {
-            "src": "/media/orientation/placeholder-4-800.png",
-            "width": 800
-          },
-          {
-            "src": "/media/orientation/placeholder-4-400.png",
-            "width": 400
-          }
-        ]
+        "alt": "Placeholder picture 4 for the clothing question. GWEP will supply the real photograph."
       },
       "answer": "Placeholder answer: GWEP will supply the real answer."
     },

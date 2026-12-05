@@ -121,25 +121,21 @@ const PICTURES: readonly Rgb[] = [
   [110, 52, 32],
   [76, 52, 110],
 ];
-const WIDTHS = [1200, 800, 400] as const;
+const WIDTH = 1200;
 
+// One picture each: the build makes the smaller copies (#45).
 async function pictures() {
   for (const [index, background] of PICTURES.entries()) {
     const number = String(index + 1);
-    for (const width of WIDTHS) {
-      const name =
-        width === 1200
-          ? `placeholder-${number}.png`
-          : `placeholder-${number}-${String(width)}.png`;
-      const file = draw(width, (width * 3) / 4, background, [
-        "PLACEHOLDER",
-        `IMAGE ${number}`,
-      ]);
-      await writeFile(join(OUT, name), file);
-      console.log(
-        `${OUT}/${name}: ${String(width)} x ${String((width * 3) / 4)}, ${String(file.length)} bytes`,
-      );
-    }
+    const name = `placeholder-${number}.png`;
+    const file = draw(WIDTH, (WIDTH * 3) / 4, background, [
+      "PLACEHOLDER",
+      `IMAGE ${number}`,
+    ]);
+    await writeFile(join(OUT, name), file);
+    console.log(
+      `${OUT}/${name}: ${String(WIDTH)} x ${String((WIDTH * 3) / 4)}, ${String(file.length)} bytes`,
+    );
   }
 }
 

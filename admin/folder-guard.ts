@@ -74,13 +74,14 @@ export async function demoCopyProblem(
  * Replaces window.showDirectoryPicker with one that checks the chosen folder.
  * A refused folder shows its problem and rejects like a cancelled picker
  * (AbortError), so the editor stays on its start screen. A safe folder
- * clears any notice and is passed on. Without a picker (not Chromium), shows
+ * clears any notice, is reported to `opened` and is passed on. Without a picker (not Chromium), shows
  * that local editing needs Chrome or Edge.
  */
 export function guardFolderPicker(
   win: Window,
   show: (text: NoticeText, urgent: boolean) => void,
   clear: () => void,
+  opened: (folder: FileSystemDirectoryHandle) => void = () => undefined,
 ): void {
   const pick = win.showDirectoryPicker?.bind(win);
   if (pick === undefined) {
@@ -95,6 +96,7 @@ export function guardFolderPicker(
       throw new DOMException(problem.heading, "AbortError");
     }
     clear();
+    opened(folder);
     return folder;
   };
 }

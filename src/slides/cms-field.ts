@@ -32,7 +32,11 @@ export type CmsField =
       readonly fields: readonly CmsField[];
     });
 
-/** CMS fields for an image, matching imageSchema in src/content/schema.ts. */
+/**
+ * CMS fields for an image, matching imageSchema in src/content/schema.ts.
+ * Staff give only the picture and its description: the build reads the
+ * picture's size and makes smaller copies for phones (#45).
+ */
 export function imageFields(
   name: string,
   label: string,
@@ -44,7 +48,12 @@ export function imageFields(
     widget: "object",
     ...(hint === undefined ? {} : { hint }),
     fields: [
-      { name: "src", label: "Picture", widget: "image" },
+      {
+        name: "src",
+        label: "Picture",
+        widget: "image",
+        hint: "Upload a photo (JPEG, PNG, WebP or an iPhone photo). The editor makes it ready for the web, and the site makes smaller copies for phones and tablets.",
+      },
       {
         name: "alt",
         label: "Picture description",
@@ -58,38 +67,6 @@ export function imageFields(
         widget: "boolean",
         required: false,
         hint: "Tick only if the picture adds nothing to the meaning of the slide.",
-      },
-      {
-        name: "width",
-        label: "Picture width in pixels",
-        widget: "number",
-        value_type: "int",
-        min: 1,
-        hint: "The width of the picture file, so the page can save its space while it loads.",
-      },
-      {
-        name: "height",
-        label: "Picture height in pixels",
-        widget: "number",
-        value_type: "int",
-        min: 1,
-      },
-      {
-        name: "variants",
-        label: "Smaller copies",
-        widget: "list",
-        required: false,
-        hint: "The same picture saved at other widths, with the same shape. Phones then download a smaller file.",
-        fields: [
-          { name: "src", label: "Picture", widget: "image" },
-          {
-            name: "width",
-            label: "Width in pixels",
-            widget: "number",
-            value_type: "int",
-            min: 1,
-          },
-        ],
       },
     ],
   };

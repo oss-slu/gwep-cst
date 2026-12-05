@@ -24,10 +24,27 @@ function requiredText(what: string) {
 
 // Media is served from this site only: /media/<folder>/<file>.<ext>.
 // No external URLs, no "..", and only the approved file types.
+const MEDIA_FILE =
+  "[a-z0-9]+(?:-[a-z0-9]+)*/[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*";
+const PICTURE_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "avif"] as const;
+
+function mediaPattern(extensions: readonly string[]): RegExp {
+  return new RegExp(`^/media/${MEDIA_FILE}\\.(?:${extensions.join("|")})$`);
+}
+
+/** A picture uploaded to the site: /media/<folder>/<file>.<jpg|jpeg|png|webp|avif>. */
+export const IMAGE_PATH = mediaPattern(PICTURE_EXTENSIONS);
+
+/**
+ * A smaller copy the build makes of a picture (scripts/media/pictures.ts):
+ * /media-copies/<folder>/<file>.<ext>/<width>.webp. Never uploaded.
+ */
+export const PICTURE_COPY_PATH = new RegExp(
+  `^/media-copies/(${MEDIA_FILE}\\.(?:${PICTURE_EXTENSIONS.join("|")}))/([1-9][0-9]*)\\.webp$`,
+);
+
 function mediaPath(kind: string, extensions: readonly string[]) {
-  const pattern = new RegExp(
-    `^/media/[a-z0-9]+(?:-[a-z0-9]+)*/[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*\\.(?:${extensions.join("|")})$`,
-  );
+  const pattern = mediaPattern(extensions);
   return z
     .string()
     .check(
@@ -38,7 +55,18 @@ function mediaPath(kind: string, extensions: readonly string[]) {
     );
 }
 
-const imagePath = mediaPath("Image", ["jpg", "jpeg", "png", "webp", "avif"]);
+const imagePath = mediaPath("Image", PICTURE_EXTENSIONS);
+
+// A smaller copy is one the build made, or (in test fixtures) another
+// uploaded picture.
+const copyPath = z
+  .string()
+  .check(
+    z.refine(
+      (path) => IMAGE_PATH.test(path) || PICTURE_COPY_PATH.test(path),
+      "Smaller copy path must be a picture under /media/ or /media-copies/",
+    ),
+  );
 
 function pixels(what: string) {
   return z
@@ -54,6 +82,12 @@ function pixels(what: string) {
  * pixels, so the page can reserve its space before it loads. Optional
  * variants are the same picture at other widths, with the same shape, so
  * browsers can pick a smaller file for a smaller screen.
+ *
+ * Content files give only src, alt and decorative: the build reads width and
+ * height from the picture file and adds the smaller copies it makes
+ * (scripts/media/pictures.ts), before this schema checks the result.
+ * "decorative": false, which the editor writes on every save, means the same
+ * as leaving it out.
  */
 export const imageSchema = z
   .strictObject({
@@ -64,7 +98,7 @@ export const imageSchema = z
     height: pixels("Image height"),
     variants: z.optional(
       z.array(
-        z.strictObject({ src: imagePath, width: pixels("Variant width") }),
+        z.strictObject({ src: copyPath, width: pixels("Variant width") }),
       ),
     ),
   })
