@@ -14,22 +14,14 @@ All of these are **placeholders**. They stand in until GWEP supplies the real pi
 
 ### Pictures
 
-White text on a dark, calm background (over 7:1 contrast), reading "PLACEHOLDER IMAGE n", with a white border. Each has an 800 and a 400 px variant with the same 4:3 shape.
+White text on a dark, calm background (over 7:1 contrast), reading "PLACEHOLDER IMAGE n", with a white border. The build makes the smaller copies phones and tablets use (#45), so only the originals are stored.
 
 | File | Size | Bytes | Used by | SHA-256 (first 16) |
 | --- | --- | --- | --- | --- |
 | `orientation/placeholder-1.png` | 1200 x 900 | 7,933 | Reveal: landmark state (`landmark-state`) | `5cc121c9bb8e8965` |
-| `orientation/placeholder-1-800.png` | 800 x 600 | 3,913 | variant | `e14a841ad44dbbf4` |
-| `orientation/placeholder-1-400.png` | 400 x 300 | 1,272 | variant | `62758e46f395e9ee` |
 | `orientation/placeholder-2.png` | 1200 x 900 | 7,978 | Reveal: landmark country (`landmark-country`) | `295fd37e40575149` |
-| `orientation/placeholder-2-800.png` | 800 x 600 | 3,918 | variant | `8e8cf915a055e71c` |
-| `orientation/placeholder-2-400.png` | 400 x 300 | 1,267 | variant | `a6c37f4def5a5a38` |
 | `orientation/placeholder-3.png` | 1200 x 900 | 7,977 | Reveal: food countries (`food-countries`) | `98701352d946e3f2` |
-| `orientation/placeholder-3-800.png` | 800 x 600 | 3,910 | variant | `903e9f628b717219` |
-| `orientation/placeholder-3-400.png` | 400 x 300 | 1,266 | variant | `beb4c863e21f2475` |
 | `orientation/placeholder-4.png` | 1200 x 900 | 7,966 | Reveal: clothing countries (`clothing-countries`) | `505ea84881a1fa04` |
-| `orientation/placeholder-4-800.png` | 800 x 600 | 3,922 | variant | `0cdf5b08ce8ccc84` |
-| `orientation/placeholder-4-400.png` | 400 x 300 | 1,274 | variant | `9b34e34ec78e1ceb` |
 
 ### Sounds
 

@@ -175,3 +175,47 @@ export async function measureLoudness(path: string): Promise<{
   };
   return { integrated: report.input_i, truePeak: report.input_tp };
 }
+
+/** Settings for the smaller copies; part of their cache key. */
+export const COPY_ENCODING = "libwebp quality 80, lanczos, no metadata";
+
+/**
+ * Writes a smaller copy of a picture: `width` pixels wide with the same
+ * shape, as WebP, without the original's metadata (such as where a photo was
+ * taken). Throws with ffmpeg's message if it cannot.
+ */
+export async function makePictureCopy(
+  path: string,
+  width: number,
+  output: string,
+): Promise<void> {
+  const result = await run("ffmpeg", [
+    "-nostdin",
+    "-hide_banner",
+    "-v",
+    "error",
+    "-max_pixels",
+    String(IMAGE_MAX_PIXELS),
+    ...input(path),
+    "-frames:v",
+    "1",
+    "-vf",
+    `scale=${String(width)}:-1:flags=lanczos`,
+    "-map_metadata",
+    "-1",
+    "-c:v",
+    "libwebp",
+    "-quality",
+    "80",
+    "-f",
+    "webp",
+    "-y",
+    `file:${output}`,
+  ]);
+  if (result.code !== 0) {
+    const reason = result.stderr.trim().split("\n")[0] ?? "";
+    throw new Error(
+      `ffmpeg could not make a ${String(width)} px copy of ${path}: ${reason || `exit ${String(result.code)}`}`,
+    );
+  }
+}

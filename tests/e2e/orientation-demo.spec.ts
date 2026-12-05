@@ -81,15 +81,26 @@ function audioElements(page: Page) {
   );
 }
 
-/** Media requests (pictures and sounds) the page makes. */
+/**
+ * Media requests (pictures and sounds) the page makes. A smaller copy the
+ * build made (/media-copies/<folder>/<file>/<width>.webp) is recorded as the
+ * picture it was made from.
+ */
 function recordMedia(page: Page) {
   const requests: string[] = [];
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
     if (pathname.startsWith("/media/")) requests.push(pathname);
+    const copy = /^\/media-copies\/(.+)\/\d+\.webp$/.exec(pathname);
+    if (copy !== null) requests.push(`/media/${String(copy[1])}`);
   });
   return requests;
 }
+
+/** Requests for a picture or any smaller copy of it. */
+const pictureRequest = (file: string) => (url: URL) =>
+  url.pathname === `/media/orientation/${file}` ||
+  url.pathname.startsWith(`/media-copies/orientation/${file}/`);
 
 test("the session list opens the exact demo sequence, one slide at a time", async ({
   page,
@@ -152,7 +163,7 @@ test("the four GWEP prompts appear verbatim and in order, with placeholder pictu
       await picture.evaluate((image: HTMLImageElement) => image.currentSrc),
     ).toMatch(
       new RegExp(
-        `/media/orientation/placeholder-${String(index + 1)}(-\\d+)?\\.png$`,
+        `/media(?:-copies)?/orientation/placeholder-${String(index + 1)}\\.png(?:/\\d+\\.webp)?$`,
       ),
     );
     await expect(slide.getByText("Placeholder answer")).toHaveCount(0);
@@ -247,7 +258,7 @@ test("a picture whose preload and load both fail shows Retry, which recovers", a
   page,
 }) => {
   let failing = true;
-  await page.route("**/media/orientation/placeholder-1*.png", async (route) => {
+  await page.route(pictureRequest("placeholder-1.png"), async (route) => {
     if (failing) await route.abort("internetdisconnected");
     else await route.fallback();
   });
@@ -270,7 +281,7 @@ test("a picture whose preload failed still loads when its slide opens", async ({
   page,
 }) => {
   let failures = 0;
-  await page.route("**/media/orientation/placeholder-1*.png", async (route) => {
+  await page.route(pictureRequest("placeholder-1.png"), async (route) => {
     if (failures === 0) {
       failures += 1;
       await route.abort("internetdisconnected");

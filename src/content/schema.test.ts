@@ -89,6 +89,40 @@ describe("imageSchema", () => {
     ).toEqual(["A decorative image must have empty alt text"]);
   });
 
+  it('treats "decorative": false, which the editor writes on every save, as not decorative', () => {
+    expect(
+      imageSchema.safeParse({
+        src,
+        alt: "A lighthouse",
+        decorative: false,
+        ...size,
+      }).success,
+    ).toBe(true);
+    expect(
+      messages(
+        imageSchema.safeParse({ src, alt: "", decorative: false, ...size }),
+      ),
+    ).toEqual(["Alt text is required unless the image is marked decorative"]);
+  });
+
+  it("accepts smaller copies the build makes, and no other path outside /media", () => {
+    const copies = (path: string) =>
+      imageSchema.safeParse({
+        src,
+        alt: "x",
+        ...size,
+        variants: [{ src: path, width: 800 }],
+      }).success;
+    expect(copies("/media-copies/orientation/landmark-1.webp/800.webp")).toBe(
+      true,
+    );
+    expect(copies("/media-copies/orientation/landmark-1.webp/800.png")).toBe(
+      false,
+    );
+    expect(copies("/media-copies/../secret.png/800.webp")).toBe(false);
+    expect(copies("https://cdn.example.com/a.webp")).toBe(false);
+  });
+
   it.each([
     ["an external URL", "https://cdn.example.com/a.jpg"],
     ["a protocol-relative URL", "//cdn.example.com/a.jpg"],

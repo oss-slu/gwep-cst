@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { imageDimensions } from "../../scripts/media/rules.ts";
 
 // The local content editor end to end, in a disposable copy made by
 // npm run cms:demo-copy: Sveltia CMS at /admin, built and served by the
@@ -467,6 +468,141 @@ test("axe finds no serious or critical issues in the editor", async ({
   expect(found).toEqual([]);
 });
 
+test("a picture without a description is not saved, and the editor says what to fix", async ({
+  page,
+}) => {
+  await openEditor(page, await copyFiles());
+  await page.getByRole("button", { name: LOCAL }).click();
+  await page.getByRole("row", { name: "Orientation" }).click();
+  await page.getByRole("textbox", { name: "Session title" }).waitFor();
+  await openFirstReveal(page);
+  const alt = (await reachField(page, "slides.6.image.alt")).getByRole(
+    "textbox",
+    { name: "Picture description" },
+  );
+  await alt.fill("");
+  await page.getByRole("button", { name: "Save" }).click();
+
+  const sentence =
+    "Slide 7 (landmark-state): add a picture description for people who cannot see it, or tick “Decorative picture” if it adds nothing to the slide.";
+  // The editor's own error dialog takes focus and gives the reason.
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText(`Nothing was saved. ${sentence}`);
+  const ok = dialog.getByRole("button", { name: "OK" });
+  await expect(ok).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  // The notice stays, listing what to fix.
+  const notice = page.getByRole("status").filter({
+    has: page.getByRole("heading", { name: "Not saved: check the pictures" }),
+  });
+  await expect(notice.getByRole("listitem")).toHaveText([sentence]);
+  // The session file in the folder still has the old description.
+  const saved = await page.evaluate(async () => {
+    const storage = await navigator.storage.getDirectory();
+    let folder = await storage.getDirectoryHandle("repo");
+    for (const name of ["content", "sessions"]) {
+      folder = await folder.getDirectoryHandle(name);
+    }
+    const file = await folder.getFileHandle("orientation.json");
+    return (await file.getFile()).text();
+  });
+  expect(saved).toContain("Placeholder picture 1 for the famous landmark");
+});
+
+test("a picture whose file is missing is not saved, and the editor says how to replace it", async ({
+  page,
+}) => {
+  // A copy whose first Reveal picture file has gone, as after a deletion.
+  const files = (await copyFiles()).filter(
+    (file) => file.path !== "public/media/orientation/placeholder-1.png",
+  );
+  await openEditor(page, files);
+  await page.getByRole("button", { name: LOCAL }).click();
+  await page.getByRole("row", { name: "Orientation" }).click();
+  await page.getByRole("textbox", { name: "Session title" }).waitFor();
+  const item = await openFirstReveal(page);
+  await item.getByRole("textbox", { name: "Question" }).fill(NEW_PROMPT);
+  await page.getByRole("button", { name: "Save" }).click();
+
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText(
+    "Nothing was saved. Slide 7 (landmark-state): the picture file “placeholder-1.png” is missing. Choose Replace and upload the picture again.",
+  );
+  await dialog.getByRole("button", { name: "OK" }).click();
+  const saved = await page.evaluate(async () => {
+    const storage = await navigator.storage.getDirectory();
+    let folder = await storage.getDirectoryHandle("repo");
+    for (const name of ["content", "sessions"]) {
+      folder = await folder.getDirectoryHandle(name);
+    }
+    const file = await folder.getFileHandle("orientation.json");
+    return (await file.getFile()).text();
+  });
+  expect(saved).not.toContain(NEW_PROMPT);
+});
+
+test("a missing picture uploaded again under the same name is saved", async ({
+  page,
+}) => {
+  // Slide 7 uses cms-replacement.webp, whose file has gone. Uploading
+  // cms-replacement.png again is saved as that same .webp path.
+  const files = (await copyFiles()).map((file) =>
+    file.path === "content/sessions/orientation.json"
+      ? {
+          path: file.path,
+          data: Buffer.from(
+            Buffer.from(file.data, "base64")
+              .toString()
+              .replace(
+                "/media/orientation/placeholder-1.png",
+                "/media/orientation/cms-replacement.webp",
+              ),
+          ).toString("base64"),
+        }
+      : file,
+  );
+  await openEditor(page, files);
+  await page.getByRole("button", { name: LOCAL }).click();
+  await page.getByRole("row", { name: "Orientation" }).click();
+  await page.getByRole("textbox", { name: "Session title" }).waitFor();
+  await openFirstReveal(page);
+  await (
+    await reachField(page, "slides.6.image.src")
+  )
+    .getByRole("button", { name: "Replace" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Select Image" });
+  const chooser = page.waitForEvent("filechooser");
+  await dialog.getByRole("button", { name: "Upload" }).click();
+  await (await chooser).setFiles(UPLOAD);
+  await expect(
+    dialog.getByRole("option", { name: /cms-replacement/, selected: true }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Insert" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const storage = await navigator.storage.getDirectory();
+          let folder = await storage.getDirectoryHandle("repo");
+          for (const name of ["public", "media", "orientation"]) {
+            folder = await folder.getDirectoryHandle(name);
+          }
+          return folder.getFileHandle("cms-replacement.webp").then(
+            () => true,
+            () => false,
+          );
+        }),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+});
+
 test("every slide is in the Tab order: Tab alone reaches slide 7 and the closing slide", async ({
   page,
 }) => {
@@ -574,7 +710,8 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   await fileInput.setInputFiles(UPLOAD);
   await expect(
     dialog.getByRole("option", {
-      name: /cms-replacement\.png/,
+      // The editor converts the upload to WebP before saving it (#45).
+      name: /cms-replacement\.(?:png|webp)/,
       selected: true,
     }),
   ).toBeVisible();
@@ -584,27 +721,22 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   await page.keyboard.press("Enter");
   await expect(dialog).toHaveCount(0);
 
-  for (const [keyPath, role, name, value] of [
-    ["slides.6.image.alt", "textbox", "Picture description", NEW_ALT],
-    ["slides.6.image.width", "spinbutton", "Picture width in pixels", "1000"],
-    ["slides.6.image.height", "spinbutton", "Picture height in pixels", "750"],
-  ] as const) {
-    const input = field(page, keyPath).getByRole(role, { name });
-    await tabTo(page, input);
-    await expectFocusVisible(input);
-    await page.keyboard.press("ControlOrMeta+A");
-    await page.keyboard.type(value);
+  // Only the description is typed: there are no size or smaller-copy fields
+  // to fill in (#45).
+  for (const name of [
+    "Picture width in pixels",
+    "Picture height in pixels",
+    "Smaller copies",
+  ]) {
+    await expect(page.getByText(name, { exact: true })).toHaveCount(0);
   }
-
-  // The old variants no longer match the new picture.
-  const variants = field(page, "slides.6.image.variants");
-  for (let removed = 0; removed < 2; removed += 1) {
-    const remove = variants.getByRole("button", { name: "Remove" }).first();
-    await tabTo(page, remove);
-    await expectFocusVisible(remove);
-    await page.keyboard.press("Enter");
-  }
-  await expect(variants.getByRole("group", { name: /^Item / })).toHaveCount(0);
+  const alt = field(page, "slides.6.image.alt").getByRole("textbox", {
+    name: "Picture description",
+  });
+  await tabTo(page, alt);
+  await expectFocusVisible(alt);
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type(NEW_ALT);
 
   const save = page.getByRole("button", { name: "Save" });
   // Save is in the toolbar at the top, before every field.
@@ -631,7 +763,7 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   // What the editor saved, written to the copy: the session and the picture.
   expect(await saveToCopy(page, before)).toEqual([
     "content/sessions/orientation.json",
-    "public/media/orientation/cms-replacement.png",
+    "public/media/orientation/cms-replacement.webp",
   ]);
   expect(violations).toEqual([]);
 
@@ -644,15 +776,21 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
     (candidate) => candidate.id === "landmark-state",
   );
   expect(reveal?.prompt).toBe(NEW_PROMPT);
+  // The saved picture has its source and description only: the build reads
+  // its size and makes its smaller copies.
   expect(reveal?.image).toMatchObject({
-    src: "/media/orientation/cms-replacement.png",
+    src: "/media/orientation/cms-replacement.webp",
     alt: NEW_ALT,
-    width: 1000,
-    height: 750,
   });
-  expect((reveal?.image as { variants?: unknown[] }).variants ?? []).toEqual(
-    [],
+  for (const key of ["width", "height", "variants"]) {
+    expect(reveal?.image).not.toHaveProperty(key);
+  }
+  // The 1000 x 750 PNG was saved as a WebP of the same size.
+  const saved = await readFile(
+    join(copy, "public/media/orientation/cms-replacement.webp"),
   );
+  expect(saved.subarray(8, 12).toString("latin1")).toBe("WEBP");
+  expect(imageDimensions(saved, "webp")).toEqual({ width: 1000, height: 750 });
   // The other three GWEP prompts are untouched.
   expect(
     session.slides
@@ -683,7 +821,7 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
       async () =>
         (
           await page.request.get(
-            `${SITE}/media/orientation/cms-replacement.png`,
+            `${SITE}/media/orientation/cms-replacement.webp`,
           )
         ).status(),
       { timeout: 15_000 },
@@ -693,9 +831,24 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   await expect(page.locator(".player__slide h2")).toHaveText(NEW_PROMPT);
   const picture = page.getByAltText(NEW_ALT);
   await expect(picture).toBeVisible();
-  expect(
-    await picture.evaluate(
-      (image: HTMLImageElement) => new URL(image.currentSrc).pathname,
-    ),
-  ).toBe("/media/orientation/cms-replacement.png");
+  // At this window size the page shows the picture about 700 px wide, so
+  // the browser picks the 800 px copy, which the dev server makes with
+  // FFmpeg on first request: on a cold machine that takes a moment, so wait
+  // until the picture has loaded before asking which file it used.
+  await expect
+    .poll(
+      () =>
+        picture.evaluate((image: HTMLImageElement) =>
+          image.complete && image.naturalWidth > 0
+            ? new URL(image.currentSrc).pathname
+            : "",
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe("/media-copies/orientation/cms-replacement.webp/800.webp");
+  const smaller = await page.request.get(
+    `${SITE}/media-copies/orientation/cms-replacement.webp/800.webp`,
+  );
+  expect(smaller.status()).toBe(200);
+  expect(smaller.headers()["content-type"]).toBe("image/webp");
 });
