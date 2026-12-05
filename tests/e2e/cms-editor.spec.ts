@@ -831,11 +831,24 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   await expect(page.locator(".player__slide h2")).toHaveText(NEW_PROMPT);
   const picture = page.getByAltText(NEW_ALT);
   await expect(picture).toBeVisible();
-  expect(
-    await picture.evaluate(
-      (image: HTMLImageElement) => new URL(image.currentSrc).pathname,
-    ),
-    // At this window size the page shows the picture about 700 px wide, so
-    // the browser picks the 800 px copy the dev server makes.
-  ).toBe("/media-copies/orientation/cms-replacement.webp/800.webp");
+  // At this window size the page shows the picture about 700 px wide, so
+  // the browser picks the 800 px copy, which the dev server makes with
+  // FFmpeg on first request: on a cold machine that takes a moment, so wait
+  // until the picture has loaded before asking which file it used.
+  await expect
+    .poll(
+      () =>
+        picture.evaluate((image: HTMLImageElement) =>
+          image.complete && image.naturalWidth > 0
+            ? new URL(image.currentSrc).pathname
+            : "",
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe("/media-copies/orientation/cms-replacement.webp/800.webp");
+  const smaller = await page.request.get(
+    `${SITE}/media-copies/orientation/cms-replacement.webp/800.webp`,
+  );
+  expect(smaller.status()).toBe(200);
+  expect(smaller.headers()["content-type"]).toBe("image/webp");
 });
