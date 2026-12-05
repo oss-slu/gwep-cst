@@ -14,6 +14,12 @@ export const REDIRECTS: Readonly<Record<string, string>> = {
 /** The redirect status Cloudflare uses for those addresses. */
 export const REDIRECT_STATUS = 307;
 
+/** Built files that do not exist: worker/index.ts must answer 404, uncached. */
+export const MISSING_ASSETS: readonly string[] = [
+  "/assets/no-such-file-deployment-check.js",
+  "/admin/assets/no-such-file-deployment-check.js",
+];
+
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 /** Staging (gwep-cst.<subdomain>.workers.dev) and previews (pr-<n>-gwep-cst...). */
@@ -141,6 +147,16 @@ export async function checkDeployment(
     if (response.status !== REDIRECT_STATUS || destination !== target) {
       problems.push(
         `${path}: status ${String(response.status)} to ${String(destination)}, expected ${String(REDIRECT_STATUS)} to ${target}`,
+      );
+    }
+  }
+
+  for (const path of MISSING_ASSETS) {
+    const response = await get(path);
+    const cache = response.headers.get("cache-control") ?? "";
+    if (response.status !== 404 || cache !== "no-store") {
+      problems.push(
+        `${path}: status ${String(response.status)}, cache "${cache}", expected 404, cache "no-store"`,
       );
     }
   }

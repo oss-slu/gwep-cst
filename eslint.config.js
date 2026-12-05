@@ -49,8 +49,9 @@ export default tseslint.config(
   },
   {
     // Node code gets DOM types only so it can type-check the slide registry
-    // (see tsconfig.node.json). It runs in Node, so browser globals are errors.
-    files: ["scripts/**/*.ts", "tests/node/**/*.ts"],
+    // (see tsconfig.node.json). It runs in Node, and the Worker on Cloudflare,
+    // so browser globals are errors.
+    files: ["scripts/**/*.ts", "tests/node/**/*.ts", "worker/**/*.ts"],
     rules: {
       "no-restricted-globals": [
         "error",

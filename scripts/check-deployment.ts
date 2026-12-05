@@ -4,8 +4,9 @@
 // - every response has the headers public/_headers gives its path, including
 //   the noindex header that keeps staging and previews out of search engines;
 // - a built script loads as JavaScript with its long-term cache header;
-// - /admin and /admin/index.html redirect to /admin/ with status 307.
-// It also reports, without failing, what a missing /assets/ file returns.
+// - /admin and /admin/index.html redirect to /admin/ with status 307;
+// - a missing file under /assets/ or /admin/assets/ is a 404 that is never
+//   cached (worker/index.ts).
 // Usage: node scripts/check-deployment.ts https://gwep-cst.<subdomain>.workers.dev
 // Only staging, pull request previews and the local emulator are accepted.
 import { readFileSync } from "node:fs";
@@ -13,6 +14,7 @@ import { parseHeadersFile } from "./headers.ts";
 import {
   checkDeployment,
   deploymentOrigin,
+  MISSING_ASSETS,
   pagePaths,
   REDIRECTS,
 } from "./deployment-checks.ts";
@@ -54,13 +56,6 @@ for (;;) {
 
 const problems = await checkDeployment(base, rules, pages);
 
-const missing = await fetch(new URL("/assets/no-such-file.js", base), {
-  redirect: "manual",
-});
-console.log(
-  `check-deployment: a missing /assets/ file returns ${String(missing.status)} ${missing.headers.get("content-type") ?? ""}, cache "${missing.headers.get("cache-control") ?? ""}" (reported only).`,
-);
-
 if (problems.length > 0) {
   console.error(
     `check-deployment: ${String(problems.length)} problem(s) at ${base}:`,
@@ -69,5 +64,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-deployment: ${base} passed: ${String(pages.length)} pages, a built script and ${String(Object.keys(REDIRECTS).length)} redirects, with the expected headers.`,
+  `check-deployment: ${base} passed: ${String(pages.length)} pages, a built script, ${String(Object.keys(REDIRECTS).length)} redirects and ${String(MISSING_ASSETS.length)} missing files, with the expected headers.`,
 );

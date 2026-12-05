@@ -7,5 +7,5 @@
     "lib": ["ES2022", "DOM"],
     "types": ["node", "vite/client"]
   },
-  "include": ["scripts/**/*.ts", "tests/node/**/*.ts"]
+  "include": ["scripts/**/*.ts", "tests/node/**/*.ts", "worker/**/*.ts"]
 }
