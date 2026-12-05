@@ -2,6 +2,8 @@
 // median of each metric against the budgets in docs/design/M0_DESIGN.md §2.3.
 // Uses Lighthouse's default mobile profile (simulated slow 4G, slowed CPU).
 // Usage: npm run build && node scripts/check-lighthouse.mjs
+// Or, against a deployment (no build or local server needed), one or more
+// addresses: node scripts/check-lighthouse.mjs https://… https://…/sessions/…
 import { execFile, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,7 +11,8 @@ import { promisify } from "node:util";
 import { median, readMetrics } from "./lighthouse-metrics.mjs";
 
 const PORT = 4174;
-const URL_TO_TEST = `http://localhost:${String(PORT)}/`;
+const LOCAL_URL = `http://localhost:${String(PORT)}/`;
+const deployedUrls = process.argv.slice(2);
 const RUNS = 3;
 const STARTUP_TIMEOUT_MS = 30_000;
 const REPORT_DIR = "lighthouse-reports";
@@ -30,7 +33,7 @@ async function waitForServer(server) {
     if (server.exitCode !== null)
       throw new Error("Preview server exited early.");
     try {
-      if ((await fetch(URL_TO_TEST)).ok) return;
+      if ((await fetch(LOCAL_URL)).ok) return;
     } catch {
       // Not listening yet.
     }
@@ -41,10 +44,13 @@ async function waitForServer(server) {
   );
 }
 
-async function lighthouseRun(index) {
-  const outputPath = join(REPORT_DIR, `run-${String(index)}.json`);
+async function lighthouseRun(url, page, index) {
+  const outputPath = join(
+    REPORT_DIR,
+    `${page === 1 ? "" : `page-${String(page)}-`}run-${String(index)}.json`,
+  );
   await run(join(BIN, "lighthouse"), [
-    URL_TO_TEST,
+    url,
     "--only-categories=performance,accessibility",
     "--output=json",
     `--output-path=${outputPath}`,
@@ -79,11 +85,38 @@ function report(results) {
   return passed;
 }
 
+async function checkPages(urls) {
+  let passed = true;
+  for (const [page, url] of urls.entries()) {
+    console.log(`\n${url}`);
+    const results = [];
+    for (let index = 1; index <= RUNS; index += 1) {
+      results.push(await lighthouseRun(url, page + 1, index));
+    }
+    passed = report(results) && passed;
+  }
+  if (!passed) {
+    console.error("\nLighthouse budgets not met.");
+    process.exitCode = 1;
+  }
+}
+
+mkdirSync(REPORT_DIR, { recursive: true });
+
+if (deployedUrls.length > 0) {
+  try {
+    await checkPages(deployedUrls);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exitCode = 1;
+  }
+  process.exit();
+}
+
 if (!existsSync(join("dist", "index.html"))) {
   console.error("No production build found. Run npm run build first.");
   process.exit(1);
 }
-mkdirSync(REPORT_DIR, { recursive: true });
 
 const server = spawn(
   join(BIN, "vite"),
@@ -104,14 +137,7 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
 
 try {
   await waitForServer(server);
-  const results = [];
-  for (let index = 1; index <= RUNS; index += 1) {
-    results.push(await lighthouseRun(index));
-  }
-  if (!report(results)) {
-    console.error("\nLighthouse budgets not met.");
-    process.exitCode = 1;
-  }
+  await checkPages([LOCAL_URL]);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

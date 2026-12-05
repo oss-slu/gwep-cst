@@ -35,12 +35,17 @@ describe("public/_headers", () => {
         "strict-transport-security",
         "x-content-type-options",
         "x-frame-options",
+        "x-robots-tag",
       ].sort(),
     );
     expect(site["x-frame-options"]).toBe("DENY");
     expect(site["x-content-type-options"]).toBe("nosniff");
     expect(site["referrer-policy"]).toBe("no-referrer");
     expect(site["strict-transport-security"]).toMatch(/max-age=31536000/);
+  });
+
+  it("keeps every page out of search engines until launch (M3)", () => {
+    expect(site["x-robots-tag"]).toBe("noindex");
   });
 
   it("has a strict content security policy", () => {

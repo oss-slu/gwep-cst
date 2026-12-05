@@ -47,7 +47,8 @@ Then open http://localhost:4173/ and choose Orientation. The demo uses placehold
 | `npm run cms:check` | Fail if `public/admin/config.yml` is out of date (runs in CI) |
 | `npm run cms:demo-copy` | Make a disposable copy of this repository for the local content editor (see below) |
 | `npm run check:bundle` | Fail if the initial JavaScript is over 100 kB gzip (run after `build`) |
-| `npm run check:lighthouse` | Lighthouse budgets, median of three mobile runs (run after `build`; needs Google Chrome) |
+| `npm run check:lighthouse` | Lighthouse budgets, median of three mobile runs (run after `build`; needs Google Chrome). Give addresses after `--` to test a deployment instead |
+| `npm run check:deployment -- <address>` | Check a deployed copy of the site: deep links, headers, redirects (see Staging deployment) |
 
 ## Content
 
@@ -127,7 +128,7 @@ Known limit: signing in with GitHub is shown but not set up locally (production 
 
 ## Continuous integration
 
-Every pull request and every push to `main` runs the CI workflow, `.github/workflows/ci.yml`. It uses a read-only token and no secrets, so pull requests from forks get nothing extra.
+Every pull request and every push to `main` runs the CI workflow, `.github/workflows/ci.yml`. It uses a read-only token. The only secret is the Cloudflare deploy token, used by the `deploy` job alone, which never runs for pull requests from forks or Dependabot.
 
 | Check | What it runs |
 | --- | --- |
@@ -136,10 +137,36 @@ Every pull request and every push to `main` runs the CI workflow, `.github/workf
 | `audit` | `npm audit --audit-level=high` (fails on high or critical findings) |
 | `lighthouse` | Lighthouse budgets; reports are kept as workflow artifacts, never uploaded publicly |
 | `secrets` | gitleaks on the full git history (binary checked against its SHA-256 checksum) |
+| `deploy` | After the checks above pass: deploys staging (push to `main`) or a preview (pull request), then checks it (see Staging deployment) |
 | CodeQL | GitHub's CodeQL default setup, configured in the repository's code security settings. `.github/workflows/codeql.yml` is kept but only runs when started by hand, because default setup rejects its results |
 
 Dependabot (`.github/dependabot.yml`) proposes npm and GitHub Actions updates weekly, and waits 14 days after each release. Actions are pinned to full commit SHAs.
 
 **Required checks for `main`:** `checks`, `e2e`, `audit` and `secrets`. Add `lighthouse` once it passes reliably on GitHub's runner. The CodeQL check from default setup can also be required.
 
-Security headers live in `public/_headers` (Cloudflare format). `/admin` stays under the strict site policy until the CMS issue adds a verified admin policy.
+Security headers live in `public/_headers` (Cloudflare format). `/admin` keeps every site header but replaces the content security policy with the editor's own.
+
+## Staging deployment
+
+The site is deployed to Cloudflare Workers as static files only (`wrangler.jsonc`), on the organisation-owned Cloudflare account. Nothing is deployed until `checks`, `e2e` and `lighthouse` pass.
+
+- **Staging:** every push to `main` deploys `https://gwep-cst.<subdomain>.workers.dev`, then checks it and runs Lighthouse on the home page and a deep link.
+- **Previews:** each pull request from this repository gets `https://pr-<number>-gwep-cst.<subdomain>.workers.dev`, checked the same way. Pull requests from forks and Dependabot are not deployed.
+- **Not in search engines:** every page sends `X-Robots-Tag: noindex` (`public/_headers`). Remove it when the site launches at its public address (M3).
+- **Not deployed yet:** editor sign-in (#44). On staging, `/admin` loads but can only work with a folder on the visitor's own computer.
+
+### One-time setup (an account administrator)
+
+1. In Cloudflare, open **Workers & Pages** and choose the account's `workers.dev` subdomain (for example `gwep-oss`). It becomes part of every address above.
+2. Under **My Profile → API Tokens → Create Token → Create Custom Token**, give it one permission, **Account → Workers Scripts → Edit**, for this account only, with an expiry date (for example the May 2027 handover). If the first deploy names another missing permission, add only that one.
+3. In GitHub, under **Settings → Secrets and variables → Actions**, add the token as the secret `CLOUDFLARE_API_TOKEN`, and add the variables `CLOUDFLARE_ACCOUNT_ID` (from the dashboard address or the account's overview page) and `CLOUDFLARE_WORKERS_SUBDOMAIN` (from step 1). Paste the token only there; never in an issue, chat or file.
+
+Until all three are set, the `deploy` job says so and skips.
+
+### Checking a deployment
+
+`npm run check:deployment -- https://gwep-cst.<subdomain>.workers.dev` checks every Orientation deep link, an unknown address (the app's own "not found" page), the editor, a built script, the headers each path should get from `public/_headers`, and that `/admin` and `/admin/index.html` redirect to `/admin/` with status 307. To try the same against Cloudflare's local emulator: `npm run build`, then `./node_modules/.bin/wrangler dev --port 8790`, then check `http://127.0.0.1:8790`.
+
+### Rolling back
+
+In the Cloudflare dashboard, open **Workers & Pages → gwep-cst → Deployments**, choose the last good version and **Rollback**. From a terminal with the token set, `./node_modules/.bin/wrangler rollback` does the same. The next push to `main` deploys again, so also revert the pull request that caused the problem.

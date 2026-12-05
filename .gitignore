@@ -10,3 +10,4 @@ playwright-report/
 lighthouse-reports/
 dist-request-fixture/
 .vite/
+.wrangler/
