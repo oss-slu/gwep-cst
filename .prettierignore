@@ -10,3 +10,6 @@ public/admin/config.yml
 dist-request-fixture/
 .vite/
 .wrangler/
+additions/src/
+additions/wrangler.jsonc
+additions/package-lock.json
