@@ -1,0 +1,22 @@
+{
+  "name": "gwep-cst-additions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Staff sign-in service for the content editor (#44): Sveltia CMS Additions on Cloudflare Workers",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@sveltia/cms-additions": "1.0.2"
+  },
+  "devDependencies": {
+    "wrangler": "4.166.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.0"
+    }
+  }
+}

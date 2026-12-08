@@ -9,6 +9,8 @@ export default tseslint.config(
       "dist-request-fixture/",
       ".vite/",
       ".wrangler/",
+      // The sign-in service's template files, kept as the package ships them.
+      "additions/",
       "coverage/",
       "test-results/",
       "playwright-report/",

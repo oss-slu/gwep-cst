@@ -101,6 +101,8 @@ jobs:
           node-version-file: .nvmrc
       # Fails on high or critical findings in any dependency.
       - run: npm audit --audit-level=high
+      - run: npm audit --audit-level=high
+        working-directory: additions
 
   lighthouse:
     name: lighthouse
