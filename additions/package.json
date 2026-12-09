@@ -12,7 +12,7 @@
     "@sveltia/cms-additions": "1.0.2"
   },
   "devDependencies": {
-    "wrangler": "4.166.0"
+    "wrangler": "4.167.0"
   },
   "overrides": {
     "miniflare": {
