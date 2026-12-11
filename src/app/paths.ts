@@ -2,6 +2,8 @@
 // session file, never by position, so links survive reordering.
 
 export const HOME = "/";
+/** The content editor (Sveltia CMS), a separate page served by the site. */
+export const EDITOR = "/admin/";
 export const SESSION_ROUTE = "/sessions/:slug/:slideId?";
 
 export function sessionPath(slug: string): string {

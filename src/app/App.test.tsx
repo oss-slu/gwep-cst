@@ -47,7 +47,7 @@ describe("session list", () => {
 
   it("links only Orientation, by name; the other thirteen say Coming soon and are not focusable", async () => {
     await renderAt("/");
-    const links = screen.getAllByRole("link");
+    const links = within(screen.getByRole("list")).getAllByRole("link");
     // The link's name includes the session's title, so it makes sense in a
     // screen reader's list of links.
     expect(links.map((link) => link.textContent)).toEqual([
@@ -59,6 +59,26 @@ describe("session list", () => {
     expect(
       list.querySelectorAll("a, button, [tabindex]:not([tabindex='-1'])"),
     ).toHaveLength(1);
+  });
+});
+
+describe("link to the content editor", () => {
+  it("is in the home page's footer, outside the main content, and goes to /admin/", async () => {
+    await renderAt("/");
+    const footer = screen.getByRole("contentinfo");
+    const link = within(footer).getByRole("link", {
+      name: ui.sessionList.editContent,
+    });
+    expect(link.getAttribute("href")).toBe("/admin/");
+    expect(screen.getByRole("main").contains(link)).toBe(false);
+  });
+
+  it("is on the home page only", async () => {
+    await renderAt("/sessions/not-a-session");
+    expect(
+      screen.queryByRole("link", { name: ui.sessionList.editContent }),
+    ).toBeNull();
+    expect(document.querySelector('a[href="/admin/"]')).toBeNull();
   });
 });
 

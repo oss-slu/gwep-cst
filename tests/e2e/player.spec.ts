@@ -59,7 +59,7 @@ test.describe("entering from the list", () => {
     ).toBeVisible();
   });
 
-  test("Tab reaches only Orientation in the list, and Enter opens it", async ({
+  test("Tab reaches only Orientation in the list, then the staff link, and Enter opens Orientation", async ({
     page,
   }) => {
     await page.goto("/");
@@ -69,8 +69,14 @@ test.describe("entering from the list", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Orientation" })).toBeFocused();
     await page.keyboard.press("Tab");
-    // Nothing else on the page takes focus: the thirteen others are text,
-    // so the next Tab leaves the page.
+    // The thirteen others are text, so the next Tab skips them to the staff
+    // link in the footer, and the one after leaves the page.
+    await expect(
+      page
+        .getByRole("contentinfo")
+        .getByRole("link", { name: site.ui.sessionList.editContent }),
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
     expect(
       await page.evaluate(
         () =>
@@ -80,7 +86,10 @@ test.describe("entering from the list", () => {
     ).toBe(true);
     await expect(page.getByText(ui.sessionList.comingSoon)).toHaveCount(13);
 
+    // Back past the staff link to Orientation.
     await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("link", { name: "Orientation" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expectSlide(page, 1);
   });

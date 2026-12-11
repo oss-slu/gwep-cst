@@ -24,6 +24,7 @@ export const siteSchema = z.strictObject({
       heading: text,
       start: text,
       comingSoon: text,
+      editContent: text,
     }),
     player: z.strictObject({
       previous: text,
