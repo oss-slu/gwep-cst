@@ -141,6 +141,30 @@
   padding: clamp(1.5rem, 4vw, 3rem) 1rem clamp(2rem, 5vw, 4rem);
 }
 
+/* The staff link to the content editor: quiet, but with the home page's
+   24 px text, a 44 px target and link colour at 7.4:1. */
+.home__footer {
+  box-sizing: border-box;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.home__edit-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 1.5rem;
+  color: var(--color-action);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home__edit-link:hover {
+  color: var(--color-action-hover);
+}
+
 .home__sessions-heading {
   margin: 0 0 1.5rem;
   font-size: 2rem;

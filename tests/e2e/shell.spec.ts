@@ -48,6 +48,34 @@ for (const viewport of viewports) {
       expect(fontSize).toBeGreaterThanOrEqual(24);
     });
 
+    test("offers staff a large, keyboard-reachable link to the content editor", async ({
+      page,
+    }) => {
+      const link = page
+        .getByRole("contentinfo")
+        .getByRole("link", { name: site.ui.sessionList.editContent });
+      await expect(link).toHaveAttribute("href", "/admin/");
+      const box = await link.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      const fontSize = await link.evaluate((element) =>
+        parseFloat(getComputedStyle(element).fontSize),
+      );
+      expect(fontSize).toBeGreaterThanOrEqual(24);
+      // Reached by Tab after the sessions, with the visible focus outline.
+      for (let tries = 0; tries < 10; tries += 1) {
+        if (
+          await link.evaluate((element) => element === document.activeElement)
+        )
+          break;
+        await page.keyboard.press("Tab");
+      }
+      await expect(link).toBeFocused();
+      const outline = await link.evaluate(
+        (element) => getComputedStyle(element).outlineWidth,
+      );
+      expect(parseFloat(outline)).toBeGreaterThanOrEqual(2);
+    });
+
     test("has no serious or critical axe violations", async ({ page }) => {
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
