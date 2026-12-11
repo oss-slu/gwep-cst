@@ -14,8 +14,7 @@ import { ADDITIONS_URL } from "../../scripts/cms/config.ts";
 const SITE = "http://localhost:4173";
 // Sveltia CMS checks GitHub's status page; the editor's policy refuses it,
 // so the request never leaves the browser.
-const GITHUB_STATUS = "https://www.githubstatus.com/";
-const GITHUB_STATUS_IN_TEXT = /(^|[\s"'`<(])https:\/\/www\.githubstatus\.com\/(?=$|[\s"'`)>,.:;!?])/;
+const GITHUB_STATUS_ORIGIN = "https://www.githubstatus.com";
 const PASSWORD = "correct horse battery";
 const NEW_PASSWORD = "a brand new passphrase";
 
@@ -93,6 +92,18 @@ async function fakeService(page: Page): Promise<Service> {
   return service;
 }
 
+/** The origin of the address a policy message names, if any. */
+function blockedOrigin(text: string): string | undefined {
+  // Chrome names the URL in quotes in one message and bare in the other.
+  const url = /https?:\/\/[^\s'"]+/.exec(text)?.[0];
+  if (url === undefined) return undefined;
+  try {
+    return new URL(url).origin;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Policy violations other than the GitHub status check, and every origin requested. */
 function watch(page: Page) {
   const violations: string[] = [];
@@ -101,7 +112,7 @@ function watch(page: Page) {
     const text = message.text();
     if (
       text.includes("Content Security Policy") &&
-      !GITHUB_STATUS_IN_TEXT.test(text)
+      blockedOrigin(text) !== GITHUB_STATUS_ORIGIN
     )
       violations.push(text);
   });
