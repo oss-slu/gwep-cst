@@ -5,7 +5,9 @@
   "backend": {
     "name": "github",
     "repo": "oss-slu/gwep-cst",
-    "branch": "main"
+    "branch": "main",
+    "auth_type": "additions",
+    "base_url": "https://gwep-cst-additions.gwepcst.workers.dev"
   },
   "publish_mode": "editorial_workflow",
   "media_libraries": {

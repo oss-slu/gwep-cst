@@ -3,10 +3,13 @@
 # /admin (the Sveltia CMS content editor) keeps every site header except the
 # content security policy, which it replaces with its own. The editor is
 # bundled from the pinned npm package and served from this site (see
-# vite.admin.config.ts), so scripts, styles, fonts and connections are 'self'
-# only: no other origin and no 'unsafe-eval'. It needs inline styles, and
-# blob: and data: for picture previews and uploads. Production sign-in will
-# add the GitHub API to connect-src (M1).
+# vite.admin.config.ts), so scripts, styles and fonts are 'self' only, with
+# no 'unsafe-eval'. It needs inline styles, and blob: and data: for picture
+# previews and uploads. Its only other connections (#44) are the staff sign-in
+# service (https: and wss:, additions/) and the GitHub API, which the editor
+# calls with the short-lived token the service gives it. The only form it may
+# send leaves for github.com: the sign-in service's setup wizard, which
+# creates the project's GitHub App there.
 # X-Robots-Tag keeps staging and pull request previews out of search engines.
 # Remove it when the site launches at its public address (M3).
 
@@ -28,8 +31,8 @@
 
 /admin
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; manifest-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data: https://gwep-cst-additions.gwepcst.workers.dev wss://gwep-cst-additions.gwepcst.workers.dev https://api.github.com; manifest-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; form-action https://github.com; frame-ancestors 'none'
 
 /admin/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; manifest-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data: https://gwep-cst-additions.gwepcst.workers.dev wss://gwep-cst-additions.gwepcst.workers.dev https://api.github.com; manifest-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; form-action https://github.com; frame-ancestors 'none'

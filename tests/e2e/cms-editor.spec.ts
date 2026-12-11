@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { ADDITIONS_URL } from "../../scripts/cms/config.ts";
 import { imageDimensions } from "../../scripts/media/rules.ts";
 
 // The local content editor end to end, in a disposable copy made by
@@ -173,6 +174,10 @@ async function copyFiles(): Promise<Entry[]> {
  * `entries`, and waits for the editor's start screen.
  */
 async function openEditor(page: Page, entries: readonly Entry[]) {
+  // The sign-in page asks the staff sign-in service which sign-in methods
+  // it offers. Local editing never needs it, so the test never contacts
+  // the live service (tests/e2e/cms-sign-in.spec.ts fakes it).
+  await page.route(`${ADDITIONS_URL}/**`, (route) => route.abort());
   await page.addInitScript(() => {
     window.showDirectoryPicker = async () =>
       (await navigator.storage.getDirectory()).getDirectoryHandle("repo", {
@@ -355,7 +360,7 @@ test("/admin is served with the deployed editor policy, and redirects like the h
   request,
 }) => {
   const deployed =
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data:; manifest-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: data: https://gwep-cst-additions.gwepcst.workers.dev wss://gwep-cst-additions.gwepcst.workers.dev https://api.github.com; manifest-src 'self' blob:; frame-src blob:; object-src 'none'; base-uri 'none'; form-action https://github.com; frame-ancestors 'none'";
   for (const path of ["/admin", "/admin/index.html"]) {
     const response = await request.get(`${SITE}${path}`, { maxRedirects: 0 });
     expect(response.status(), path).toBe(307);
@@ -431,6 +436,7 @@ test("another folder is refused with recovery steps, and nothing opens", async (
 test("without a folder picker, the editor says local editing needs Chrome or Edge", async ({
   page,
 }) => {
+  await page.route(`${ADDITIONS_URL}/**`, (route) => route.abort());
   await page.addInitScript(() => {
     delete window.showDirectoryPicker;
   });

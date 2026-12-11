@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import headersFile from "../../public/_headers?raw";
 import adminPage from "../../admin/index.html?raw";
+import { ADDITIONS_URL } from "../../scripts/cms/config.ts";
 import {
   effectiveHeaders,
   findRule,
@@ -113,13 +114,27 @@ describe("headers for the content editor at /admin", () => {
       expect(policy).not.toContain(",");
       expect(policy).not.toBe(site["content-security-policy"]);
       const csp = directives(policy);
-      // The editor is served from this site: scripts, fonts and connections
-      // from no other origin.
+      // The editor is served from this site: scripts and fonts from no other
+      // origin. It connects only to the staff sign-in service (#44) and the
+      // GitHub API, and sends a form only to github.com (the service's setup
+      // wizard creates the GitHub App there).
       expect(csp.get("default-src")).toBe("'self'");
       expect(csp.get("script-src")).toBe("'self'");
       expect(csp.get("font-src")).toBe("'self'");
-      expect(csp.get("connect-src")).toBe("'self' blob: data:");
-      expect(policy).not.toMatch(/https?:|\*/);
+      expect(csp.get("connect-src")).toBe(
+        `'self' blob: data: ${ADDITIONS_URL} ${ADDITIONS_URL.replace(/^https:/, "wss:")} https://api.github.com`,
+      );
+      expect(csp.get("form-action")).toBe("https://github.com");
+      const origins = policy.match(/\b(?:https|wss):\/\/[^\s;]+/g) ?? [];
+      expect(new Set(origins)).toEqual(
+        new Set([
+          ADDITIONS_URL,
+          ADDITIONS_URL.replace(/^https:/, "wss:"),
+          "https://api.github.com",
+          "https://github.com",
+        ]),
+      );
+      expect(policy).not.toMatch(/http:|\*/);
       expect(csp.get("object-src")).toBe("'none'");
       expect(csp.get("base-uri")).toBe("'none'");
       expect(csp.get("frame-ancestors")).toBe("'none'");

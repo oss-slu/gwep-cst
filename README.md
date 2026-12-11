@@ -88,7 +88,7 @@ Where each media file came from, and its rights, is recorded in `docs/MEDIA_PROV
 
 ## Local content editor (demo)
 
-GWEP staff will edit content in [Sveltia CMS](https://sveltiacms.app/) at `/admin`. For now it runs only on your own computer, with no GitHub account, on a **disposable copy** of the repository, so edits never touch your working copy or GitHub. Production sign-in, publishing and previews come in M1.
+GWEP staff edit content in [Sveltia CMS](https://sveltiacms.app/) at `/admin`, signed in with a username and password (see [Staff sign-in](#staff-sign-in)). On your own computer you can also try it with no account at all, on a **disposable copy** of the repository, so edits never touch your working copy or GitHub.
 
 Once, make the copy next to this repository, as `../gwep-cst-cms-demo` (the command takes no arguments, and refuses if the copy already exists):
 
@@ -128,7 +128,46 @@ Manual check, after editor changes: Playwright cannot operate the browser's nati
 
 Slide list: Sveltia CMS 0.263.0 renders list items only as they scroll into view, which left later slides out of the Tab order and hidden from screen readers. `admin/render-at-once.ts` has the slides in the edit pane's slide list rendered at once, so Tab reaches every slide; a test reaches slide 7 and the closing slide by Tab alone. Remove it once Sveltia renders every list item itself.
 
-Known limit: signing in with GitHub is shown but not set up locally (production sign-in is a separate M1 issue).
+On your own computer the sign-in page also shows the staff username and password form; it signs in to the real service, so use Work with Local Repository for trying things out.
+
+## Staff sign-in
+
+Staff sign in to `/admin` on staging with a username and password, with no GitHub account (#44). The sign-in service is [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), deployed by hand from `additions/` (see its README) at `https://gwep-cst-additions.<subdomain>.workers.dev`, and named in `scripts/cms/config.ts` (`ADDITIONS_URL`).
+
+- **How a save works:** the service gives the signed-in editor a GitHub token that lasts about an hour and covers only this repository. Every save goes to its own branch and pull request (`publish_mode: editorial_workflow`), which CI checks: content and media rules, accessibility and the rest. Once the checks pass, staff choose **Publish** in the editor and the change reaches `main`, and so staging, with no maintainer involved. The password never leaves the browser: the service receives only a hash derived from it.
+- **What staff cannot change:** `.github/CODEOWNERS` gives every file except `content/` and `public/media/` to the maintainers, and the `main` ruleset requires a code owner's review for those. Staff never edit them through the editor; the rule stops a misused or stolen staff account from changing code or reaching the deploy token.
+- **Roles:** GWEP's admins are Max Zubatsky and Marla Berg-Weger, with the maintainer for setup. Admins add people, give them a role and reset passwords under **Administration**; editors edit and save; viewers only read. A new person, or one whose password was reset, signs in with a temporary password and must choose a new one (at least 12 characters) first. Disabling someone or changing their role ends their GitHub token at once.
+- **Policy:** `/admin` may connect only to the service (`https:` and `wss:`) and the GitHub API, and may send a form only to `github.com`, for the setup wizard (`public/_headers`).
+- **Previews:** only staging is on the service's list of allowed sites, so a pull request preview's `/admin` cannot sign in.
+
+### One-time setup
+
+Protect the repository **before** connecting the GitHub App, because the App can write to the repository and the Cloudflare token must be out of reach of anything it pushes.
+
+1. Deploy the service with a setup code (`ADMIN_SECRET`), as `additions/README.md` says.
+2. Merge the change that runs deploys in the `staging` and `preview` environments (`.github/workflows/ci.yml`). GitHub creates both environments on that first run.
+3. **Repository protections** (a repository admin, #53), all before step 5:
+   - a ruleset on `main` that requires a pull request with **0 approvals** and **review from Code Owners**, requires the status checks `checks`, `e2e`, `audit` and `secrets` to pass, and blocks force pushes and deletion;
+   - until there is a second maintainer, give the maintainer (`@MATHEW-SHERENI`) the **Maintain** role and put only the **Maintain** role on the bypass list, **for pull requests only**, so their own code pull requests can be merged. Nothing else goes on the bypass list, never the GitHub App;
+   - environment `staging`: deployment branches limited to `main`; environment `preview`: a maintainer as required reviewer;
+   - add `CLOUDFLARE_API_TOKEN` as a secret of **both** environments, then **delete the repository secret**. The two variables stay repository variables;
+   - check that the next push to `main` still deploys staging, and that a pull request's preview waits for approval and then deploys.
+4. On `https://gwep-cst.<subdomain>.workers.dev/admin/`, choose **Use Admin Secret**, enter the code and create the first admin account. Do this on staging, not on a computer's own copy: it adds staging to the service's allowed sites.
+5. An oss-slu owner runs **Use Admin Secret** in their own browser: the wizard opens GitHub's form to create the project's GitHub App, filled in, and then asks to install it. Install it on **Only select repositories → oss-slu/gwep-cst** (#53). Then check that the App is not on the ruleset's bypass list.
+6. Change the setup code: set a new `ADMIN_SECRET` with `npx wrangler secret put ADMIN_SECRET` in `additions/`, then open **Use Admin Secret** with the new code; the wizard asks for the previous one once to re-protect the stored data.
+
+### Checks before inviting staff
+
+On staging, with two test editor accounts (A and B) and the admin, record the results on #44:
+
+1. A signs in and saves a content change: it becomes a pull request, CI checks it, and A publishes it from the editor with no maintainer review. A's token works only on this repository.
+2. A pull request from A's token that changes a code file cannot be merged without a code owner's review.
+3. A pushing straight to `main` with that token is refused.
+4. With A's editor open in a tab, the admin disables A: A's already-issued token is refused by GitHub, and A's next save in that tab fails. B keeps working.
+5. The admin demotes B to viewer: B's write token stops working and B's next token is read-only.
+6. **Sign Out Everywhere** and **Reset Password** end the person's sessions; after a reset, the temporary password leads to the new-password screen.
+7. The admin's reset and disable steps, and the staff sign-in and new-password screens, work by keyboard alone and pass axe with no serious or critical findings.
+8. A pull request preview's `/admin` cannot sign in.
 
 ## CMS config
 
@@ -136,7 +175,7 @@ Known limit: signing in with GitHub is shown but not set up locally (production 
 
 ## Continuous integration
 
-Every pull request and every push to `main` runs the CI workflow, `.github/workflows/ci.yml`. It uses a read-only token. The only secret is the Cloudflare deploy token, used by the `deploy` job alone, which never runs for pull requests from forks or Dependabot.
+Every pull request and every push to `main` runs the CI workflow, `.github/workflows/ci.yml`. It uses a read-only token. The only secret is the Cloudflare deploy token, used by the `deploy` job alone, which runs in the `staging` or `preview` environment and never for pull requests from forks or Dependabot.
 
 | Check | What it runs |
 | --- | --- |
@@ -162,13 +201,13 @@ The site is deployed to Cloudflare Workers as static files (`wrangler.jsonc`), o
 - **Previews:** each pull request from this repository gets `https://pr-<number>-gwep-cst.<subdomain>.workers.dev`, checked the same way. Pull requests from forks and Dependabot are not deployed.
 - **Not in search engines:** every page sends `X-Robots-Tag: noindex` (`public/_headers`). Remove it when the site launches at its public address (M3).
 - **One small Worker:** `worker/index.ts` runs only for `/assets/` and `/admin/assets/`. Existing files pass through unchanged; a missing one gets a 404 that is never cached, instead of the app page with a one-year cache. Its requests count against the free plan's 100,000 a day; browsers cache built files for a year, so only first downloads count.
-- **Not deployed yet:** editor sign-in (#44). On staging, `/admin` loads but can only work with a folder on the visitor's own computer.
+- **Editor sign-in:** staff sign in at `/admin` on staging (see [Staff sign-in](#staff-sign-in)). Deploys run in the `staging` and `preview` environments, which hold the Cloudflare token.
 
 ### One-time setup (an account administrator)
 
 1. In Cloudflare, open **Workers & Pages** and choose the account's `workers.dev` subdomain (for example `gwep-oss`). It becomes part of every address above.
 2. Under **My Profile → API Tokens → Create Token → Create Custom Token**, give it one permission, **Account → Workers Scripts → Edit**, for this account only, with an expiry date (for example the May 2027 handover). If the first deploy names another missing permission, add only that one.
-3. In GitHub, under **Settings → Secrets and variables → Actions**, add the token as the secret `CLOUDFLARE_API_TOKEN`, and add the variables `CLOUDFLARE_ACCOUNT_ID` (from the dashboard address or the account's overview page) and `CLOUDFLARE_WORKERS_SUBDOMAIN` (from step 1). Paste the token only there; never in an issue, chat or file.
+3. In GitHub, under **Settings → Environments**, add the token as the secret `CLOUDFLARE_API_TOKEN` of both the `staging` and `preview` environments (not as a repository secret, see [Staff sign-in, one-time setup](#one-time-setup)), and under **Settings → Secrets and variables → Actions** add the repository variables `CLOUDFLARE_ACCOUNT_ID` (from the dashboard address or the account's overview page) and `CLOUDFLARE_WORKERS_SUBDOMAIN` (from step 1). Paste the token only there; never in an issue, chat or file.
 
 Until all three are set, the `deploy` job says so and skips.
 
