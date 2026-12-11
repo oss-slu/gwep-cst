@@ -15,6 +15,7 @@ const SITE = "http://localhost:4173";
 // Sveltia CMS checks GitHub's status page; the editor's policy refuses it,
 // so the request never leaves the browser.
 const GITHUB_STATUS = "https://www.githubstatus.com/";
+const GITHUB_STATUS_IN_TEXT = /(^|[\s"'`<(])https:\/\/www\.githubstatus\.com\/(?=$|[\s"'`)>,.:;!?])/;
 const PASSWORD = "correct horse battery";
 const NEW_PASSWORD = "a brand new passphrase";
 
@@ -100,7 +101,7 @@ function watch(page: Page) {
     const text = message.text();
     if (
       text.includes("Content Security Policy") &&
-      !text.includes(GITHUB_STATUS)
+      !GITHUB_STATUS_IN_TEXT.test(text)
     )
       violations.push(text);
   });
