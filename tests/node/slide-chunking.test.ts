@@ -30,7 +30,7 @@ async function buildEntry(entryCode: string): Promise<Rolldown.OutputChunk[]> {
     build: {
       write: false,
       minify: false,
-      rollupOptions: { input: "slide-entry" },
+      rolldownOptions: { input: "slide-entry" },
     },
   });
   const results = Array.isArray(output) ? output : [output];

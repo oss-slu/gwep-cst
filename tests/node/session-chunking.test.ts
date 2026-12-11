@@ -33,7 +33,7 @@ async function buildFixture(): Promise<Rolldown.OutputChunk[]> {
     build: {
       write: false,
       minify: false,
-      rollupOptions: { input: "chunking-entry" },
+      rolldownOptions: { input: "chunking-entry" },
     },
   });
   const results = Array.isArray(output) ? output : [output];
