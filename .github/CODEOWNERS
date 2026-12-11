@@ -1,0 +1,13 @@
+# Code owners (#44). The main ruleset requires a code owner's review only
+# when a pull request changes a file with an owner below.
+#
+# Everything is owned by the maintainers, so a change to code, settings or
+# CI needs a maintainer's review. Session content and media have no owner:
+# GWEP staff publish those changes from the content editor themselves, once
+# CI passes, with no maintainer involved. The content editor's GitHub App can
+# write to the whole repository, so this is what keeps a staff account (or a
+# stolen one) away from code and the deploy token.
+*               @MATHEW-SHERENI
+
+/content/
+/public/media/

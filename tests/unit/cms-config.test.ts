@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import committedConfig from "../../public/admin/config.yml?raw";
 import {
+  ADDITIONS_URL,
   buildCmsConfig,
   serializeCmsConfig,
 } from "../../scripts/cms/config.ts";
@@ -88,5 +89,20 @@ describe("CMS config generation", () => {
       media_folder: "/public/media/{{slug}}",
       public_folder: "/media/{{slug}}",
     });
+  });
+
+  it("signs staff in through the sign-in service, and sends every save for review (#44)", () => {
+    const config = buildCmsConfig();
+    expect(config.backend).toEqual({
+      name: "github",
+      repo: "oss-slu/gwep-cst",
+      branch: "main",
+      auth_type: "additions",
+      base_url: ADDITIONS_URL,
+    });
+    expect(ADDITIONS_URL).toMatch(
+      /^https:\/\/gwep-cst-additions\.[a-z0-9-]+\.workers\.dev$/,
+    );
+    expect(config.publish_mode).toBe("editorial_workflow");
   });
 });

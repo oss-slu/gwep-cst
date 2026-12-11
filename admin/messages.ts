@@ -13,7 +13,7 @@ export const messages = {
   /** Shown on this computer before a folder is chosen. */
   start: {
     heading: "Editing on this computer",
-    text: `Choose Work with Local Repository, then pick the folder named ${COPY}. Signing in with GitHub is not set up yet.`,
+    text: `To try the editor without signing in, choose Work with Local Repository, then pick the folder named ${COPY}. The username and password form is for the staff sign-in on the staging site.`,
     steps: [
       `No copy yet? In the project folder, run npm run cms:demo-copy. It makes ${COPY} next to the project folder.`,
     ],

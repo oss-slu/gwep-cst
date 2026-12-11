@@ -173,6 +173,13 @@ jobs:
       github.actor != 'dependabot[bot]')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # The Cloudflare token belongs to these environments (#44), so their rules
+    # decide when it may be used: "staging" only from main, "preview" only
+    # after a maintainer approves. The content editor can push branches and
+    # open pull requests, so without that approval a branch it pushed could
+    # reach the token. GitHub creates the environments on first use; their
+    # rules are set in the repository settings (#53).
+    environment: ${{ github.event_name == 'push' && 'staging' || 'preview' }}
     # One deploy per branch at a time.
     concurrency:
       group: deploy-${{ github.ref }}

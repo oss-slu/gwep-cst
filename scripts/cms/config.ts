@@ -9,6 +9,13 @@ import { IMAGE_MAX_BYTES } from "../media/rules.ts";
 
 export const CONFIG_PATH = "public/admin/config.yml";
 
+/**
+ * The staff sign-in service (#44): Sveltia CMS Additions, deployed from
+ * additions/. GWEP staff sign in with a username and password, and the
+ * service gives the editor a short-lived GitHub token for this repository.
+ */
+export const ADDITIONS_URL = "https://gwep-cst-additions.gwepcst.workers.dev";
+
 /** Uploaded pictures are shrunk to fit this many pixels on their longer side. */
 export const UPLOAD_MAX_SIDE = 2048;
 
@@ -73,10 +80,20 @@ export function buildCmsConfig(
   modules: readonly AnySlideModule[] = slideRegistry.modules,
 ) {
   return {
-    // Production sign-in comes in M1. On this computer the editor works on
-    // a local folder instead (Work with Local Repository), which needs no
-    // backend server.
-    backend: { name: "github", repo: "oss-slu/gwep-cst", branch: "main" },
+    // Staff sign in through the sign-in service, never with GitHub. On a
+    // computer's own copy (localhost) the editor also offers Work with Local
+    // Repository, for the disposable demo copy.
+    backend: {
+      name: "github",
+      repo: "oss-slu/gwep-cst",
+      branch: "main",
+      auth_type: "additions",
+      base_url: ADDITIONS_URL,
+    },
+    // Every save goes to its own branch and pull request, which CI checks.
+    // Staff publish it themselves from the editor once the checks pass; it
+    // then reaches main and the staging site. Content and media need no
+    // maintainer review (.github/CODEOWNERS).
     publish_mode: "editorial_workflow",
     // Pictures come only from this site's media folders: no stock photo
     // services. Uploads are made ready for the web before they are saved
