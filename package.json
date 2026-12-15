@@ -27,7 +27,7 @@
     "test:timezones": "node scripts/test-timezones.ts"
   },
   "dependencies": {
-    "@sveltia/cms": "0.273.1",
+    "@sveltia/cms": "5.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "wouter": "3.13.0",
