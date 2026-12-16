@@ -83,7 +83,7 @@
       "notes": "GWEP prompt 1 of 4, verbatim from docs/PROJECT_CONTEXT.md section 10. Placeholder picture and answer until GWEP supplies the real ones.",
       "prompt": "What state is the famous landmark located?",
       "image": {
-        "src": "/media/orientation/01-childhood.webp",
+        "src": "/media/orientation/placeholder-1.png",
         "alt": "Placeholder picture 1 for the famous landmark question about its state. GWEP will supply the real photograph.",
         "decorative": false
       },
@@ -107,7 +107,7 @@
       "notes": "GWEP prompt 3 of 4, verbatim from docs/PROJECT_CONTEXT.md section 10. Placeholder picture and answer until GWEP supplies the real ones.",
       "prompt": "What countries are known for this food?",
       "image": {
-        "src": "/media/orientation/6c941e70-8af4-4943-b8ca-f25c739d9fff.jpg.webp",
+        "src": "/media/orientation/placeholder-2.png",
         "alt": "Placeholder picture 3 for the food question. GWEP will supply the real photograph.",
         "decorative": false
       },
