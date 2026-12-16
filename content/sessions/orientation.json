@@ -14,7 +14,7 @@
       "type": "calendar-day",
       "id": "day",
       "notes": "Placeholder demo wording until GWEP supplies the text.",
-      "heading": "What day is it today's date?"
+      "heading": "What day is it today?"
     },
     {
       "type": "calendar-month",
