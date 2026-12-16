@@ -163,3 +163,43 @@ export async function checkDeployment(
 
   return problems;
 }
+
+/** How `retryUntilPass` waits, tells the time and reports a failed try. */
+export interface RetryOptions {
+  timeoutMs: number;
+  intervalMs: number;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  log?: (problems: readonly string[], attempt: number) => void;
+}
+
+/**
+ * Runs `check` until it finds no problems or `timeoutMs` has passed, waiting
+ * `intervalMs` between tries, and returns the last problems (empty if it
+ * passed). Just after a deployment, a Cloudflare location can serve the new
+ * home page before its script (#88); a real problem keeps failing until the
+ * time runs out.
+ */
+export async function retryUntilPass(
+  check: () => Promise<string[]>,
+  {
+    timeoutMs,
+    intervalMs,
+    now = Date.now,
+    sleep = (ms) =>
+      new Promise((resolve) => {
+        setTimeout(resolve, ms);
+      }),
+    log = () => undefined,
+  }: RetryOptions,
+): Promise<string[]> {
+  const deadline = now() + timeoutMs;
+  for (let attempt = 1; ; attempt++) {
+    const problems = await check();
+    if (problems.length === 0 || now() + intervalMs > deadline) {
+      return problems;
+    }
+    log(problems, attempt);
+    await sleep(intervalMs);
+  }
+}

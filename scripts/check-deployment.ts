@@ -5,6 +5,8 @@
 //   the noindex header that keeps staging and previews out of search engines;
 // - a built script loads as JavaScript with its long-term cache header;
 // - with dist/ present, the site serves that build before anything is checked;
+// - problems are checked again every few seconds for up to 2 minutes before
+//   the check fails, while Cloudflare finishes rolling out a deployment;
 // - /admin and /admin/index.html redirect to /admin/ with status 307;
 // - a missing file under /assets/ or /admin/assets/ is a 404 that is never
 //   cached (worker/index.ts).
@@ -19,9 +21,14 @@ import {
   MISSING_ASSETS,
   pagePaths,
   REDIRECTS,
+  retryUntilPass,
 } from "./deployment-checks.ts";
 
 const READY_TIMEOUT_MS = 90_000;
+// Once the site serves this build, a Cloudflare location can still answer
+// with the old files for a short while (#88): check again before failing.
+const CHECK_TIMEOUT_MS = 120_000;
+const CHECK_INTERVAL_MS = 5_000;
 
 const base = deploymentOrigin(process.argv[2] ?? "");
 if (base === undefined) {
@@ -73,7 +80,19 @@ console.log(
     : `check-deployment: ${base} serves this build (${expected}).`,
 );
 
-const problems = await checkDeployment(base, rules, pages);
+const problems = await retryUntilPass(
+  () => checkDeployment(base, rules, pages),
+  {
+    timeoutMs: CHECK_TIMEOUT_MS,
+    intervalMs: CHECK_INTERVAL_MS,
+    log: (found, attempt) => {
+      console.log(
+        `check-deployment: try ${String(attempt)} found ${String(found.length)} problem(s), checking again in ${String(CHECK_INTERVAL_MS / 1000)} s:`,
+      );
+      for (const problem of found) console.log(`  ${problem}`);
+    },
+  },
+);
 
 if (problems.length > 0) {
   console.error(

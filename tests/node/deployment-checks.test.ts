@@ -10,6 +10,7 @@ import {
   MISSING_ASSETS,
   pagePaths,
   REDIRECTS,
+  retryUntilPass,
   UNKNOWN_PATH,
 } from "../../scripts/deployment-checks.ts";
 
@@ -241,5 +242,81 @@ describe("checkDeployment", () => {
       "/admin: status 301 to /admin/, expected 307 to /admin/",
       "/admin/index.html: status 307 to /, expected 307 to /admin/",
     ]);
+  });
+});
+
+describe("retryUntilPass", () => {
+  /** A fake clock: sleeping moves it on, nothing really waits. */
+  const clock = () => {
+    let time = 0;
+    const waits: number[] = [];
+    return {
+      waits,
+      now: () => time,
+      sleep: (ms: number) => {
+        waits.push(ms);
+        time += ms;
+        return Promise.resolve();
+      },
+    };
+  };
+  const results = (...answers: string[][]) => {
+    let calls = 0;
+    return {
+      calls: () => calls,
+      check: () => {
+        const answer = answers[Math.min(calls, answers.length - 1)] ?? [];
+        calls++;
+        return Promise.resolve(answer);
+      },
+    };
+  };
+  const options = { timeoutMs: 120_000, intervalMs: 5_000 };
+
+  it("checks once when the first try passes", async () => {
+    const { now, sleep, waits } = clock();
+    const { check, calls } = results([]);
+    const logged: number[] = [];
+    const problems = await retryUntilPass(check, {
+      ...options,
+      now,
+      sleep,
+      log: (_found, attempt) => logged.push(attempt),
+    });
+    expect(problems).toEqual([]);
+    expect(calls()).toBe(1);
+    expect(waits).toEqual([]);
+    expect(logged).toEqual([]);
+  });
+
+  it("passes once a new deployment has reached the location", async () => {
+    const { now, sleep, waits } = clock();
+    const missing = [
+      `${SCRIPT}: status 404 "text/plain; charset=utf-8", expected 200 JavaScript`,
+    ];
+    const { check, calls } = results(missing, missing, []);
+    const logged: [readonly string[], number][] = [];
+    const problems = await retryUntilPass(check, {
+      ...options,
+      now,
+      sleep,
+      log: (found, attempt) => logged.push([found, attempt]),
+    });
+    expect(problems).toEqual([]);
+    expect(calls()).toBe(3);
+    expect(waits).toEqual([5_000, 5_000]);
+    expect(logged).toEqual([
+      [missing, 1],
+      [missing, 2],
+    ]);
+  });
+
+  it("returns the last problems when they last until the time runs out", async () => {
+    const { now, sleep, waits } = clock();
+    const { check, calls } = results(["/: missing x-content-type-options"]);
+    const problems = await retryUntilPass(check, { ...options, now, sleep });
+    expect(problems).toEqual(["/: missing x-content-type-options"]);
+    expect(calls()).toBe(25);
+    expect(waits.reduce((sum, ms) => sum + ms, 0)).toBe(120_000);
   });
 });
