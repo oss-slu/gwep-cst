@@ -1,41 +1,26 @@
-import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import orientation from "../../content/sessions/orientation.json" with { type: "json" };
 import site from "../../content/site.json" with { type: "json" };
+import { startLevel } from "../../src/slides/weather/schema.ts";
+import {
+  described,
+  pictureRequest,
+  readOrientation,
+  type OrientationSlide,
+} from "./orientation-content.ts";
 
-// The M0 demo, end to end, on the production build: the Orientation session
-// with its real placeholder media from public/media/orientation/.
+// The Orientation session end to end, on the production build, with its
+// real media from public/media/orientation/. GWEP staff edit this content,
+// so the tests read the slides, pictures, sounds and wording from the
+// content file (orientation-content.ts) and check how the player behaves.
 const { ui } = site;
-const SEQUENCE = [
-  ["welcome", "title"],
-  ["day", "calendar-day"],
-  ["month", "calendar-month"],
-  ["year", "calendar-year"],
-  ["weather", "weather"],
-  ["sounds", "sounds"],
-  ["landmark-state", "reveal"],
-  ["landmark-country", "reveal"],
-  ["food-countries", "reveal"],
-  ["clothing-countries", "reveal"],
-  ["closing", "title"],
-] as const;
-const total = SEQUENCE.length;
-const path = (id: string) => `/sessions/orientation/${id}`;
-
-/** The four GWEP prompts, read from docs/PROJECT_CONTEXT.md §10. */
-function gwepPrompts(): string[] {
-  const context = readFileSync("docs/PROJECT_CONTEXT.md", "utf8");
-  const section =
-    context.split("### Orientation reveal prompts (verbatim)")[1] ?? "";
-  return [...section.matchAll(/^[1-4]\. (.+)$/gm)]
-    .slice(0, 4)
-    .map((match) => match[1] ?? "");
-}
+const orientation = readOrientation();
+const { total } = orientation;
+const path = (slide: OrientationSlide) => orientation.path(slide);
+const firstOf = (type: string) => orientation.ofType(type)[0];
 
 async function expectSlide(page: Page, n: number) {
-  const [id] = SEQUENCE[n - 1] ?? [""];
-  await expect(page).toHaveURL(path(id));
+  await expect(page).toHaveURL(path(orientation.at(n)));
   await expect(page.locator(".player__position")).toHaveText(
     `Slide ${String(n)} of ${String(total)}`,
   );
@@ -97,30 +82,22 @@ function recordMedia(page: Page) {
   return requests;
 }
 
-/** Requests for a picture or any smaller copy of it. */
-const pictureRequest = (file: string) => (url: URL) =>
-  url.pathname === `/media/orientation/${file}` ||
-  url.pathname.startsWith(`/media-copies/orientation/${file}/`);
-
-test("the session list opens the exact demo sequence, one slide at a time", async ({
+test("the session list opens every slide in order, one at a time", async ({
   page,
 }) => {
-  expect(orientation.slides.map((slide) => [slide.id, slide.type])).toEqual(
-    SEQUENCE,
-  );
   await page.goto("/");
-  await page.getByRole("link", { name: "Orientation" }).click();
+  await page.getByRole("link", { name: orientation.title }).click();
   for (let n = 1; n <= total; n += 1) {
     await expectSlide(page, n);
     await expect(page.locator(".slide")).toHaveCount(1);
-    const [, type] = SEQUENCE[n - 1] ?? ["", ""];
+    const { type, clips } = orientation.at(n);
     const slide = page.locator(".player__slide");
     if (type === "weather")
       await expect(slide.getByRole("slider")).toBeVisible();
     if (type === "sounds")
       await expect(
         slide.getByRole("button", { name: ui.slides.sound.play }),
-      ).toHaveCount(3);
+      ).toHaveCount(clips?.length ?? 0);
     if (type === "reveal")
       await expect(
         slide.getByRole("button", { name: ui.slides.reveal.show }),
@@ -131,83 +108,76 @@ test("the session list opens the exact demo sequence, one slide at a time", asyn
   }
 });
 
-test("each existing and new slide id opens directly", async ({ page }) => {
-  for (const [n, [id]] of SEQUENCE.entries()) {
-    await page.goto(path(id));
-    await expectSlide(page, n + 1);
+test("each slide id opens directly", async ({ page }) => {
+  for (const [index, slide] of orientation.slides.entries()) {
+    await page.goto(path(slide));
+    await expectSlide(page, index + 1);
   }
 });
 
-test("the four GWEP prompts appear verbatim and in order, with placeholder pictures and answers shown only after Reveal", async ({
+test("every Reveal slide shows its question and picture, and its answer only after Reveal", async ({
   page,
 }) => {
-  const prompts = gwepPrompts();
-  expect(prompts).toEqual([
-    "What state is the famous landmark located?",
-    "The famous landmark is located in what country?",
-    "What countries are known for this food?",
-    "What country is known for this type of clothing?",
-  ]);
-  await page.goto(path("landmark-state"));
-  for (const [index, prompt] of prompts.entries()) {
-    await expectSlide(page, 7 + index);
+  const reveals = orientation.ofType("reveal");
+  test.skip(reveals.length === 0, "Orientation has no Reveal slide");
+  for (const [index, { n, slide: content }] of reveals.entries()) {
+    await page.goto(path(content));
+    await expectSlide(page, n);
     const slide = page.locator(".player__slide");
-    await expect(slide.getByRole("heading", { level: 2 })).toHaveText(prompt);
-    const picture = slide.getByRole("img");
+    await expect(slide.getByRole("heading", { level: 2 })).toHaveText(
+      content.prompt ?? "",
+    );
+    const picture = slide.locator("img");
     await expect(picture).toBeVisible();
     await expect(picture).toHaveAttribute(
       "alt",
-      /^Placeholder picture \d for .+GWEP will supply the real photograph\.$/,
+      described(content.image) ? content.image.alt : "",
     );
-    expect(
-      await picture.evaluate((image: HTMLImageElement) => image.currentSrc),
-    ).toMatch(
-      new RegExp(
-        `/media(?:-copies)?/orientation/placeholder-${String(index + 1)}\\.png(?:/\\d+\\.webp)?$`,
-      ),
+    const source = await picture.evaluate(
+      (image: HTMLImageElement) => image.currentSrc,
     );
-    await expect(slide.getByText("Placeholder answer")).toHaveCount(0);
+    expect(pictureRequest(content.image?.src ?? "")(new URL(source))).toBe(
+      true,
+    );
+    const answer = slide.getByText(content.answer ?? "", { exact: true });
+    await expect(answer).toHaveCount(0);
     await slide
       .getByRole("button", { name: ui.slides.reveal.show })
       .press("Enter");
-    await expect(
-      slide.getByText("Placeholder answer: GWEP will supply the real answer."),
-    ).toBeVisible();
+    await expect(answer).toBeVisible();
     if (index === 0) await expectNoBlockingAxe(page);
-    if (index < 3)
-      await page.getByRole("button", { name: ui.player.next }).click();
   }
 });
 
-test("every sound is a labelled placeholder that plays only on request", async ({
+test("every sound has its description and plays only on request", async ({
   page,
 }) => {
+  const sounds = firstOf("sounds");
+  test.skip(sounds === undefined, "Orientation has no Sounds slide");
+  const n = sounds?.n ?? 0;
+  const clips = (sounds?.slide.clips ?? []).map(({ sound }) => sound);
   await trackAudio(page);
   const media = recordMedia(page);
   await page.goto("/");
-  await page.getByRole("link", { name: "Orientation" }).click();
-  for (let n = 1; n < 6; n += 1) {
-    await expectSlide(page, n);
+  await page.getByRole("link", { name: orientation.title }).click();
+  for (let step = 1; step < n; step += 1) {
+    await expectSlide(page, step);
     await page.keyboard.press("ArrowRight");
   }
-  await expectSlide(page, 6);
+  await expectSlide(page, n);
   await page.waitForLoadState("networkidle");
   // Walking to the Sounds slide downloaded no audio, and none is playing.
   expect(media.filter((file) => file.endsWith(".mp3"))).toEqual([]);
   expect(await audioElements(page)).toEqual([]);
-  for (const description of [
-    "Placeholder sound: a bell-like chime",
-    "Placeholder sound: soft knocking",
-    "Placeholder sound: a rising whistle",
-  ]) {
-    await expect(page.getByText(description)).toBeVisible();
+  for (const { description } of clips) {
+    await expect(page.getByText(description, { exact: true })).toBeVisible();
   }
 
-  const chime = page
+  const first = page
     .getByRole("listitem")
-    .filter({ hasText: "chime" })
+    .filter({ hasText: clips[0]?.description ?? "" })
     .getByRole("button");
-  await chime.press("Enter");
+  await first.press("Enter");
   await expect
     .poll(async () =>
       (await audioElements(page)).some((element) => element.playing),
@@ -216,58 +186,79 @@ test("every sound is a labelled placeholder that plays only on request", async (
   await expectNoBlockingAxe(page);
 
   // Leaving the slide stops the sound and releases the element.
-  await page.getByRole("button", { name: ui.player.next }).click();
-  await expectSlide(page, 7);
+  const last = n === total;
+  await page
+    .getByRole("button", { name: last ? ui.player.previous : ui.player.next })
+    .click();
+  await expectSlide(page, last ? n - 1 : n + 1);
   const elements = await audioElements(page);
   expect(elements).toHaveLength(1);
   expect(elements[0]).toMatchObject({ playing: false, released: true });
 });
 
+/** The picture file of slide n, if it has one. */
+const pictureAt = (n: number) =>
+  n <= total ? orientation.at(n).image?.src : undefined;
+
+/**
+ * The first slide whose picture is preloaded only from the slide before it,
+ * which has no picture.
+ */
+function pictureAfterNone() {
+  const found = orientation.firstPictureAfterNone();
+  test.skip(
+    found === undefined,
+    "Orientation has no picture slide after a slide without a picture",
+  );
+  const n = found?.n ?? 0;
+  return { n, picture: found?.slide.image ?? { src: "", alt: "" } };
+}
+
 test("the next slide's picture is preloaded without mounting it, and audio never is", async ({
   page,
 }) => {
+  const { n, picture } = pictureAfterNone();
   const media = recordMedia(page);
-  await page.goto(path("sounds"));
-  await expectSlide(page, 6);
-  await expect
-    .poll(() =>
-      media.some((file) => file.startsWith("/media/orientation/placeholder-1")),
-    )
-    .toBe(true);
-  expect(
-    media.filter((file) => file.startsWith("/media/orientation/placeholder-2")),
-  ).toEqual([]);
+  const requested = (src: string | undefined) =>
+    media.some((file) => file === src);
+  // A picture two slides ahead is not preloaded yet, unless it is the same file.
+  const notYet = (ahead: number, shown: (string | undefined)[]) => {
+    const src = pictureAt(ahead);
+    if (src !== undefined && !shown.includes(src))
+      expect(requested(src), `slide ${String(ahead)}'s picture`).toBe(false);
+  };
+  await page.goto(path(orientation.at(n - 1)));
+  await expectSlide(page, n - 1);
+  await expect.poll(() => requested(picture.src)).toBe(true);
+  notYet(n + 1, [picture.src]);
   expect(media.filter((file) => file.endsWith(".mp3"))).toEqual([]);
   await expect(page.locator(".slide")).toHaveCount(1);
   await expect(page.locator("img")).toHaveCount(0);
 
   await page.getByRole("button", { name: ui.player.next }).click();
-  await expectSlide(page, 7);
-  await expect(page.getByRole("img")).toBeVisible();
-  await expect
-    .poll(() =>
-      media.some((file) => file.startsWith("/media/orientation/placeholder-2")),
-    )
-    .toBe(true);
-  expect(
-    media.filter((file) => file.startsWith("/media/orientation/placeholder-3")),
-  ).toEqual([]);
+  await expectSlide(page, n);
+  await expect(page.locator(".player__slide img")).toBeVisible();
+  const following = pictureAt(n + 1);
+  if (following !== undefined)
+    await expect.poll(() => requested(following)).toBe(true);
+  notYet(n + 2, [picture.src, following]);
 });
 
 test("a picture whose preload and load both fail shows Retry, which recovers", async ({
   page,
 }) => {
+  const { n, picture } = pictureAfterNone();
   let failing = true;
-  await page.route(pictureRequest("placeholder-1.png"), async (route) => {
+  await page.route(pictureRequest(picture.src), async (route) => {
     if (failing) await route.abort("internetdisconnected");
     else await route.fallback();
   });
-  await page.goto(path("sounds"));
+  await page.goto(path(orientation.at(n - 1)));
   await page.getByRole("button", { name: ui.player.next }).click();
-  await expectSlide(page, 7);
+  await expectSlide(page, n);
   const retry = page.getByRole("button", { name: ui.slides.image.retry });
   await expect(retry).toBeVisible();
-  await expect(page.getByText(/^Placeholder picture 1 for/)).toBeVisible();
+  await expect(page.getByText(picture.alt, { exact: true })).toBeVisible();
   await expectNoBlockingAxe(page);
 
   failing = false;
@@ -280,8 +271,9 @@ test("a picture whose preload and load both fail shows Retry, which recovers", a
 test("a picture whose preload failed still loads when its slide opens", async ({
   page,
 }) => {
+  const { n, picture } = pictureAfterNone();
   let failures = 0;
-  await page.route(pictureRequest("placeholder-1.png"), async (route) => {
+  await page.route(pictureRequest(picture.src), async (route) => {
     if (failures === 0) {
       failures += 1;
       await route.abort("internetdisconnected");
@@ -289,10 +281,10 @@ test("a picture whose preload failed still loads when its slide opens", async ({
       await route.fallback();
     }
   });
-  await page.goto(path("sounds"));
+  await page.goto(path(orientation.at(n - 1)));
   await expect.poll(() => failures).toBe(1);
   await page.getByRole("button", { name: ui.player.next }).click();
-  await expectSlide(page, 7);
+  await expectSlide(page, n);
   await expect(page.getByRole("img")).toBeVisible();
   await expect(
     page.getByRole("button", { name: ui.slides.image.retry }),
@@ -302,17 +294,22 @@ test("a picture whose preload failed still loads when its slide opens", async ({
 test("a sound that fails offers Try again, which plays it once the file is back", async ({
   page,
 }) => {
+  const sounds = firstOf("sounds");
+  test.skip(sounds === undefined, "Orientation has no Sounds slide");
+  const clip = sounds?.slide.clips?.[0]?.sound ?? { src: "", description: "" };
   await trackAudio(page);
   let failing = true;
   await page.route(
-    "**/media/orientation/placeholder-knock.mp3",
+    (url) => url.pathname === clip.src,
     async (route) => {
       if (failing) await route.abort("internetdisconnected");
       else await route.fallback();
     },
   );
-  await page.goto(path("sounds"));
-  const knock = page.getByRole("listitem").filter({ hasText: "knocking" });
+  await page.goto(path(sounds?.slide ?? orientation.at(1)));
+  const knock = page
+    .getByRole("listitem")
+    .filter({ hasText: clip.description });
   await knock.getByRole("button").click();
   await expect(knock.getByText(ui.slides.sound.failed)).toBeVisible();
   await expect(knock.getByRole("button")).toHaveAccessibleName(
@@ -332,35 +329,37 @@ test("a sound that fails offers Try again, which plays it once the file is back"
   );
 });
 
-test("the whole demo works by keyboard alone", async ({ page }) => {
+test("the whole session works by keyboard alone", async ({ page }) => {
+  const weather = firstOf("weather")?.n;
+  const reveal = firstOf("reveal")?.n;
   await page.goto("/");
   await expect(
     page.getByRole("heading", { level: 1, name: site.name }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Orientation" })).toBeFocused();
+  await expect(
+    page.getByRole("link", { name: orientation.title }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
   await expectSlide(page, 1);
   for (let n = 2; n <= total; n += 1) {
     await page.keyboard.press("PageDown");
     await expectSlide(page, n);
-    const [id] = SEQUENCE[n - 1] ?? [""];
-    if (id === "weather") {
+    const { levels = [], answer = "" } = orientation.at(n);
+    if (n === weather) {
       await page.keyboard.press("Tab");
       await expect(page.getByRole("slider")).toBeFocused();
       await page.keyboard.press("ArrowUp");
       await expect(page.getByRole("slider")).toHaveAttribute(
         "aria-valuetext",
-        "Warm",
+        levels[startLevel(levels.length) + 1]?.label ?? "",
       );
       await expectSlide(page, n);
     }
-    if (id === "landmark-state") {
+    if (n === reveal) {
       await page.getByRole("button", { name: ui.slides.reveal.show }).focus();
       await page.keyboard.press("Space");
-      await expect(
-        page.getByText("Placeholder answer: GWEP will supply the real answer."),
-      ).toBeVisible();
+      await expect(page.getByText(answer, { exact: true })).toBeVisible();
     }
   }
   await page.keyboard.press("PageUp");

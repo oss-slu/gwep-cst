@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { slideRegistry } from "../../src/slides/registry.ts";
+import { readOrientation } from "./orientation-content.ts";
 
 // Runs against the test-only request-fixture build (vite.config.ts), which
 // holds a second session, childhood, that the catalog marks not available.
 // The build manifest names the file of each source module, so these tests
-// can state exactly which downloads each step needs.
+// can state exactly which downloads each step needs. Which slide components
+// those are follows Orientation's content, which GWEP staff edit.
 const ORIGIN = "http://localhost:4177";
 const OUT_DIR = "dist-request-fixture";
 
@@ -26,14 +29,17 @@ const SOURCES = {
   player: "src/player/PlayerPage.tsx",
   orientation: "content/sessions/orientation.json",
   childhood: "tests/fixtures/requests/sessions/childhood.json",
-  title: "src/slides/title/Component.tsx",
-  day: "src/slides/calendar-day/Component.tsx",
-  month: "src/slides/calendar-month/Component.tsx",
-  year: "src/slides/calendar-year/Component.tsx",
-  weather: "src/slides/weather/Component.tsx",
-  sounds: "src/slides/sounds/Component.tsx",
-  reveal: "src/slides/reveal/Component.tsx",
 } as const;
+
+const orientation = readOrientation();
+const { total } = orientation;
+/** Every registered slide type. */
+const TYPES = slideRegistry.modules.map((module) => module.type);
+/** The source of a slide type's component. */
+const component = (type: string) => `src/slides/${type}/Component.tsx`;
+/** The type of slide n, or undefined past the last slide. */
+const typeAt = (n: number) => (n <= total ? orientation.at(n).type : undefined);
+const position = (n: number) => `Slide ${String(n)} of ${String(total)}`;
 
 /** The files a module needs: its own, its static imports' and their CSS. */
 function filesFor(manifest: Manifest, ...keys: string[]): Set<string> {
@@ -66,9 +72,27 @@ function recordAssets(page: Page) {
 }
 
 function file(manifest: Manifest, key: keyof typeof SOURCES): string {
-  const chunk = manifest[SOURCES[key]];
-  if (chunk === undefined) throw new Error(`Not in the manifest: ${key}`);
+  return chunkFile(manifest, SOURCES[key]);
+}
+
+function chunkFile(manifest: Manifest, source: string): string {
+  const chunk = manifest[source];
+  if (chunk === undefined) throw new Error(`Not in the manifest: ${source}`);
   return chunk.file;
+}
+
+/** Slide components that must not have been downloaded: all but `needed`. */
+function expectNoOtherComponents(
+  manifest: Manifest,
+  requested: ReadonlySet<string>,
+  needed: readonly (string | undefined)[],
+) {
+  for (const type of TYPES.filter((candidate) => !needed.includes(candidate))) {
+    expect(requested.has(chunkFile(manifest, component(type))), type).toBe(
+      false,
+    );
+  }
+  expect(requested.has(file(manifest, "childhood")), "childhood").toBe(false);
 }
 
 test.use({ baseURL: ORIGIN });
@@ -91,14 +115,18 @@ test("each step downloads only what it needs", async ({ page }) => {
   // 1. The list: the entry chunk and its CSS only. No player, no schema
   //    library, no session data, no slide components.
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Orientation" })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: orientation.title }),
+  ).toBeVisible();
   expect(assets.take()).toEqual(entry);
 
-  // 2. Opening Orientation: the player, Orientation's data, the title slide
-  //    component (the first slide is a title), and the preloaded code of
-  //    the next slide (calendar day). Nothing further ahead.
-  await page.getByRole("link", { name: "Orientation" }).click();
-  await expect(page.locator(".slide h2")).toHaveText("Welcome to Orientation");
+  // 2. Opening Orientation: the player, Orientation's data, the first
+  //    slide's component, and the preloaded code of the next slide's.
+  //    Nothing further ahead.
+  const shown = [typeAt(1), typeAt(2)];
+  await page.getByRole("link", { name: orientation.title }).click();
+  await expect(page.locator(".player__position")).toHaveText(position(1));
+  await expect(page.locator(".player__slide .slide")).toBeVisible();
   await page.waitForLoadState("networkidle");
   const opened = assets.take();
   const expected = new Set(
@@ -107,42 +135,36 @@ test("each step downloads only what it needs", async ({ page }) => {
         manifest,
         SOURCES.player,
         SOURCES.orientation,
-        SOURCES.title,
-        SOURCES.day,
+        ...shown.flatMap((type) => (type === undefined ? [] : component(type))),
       ),
     ].filter((name) => !entry.has(name)),
   );
   expect(opened).toEqual(expected);
-  for (const other of [
-    "childhood",
-    "month",
-    "year",
-    "weather",
-    "sounds",
-    "reveal",
-  ] as const) {
-    expect(opened.has(file(manifest, other)), other).toBe(false);
-  }
+  expectNoOtherComponents(manifest, opened, shown);
   // Preloading never mounts the next slide.
   await expect(page.locator(".slide")).toHaveCount(1);
+  test.skip(total < 2, "Orientation has one slide");
 
   // 3. The next slide was already downloaded; now only the slide after it
-  //    (calendar month) is preloaded.
+  //    is preloaded.
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.locator(".player__position")).toHaveText("Slide 2 of 11");
+  await expect(page.locator(".player__position")).toHaveText(position(2));
   await page.waitForLoadState("networkidle");
   const loaded = new Set([...entry, ...opened]);
+  const third = typeAt(3);
   expect(assets.take()).toEqual(
     new Set(
-      [...filesFor(manifest, SOURCES.month)].filter(
-        (name) => !loaded.has(name),
-      ),
+      third === undefined
+        ? []
+        : [...filesFor(manifest, component(third))].filter(
+            (name) => !loaded.has(name),
+          ),
     ),
   );
 
-  // 4. Back to the welcome slide: everything is already downloaded.
+  // 4. Back to the first slide: everything is already downloaded.
   await page.getByRole("button", { name: "Previous" }).click();
-  await expect(page.locator(".player__position")).toHaveText("Slide 1 of 11");
+  await expect(page.locator(".player__position")).toHaveText(position(1));
   await page.waitForLoadState("networkidle");
   expect(assets.take()).toEqual(new Set());
 });
@@ -150,25 +172,32 @@ test("each step downloads only what it needs", async ({ page }) => {
 test("a deep link loads the current slide's component, not the first slide's", async ({
   page,
 }) => {
+  // A slide whose type, and its next slide's, differ from the first slide's.
+  const first = typeAt(1);
+  const target = orientation.slides.findIndex(
+    (slide, index) =>
+      index > 0 && slide.type !== first && typeAt(index + 2) !== first,
+  );
+  test.skip(
+    target === -1,
+    "every other Orientation slide is a " + String(first),
+  );
+  const n = target + 1;
+  const needed = [typeAt(n), typeAt(n + 1)];
   const manifest = readManifest();
   const assets = recordAssets(page);
-  await page.goto("/sessions/orientation/year");
-  await expect(page.locator(".player__position")).toHaveText("Slide 4 of 11");
+  await page.goto(orientation.path(orientation.at(n)));
+  await expect(page.locator(".player__position")).toHaveText(position(n));
   await page.waitForLoadState("networkidle");
   const requested = assets.take();
-  expect(requested.has(file(manifest, "year"))).toBe(true);
-  // The next slide (weather) is preloaded; nothing else.
-  expect(requested.has(file(manifest, "weather"))).toBe(true);
-  for (const other of [
-    "title",
-    "day",
-    "month",
-    "childhood",
-    "sounds",
-    "reveal",
-  ] as const) {
-    expect(requested.has(file(manifest, other)), other).toBe(false);
+  // The slide's own component and the next slide's, preloaded; nothing else.
+  for (const type of needed) {
+    if (type !== undefined)
+      expect(requested.has(chunkFile(manifest, component(type))), type).toBe(
+        true,
+      );
   }
+  expectNoOtherComponents(manifest, requested, needed);
 });
 
 test("an unavailable session's address downloads nothing beyond the list", async ({
@@ -186,11 +215,18 @@ test("an unavailable session's address downloads nothing beyond the list", async
 test("a failed preload of the next slide's code does not stop that slide loading", async ({
   page,
 }) => {
+  // A slide followed by a slide of another type, whose code is preloaded.
+  const target = orientation.slides.findIndex((slide, index) => {
+    const next = typeAt(index + 2);
+    return next !== undefined && next !== slide.type;
+  });
+  test.skip(target === -1, "all Orientation slides are of one type");
+  const n = target + 1;
   const manifest = readManifest();
-  const reveal = file(manifest, "reveal");
+  const nextCode = chunkFile(manifest, component(typeAt(n + 1) ?? ""));
   let failures = 0;
-  // Fail only the first request for the Reveal code: the speculative one.
-  await page.route(`**/${reveal}`, async (route) => {
+  // Fail only the first request for the next slide's code: the speculative one.
+  await page.route(`**/${nextCode}`, async (route) => {
     if (failures === 0) {
       failures += 1;
       await route.abort("internetdisconnected");
@@ -198,13 +234,11 @@ test("a failed preload of the next slide's code does not stop that slide loading
       await route.fallback();
     }
   });
-  await page.goto("/sessions/orientation/sounds");
-  await expect(page.locator(".player__position")).toHaveText("Slide 6 of 11");
+  await page.goto(orientation.path(orientation.at(n)));
+  await expect(page.locator(".player__position")).toHaveText(position(n));
   await expect.poll(() => failures).toBe(1);
 
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.locator(".player__position")).toHaveText("Slide 7 of 11");
-  await expect(
-    page.getByRole("button", { name: "Reveal answer" }),
-  ).toBeVisible();
+  await expect(page.locator(".player__position")).toHaveText(position(n + 1));
+  await expect(page.locator(".player__slide .slide")).toBeVisible();
 });

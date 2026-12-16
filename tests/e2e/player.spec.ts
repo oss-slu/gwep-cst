@@ -1,10 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import site from "../../content/site.json" with { type: "json" };
-import orientation from "../../content/sessions/orientation.json" with { type: "json" };
+import { readOrientation } from "./orientation-content.ts";
 
-// Runs against the production build with the real Orientation fixture.
+// Runs against the production build with the real Orientation content, read
+// from its content file because GWEP staff edit it (orientation-content.ts).
 const { ui } = site;
+const orientation = readOrientation();
 const ids = orientation.slides.map((slide) => slide.id);
 const types = orientation.slides.map((slide) => slide.type);
 const total = ids.length;
@@ -51,12 +53,9 @@ test.describe("entering from the list", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Orientation" }).click();
+    await page.getByRole("link", { name: orientation.title }).click();
     await expectSlide(page, 1);
     await expect(slideArea(page, 1)).toBeFocused();
-    await expect(
-      page.getByRole("heading", { level: 2, name: "Welcome to Orientation" }),
-    ).toBeVisible();
   });
 
   test("Tab reaches only Orientation in the list, then the staff link, and Enter opens Orientation", async ({
@@ -67,7 +66,9 @@ test.describe("entering from the list", () => {
       page.getByRole("heading", { level: 1, name: site.name }),
     ).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "Orientation" })).toBeFocused();
+    await expect(
+      page.getByRole("link", { name: orientation.title }),
+    ).toBeFocused();
     await page.keyboard.press("Tab");
     // The thirteen others are text, so the next Tab skips them to the staff
     // link in the footer, and the one after leaves the page.
@@ -89,7 +90,9 @@ test.describe("entering from the list", () => {
     // Back past the staff link to Orientation.
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
-    await expect(page.getByRole("link", { name: "Orientation" })).toBeFocused();
+    await expect(
+      page.getByRole("link", { name: orientation.title }),
+    ).toBeFocused();
     await page.keyboard.press("Enter");
     await expectSlide(page, 1);
   });
@@ -159,20 +162,20 @@ test.describe("moving between slides", () => {
     expect(await first.evaluate((element) => element.isConnected)).toBe(false);
     await expect(page.locator(".slide")).toHaveCount(1);
 
-    // Same slide type twice in a row (closing is a title like welcome), by
-    // an in-app move to the address: still a fresh mount.
-    await page.goto(path(ids[0] ?? ""));
-    await expectSlide(page, 1);
-    const welcome = await page.locator(".slide").elementHandle();
-    await page.evaluate(
-      (address) => {
-        history.pushState(null, "", address);
-        dispatchEvent(new PopStateEvent("popstate"));
-      },
-      path(ids[total - 1] ?? ""),
-    );
-    await expectSlide(page, total);
-    expect(await welcome.evaluate((element) => element.isConnected)).toBe(
+    // Two slides of the same type (such as two Reveal slides), by an in-app
+    // move to the address: still a fresh mount.
+    const pair = orientation.sameTypeApart();
+    if (pair === undefined) return;
+    const [from, to] = pair;
+    await page.goto(path(from.slide.id));
+    await expectSlide(page, from.n);
+    const earlier = await page.locator(".slide").elementHandle();
+    await page.evaluate((address) => {
+      history.pushState(null, "", address);
+      dispatchEvent(new PopStateEvent("popstate"));
+    }, path(to.slide.id));
+    await expectSlide(page, to.n);
+    expect(await earlier.evaluate((element) => element.isConnected)).toBe(
       false,
     );
     await expect(page.locator(".slide")).toHaveCount(1);
@@ -218,7 +221,7 @@ test.describe("addresses and history", () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Orientation" }).click();
+    await page.getByRole("link", { name: orientation.title }).click();
     await expectSlide(page, 1);
     await next(page).click();
     await expectSlide(page, 2);
