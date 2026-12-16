@@ -6,7 +6,7 @@
     {
       "type": "title",
       "id": "welcome",
-      "notes": "Placeholder demo wording until GWEP supplies the text.",
+      "notes": "welcome to Orientation Session",
       "heading": "Welcome to Orientation",
       "subheading": "This demo uses placeholder pictures, sounds and answers."
     },
@@ -14,7 +14,7 @@
       "type": "calendar-day",
       "id": "day",
       "notes": "Placeholder demo wording until GWEP supplies the text.",
-      "heading": "What day is it today?"
+      "heading": "What day is it today's date?"
     },
     {
       "type": "calendar-month",
@@ -84,7 +84,8 @@
       "prompt": "What state is the famous landmark located?",
       "image": {
         "src": "/media/orientation/placeholder-1.png",
-        "alt": "Placeholder picture 1 for the famous landmark question about its state. GWEP will supply the real photograph."
+        "alt": "Placeholder picture 1 for the famous landmark question about its state. GWEP will supply the real photograph.",
+        "decorative": false
       },
       "answer": "Placeholder answer: GWEP will supply the real answer."
     },
@@ -95,7 +96,8 @@
       "prompt": "The famous landmark is located in what country?",
       "image": {
         "src": "/media/orientation/placeholder-2.png",
-        "alt": "Placeholder picture 2 for the famous landmark question about its country. GWEP will supply the real photograph."
+        "alt": "Placeholder picture 2 for the famous landmark question about its country. GWEP will supply the real photograph.",
+        "decorative": false
       },
       "answer": "Placeholder answer: GWEP will supply the real answer."
     },
@@ -106,7 +108,8 @@
       "prompt": "What countries are known for this food?",
       "image": {
         "src": "/media/orientation/placeholder-3.png",
-        "alt": "Placeholder picture 3 for the food question. GWEP will supply the real photograph."
+        "alt": "Placeholder picture 3 for the food question. GWEP will supply the real photograph.",
+        "decorative": false
       },
       "answer": "Placeholder answer: GWEP will supply the real answer."
     },
@@ -117,7 +120,8 @@
       "prompt": "What country is known for this type of clothing?",
       "image": {
         "src": "/media/orientation/placeholder-4.png",
-        "alt": "Placeholder picture 4 for the clothing question. GWEP will supply the real photograph."
+        "alt": "Placeholder picture 4 for the clothing question. GWEP will supply the real photograph.",
+        "decorative": false
       },
       "answer": "Placeholder answer: GWEP will supply the real answer."
     },
