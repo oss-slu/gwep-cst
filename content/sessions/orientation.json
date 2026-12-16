@@ -93,7 +93,7 @@
       "type": "reveal",
       "id": "landmark-country",
       "notes": "GWEP prompt 2 of 4, verbatim from docs/PROJECT_CONTEXT.md section 10. Placeholder picture and answer until GWEP supplies the real ones.",
-      "prompt": "The famous landmark is located in which country?",
+      "prompt": "The famous landmark is located in what country?",
       "image": {
         "src": "/media/orientation/placeholder-2.png",
         "alt": "Placeholder picture 2 for the famous landmark question about its country. GWEP will supply the real photograph.",
