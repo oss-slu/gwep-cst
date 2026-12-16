@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { readOrientation } from "./orientation-content.ts";
 
 // Measures player navigation through the Orientation demo on the production
 // build. This is evidence for M0-09, not a gate: the formal M0 INP status is
@@ -15,6 +16,10 @@ import { expect, test, type Page } from "@playwright/test";
 //   loading state before the slide appears.
 
 const THRESHOLD_MS = 16;
+const orientation = readOrientation();
+const { total } = orientation;
+const weather = orientation.ofType("weather")[0]?.n;
+const reveal = orientation.ofType("reveal")[0]?.n;
 
 async function instrument(page: Page) {
   await page.addInitScript((threshold: number) => {
@@ -100,18 +105,18 @@ for (const profile of PROFILES) {
 
       await page.goto("/");
       await expect(
-        page.getByRole("link", { name: "Orientation" }),
+        page.getByRole("link", { name: orientation.title }),
       ).toBeVisible();
       const steps: string[] = [];
-      await page.getByRole("link", { name: "Orientation" }).click();
+      await page.getByRole("link", { name: orientation.title }).click();
       steps.push("click Orientation in the list");
       const position = page.locator(".player__position");
       const waitFor = (n: number) =>
-        expect(position).toHaveText(`Slide ${String(n)} of 11`);
+        expect(position).toHaveText(`Slide ${String(n)} of ${String(total)}`);
       await waitFor(1);
-      // Moves 1 to 11, alternating Next clicks, Right arrow and Page Down,
-      // with one thermometer change and one Reveal on the way.
-      for (let n = 2; n <= 11; n += 1) {
+      // Moves through every slide, alternating Next clicks, Right arrow and
+      // Page Down, with one thermometer change and one Reveal on the way.
+      for (let n = 2; n <= total; n += 1) {
         const method = n % 3;
         if (method === 0) {
           await page.getByRole("button", { name: "Next" }).click();
@@ -125,12 +130,12 @@ for (const profile of PROFILES) {
         }
         await waitFor(n);
         await expect(page.locator(".player__slide .slide")).toBeVisible();
-        if (n === 5) {
+        if (n === weather) {
           await page.getByRole("slider").focus();
           await page.keyboard.press("ArrowUp");
           steps.push("Up arrow on the thermometer");
         }
-        if (n === 7) {
+        if (n === reveal) {
           await page.getByRole("button", { name: "Reveal answer" }).click();
           steps.push("click Reveal answer");
           await page.locator(".player__slide").focus();

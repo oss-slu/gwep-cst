@@ -16,6 +16,12 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ADDITIONS_URL } from "../../scripts/cms/config.ts";
 import { imageDimensions } from "../../scripts/media/rules.ts";
+import {
+  described,
+  editorTypeName,
+  readOrientation,
+  type OrientationSlide,
+} from "./orientation-content.ts";
 
 // The local content editor end to end, in a disposable copy made by
 // npm run cms:demo-copy: Sveltia CMS at /admin, built and served by the
@@ -36,6 +42,37 @@ const UPLOAD = "tests/fixtures/media/cms-replacement.png";
 const NEW_PROMPT = "Demo edit: which state is this landmark in?";
 const NEW_ALT = "Replacement placeholder picture for the demo edit.";
 const LOCAL = "Work with Local Repository";
+// The demo copy holds Orientation as committed. GWEP staff edit it, so the
+// tests use its first Reveal slide with a described picture, wherever it is.
+const committed = readOrientation();
+const firstReveal = committed
+  .ofType("reveal")
+  .find(({ slide }) => described(slide.image));
+const REVEAL = {
+  n: firstReveal?.n ?? 0,
+  id: firstReveal?.slide.id ?? "",
+  picture: firstReveal?.slide.image ?? { src: "", alt: "" },
+  /** The slide's group in the editor's slide list. */
+  item: `Item ${String(firstReveal?.n ?? 0)} of ${String(committed.total)}`,
+  /** A field of the slide's picture, by the editor's key path. */
+  field: (name: "src" | "alt") =>
+    `slides.${String((firstReveal?.n ?? 0) - 1)}.image.${name}`,
+};
+const PICTURE_FILE = REVEAL.picture.src.split("/").pop() ?? "";
+function needsReveal() {
+  test.skip(
+    firstReveal === undefined,
+    "Orientation has no Reveal slide with a described picture",
+  );
+}
+/** The text fields of a slide, which saving another slide must not change. */
+const wording = ({ id, type, heading, prompt, answer }: OrientationSlide) => ({
+  id,
+  type,
+  heading,
+  prompt,
+  answer,
+});
 // Sveltia CMS checks GitHub's status page; the editor's policy refuses it,
 // so the request never leaves the browser.
 const GITHUB_STATUS_ORIGIN = "https://www.githubstatus.com";
@@ -341,10 +378,27 @@ async function blockingAxe(page: Page, state: string, found: string[]) {
   }
 }
 
-/** Slide 7 (the first Reveal slide), expanded in the edit pane. */
+/** Orientation's content with the first Reveal slide's picture replaced. */
+function withRevealPicture(text: string, src: string): string {
+  const session = JSON.parse(text) as { slides: OrientationSlide[] };
+  session.slides = session.slides.map((slide) =>
+    slide.id === REVEAL.id && slide.image !== undefined
+      ? { ...slide, image: { ...slide.image, src } }
+      : slide,
+  );
+  return `${JSON.stringify(session, null, 2)}\n`;
+}
+
+/** The text of a slide's Expand or Collapse button: its number and type. */
+function toggleText(n: number, type: string): RegExp {
+  const name = editorTypeName(type).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`${String(n)} ${name}`);
+}
+
+/** The first Reveal slide with a described picture, expanded in the edit pane. */
 async function openFirstReveal(page: Page) {
   await page.getByRole("button", { name: "Collapse All" }).first().click();
-  const item = page.getByRole("group", { name: "Item 7 of 11" });
+  const item = page.getByRole("group", { name: REVEAL.item });
   // Slides render as they scroll into view.
   for (let tries = 0; tries < 30 && (await item.count()) === 0; tries += 1) {
     await page.mouse.move(300, 700);
@@ -458,10 +512,11 @@ test("axe finds no serious or critical issues in the editor", async ({
   await page.getByRole("row", { name: "Orientation" }).click();
   await page.getByRole("textbox", { name: "Session title" }).waitFor();
   await blockingAxe(page, "entry", found);
+  needsReveal();
   await openFirstReveal(page);
   await blockingAxe(page, "reveal slide", found);
   await (
-    await reachField(page, "slides.6.image.src")
+    await reachField(page, REVEAL.field("src"))
   )
     .getByRole("button", { name: "Replace" })
     .click();
@@ -481,16 +536,16 @@ test("a picture without a description is not saved, and the editor says what to 
   await page.getByRole("button", { name: LOCAL }).click();
   await page.getByRole("row", { name: "Orientation" }).click();
   await page.getByRole("textbox", { name: "Session title" }).waitFor();
+  needsReveal();
   await openFirstReveal(page);
-  const alt = (await reachField(page, "slides.6.image.alt")).getByRole(
+  const alt = (await reachField(page, REVEAL.field("alt"))).getByRole(
     "textbox",
     { name: "Picture description" },
   );
   await alt.fill("");
   await page.getByRole("button", { name: "Save" }).click();
 
-  const sentence =
-    "Slide 7 (landmark-state): add a picture description for people who cannot see it, or tick “Decorative picture” if it adds nothing to the slide.";
+  const sentence = `Slide ${String(REVEAL.n)} (${REVEAL.id}): add a picture description for people who cannot see it, or tick “Decorative picture” if it adds nothing to the slide.`;
   // The editor's own error dialog takes focus and gives the reason.
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(`Nothing was saved. ${sentence}`);
@@ -513,15 +568,16 @@ test("a picture without a description is not saved, and the editor says what to 
     const file = await folder.getFileHandle("orientation.json");
     return (await file.getFile()).text();
   });
-  expect(saved).toContain("Placeholder picture 1 for the famous landmark");
+  expect(saved).toContain(JSON.stringify(REVEAL.picture.alt));
 });
 
 test("a picture whose file is missing is not saved, and the editor says how to replace it", async ({
   page,
 }) => {
   // A copy whose first Reveal picture file has gone, as after a deletion.
+  needsReveal();
   const files = (await copyFiles()).filter(
-    (file) => file.path !== "public/media/orientation/placeholder-1.png",
+    (file) => file.path !== `public${REVEAL.picture.src}`,
   );
   await openEditor(page, files);
   await page.getByRole("button", { name: LOCAL }).click();
@@ -533,7 +589,7 @@ test("a picture whose file is missing is not saved, and the editor says how to r
 
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(
-    "Nothing was saved. Slide 7 (landmark-state): the picture file “placeholder-1.png” is missing. Choose Replace and upload the picture again.",
+    `Nothing was saved. Slide ${String(REVEAL.n)} (${REVEAL.id}): the picture file “${PICTURE_FILE}” is missing. Choose Replace and upload the picture again.`,
   );
   await dialog.getByRole("button", { name: "OK" }).click();
   const saved = await page.evaluate(async () => {
@@ -551,19 +607,18 @@ test("a picture whose file is missing is not saved, and the editor says how to r
 test("a missing picture uploaded again under the same name is saved", async ({
   page,
 }) => {
-  // Slide 7 uses cms-replacement.webp, whose file has gone. Uploading
-  // cms-replacement.png again is saved as that same .webp path.
+  // The first Reveal slide uses cms-replacement.webp, whose file has gone.
+  // Uploading cms-replacement.png again is saved as that same .webp path.
+  needsReveal();
   const files = (await copyFiles()).map((file) =>
     file.path === "content/sessions/orientation.json"
       ? {
           path: file.path,
           data: Buffer.from(
-            Buffer.from(file.data, "base64")
-              .toString()
-              .replace(
-                "/media/orientation/placeholder-1.png",
-                "/media/orientation/cms-replacement.webp",
-              ),
+            withRevealPicture(
+              Buffer.from(file.data, "base64").toString(),
+              "/media/orientation/cms-replacement.webp",
+            ),
           ).toString("base64"),
         }
       : file,
@@ -574,7 +629,7 @@ test("a missing picture uploaded again under the same name is saved", async ({
   await page.getByRole("textbox", { name: "Session title" }).waitFor();
   await openFirstReveal(page);
   await (
-    await reachField(page, "slides.6.image.src")
+    await reachField(page, REVEAL.field("src"))
   )
     .getByRole("button", { name: "Replace" })
     .click();
@@ -609,20 +664,25 @@ test("a missing picture uploaded again under the same name is saved", async ({
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 });
 
-test("every slide is in the Tab order: Tab alone reaches slide 7 and the closing slide", async ({
+test("every slide is in the Tab order: Tab alone reaches the first Reveal slide and the last slide", async ({
   page,
 }) => {
   // Sveltia CMS 0.263.0 renders slides only as they scroll into view; at
   // this screen size Tab used to stop at slide 6 (admin/render-at-once.ts).
   test.setTimeout(120_000);
+  needsReveal();
+  const last = committed.at(committed.total);
   await openEditor(page, await copyFiles());
   await page.getByRole("button", { name: LOCAL }).click();
   await page.getByRole("row", { name: "Orientation" }).click();
   const title = page.getByRole("textbox", { name: "Session title" });
   await title.focus();
   for (const [item, heading] of [
-    ["Item 7 of 11", /7 Reveal/],
-    ["Item 11 of 11", /11 Title/],
+    [REVEAL.item, toggleText(REVEAL.n, "reveal")],
+    [
+      `Item ${String(committed.total)} of ${String(committed.total)}`,
+      toggleText(committed.total, last.type),
+    ],
   ] as const) {
     // The slide's own Expand or Collapse button, which shows its number
     // and type.
@@ -660,7 +720,8 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   await tabTo(page, collapse);
   await expectFocusVisible(collapse);
   await page.keyboard.press("Enter");
-  const item = page.getByRole("group", { name: "Item 7 of 11" });
+  needsReveal();
+  const item = page.getByRole("group", { name: REVEAL.item });
   const expand = item.getByRole("button", { name: "Expand" });
   await tabTo(page, expand);
   await expectFocusVisible(expand);
@@ -672,7 +733,7 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type(NEW_PROMPT);
 
-  const replace = field(page, "slides.6.image.src").getByRole("button", {
+  const replace = field(page, REVEAL.field("src")).getByRole("button", {
     name: "Replace",
   });
   await tabTo(page, replace);
@@ -736,7 +797,7 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   ]) {
     await expect(page.getByText(name, { exact: true })).toHaveCount(0);
   }
-  const alt = field(page, "slides.6.image.alt").getByRole("textbox", {
+  const alt = field(page, REVEAL.field("alt")).getByRole("textbox", {
     name: "Picture description",
   });
   await tabTo(page, alt);
@@ -773,14 +834,10 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   ]);
   expect(violations).toEqual([]);
 
-  const session = JSON.parse(
+  const session = readOrientation(
     await readFile(join(copy, "content/sessions/orientation.json"), "utf8"),
-  ) as {
-    slides: { id: string; type: string; prompt?: string; image?: unknown }[];
-  };
-  const reveal = session.slides.find(
-    (candidate) => candidate.id === "landmark-state",
   );
+  const reveal = session.slides.find((candidate) => candidate.id === REVEAL.id);
   expect(reveal?.prompt).toBe(NEW_PROMPT);
   // The saved picture has its source and description only: the build reads
   // its size and makes its smaller copies.
@@ -797,17 +854,10 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   );
   expect(saved.subarray(8, 12).toString("latin1")).toBe("WEBP");
   expect(imageDimensions(saved, "webp")).toEqual({ width: 1000, height: 750 });
-  // The other three GWEP prompts are untouched.
-  expect(
-    session.slides
-      .filter((candidate) => candidate.type === "reveal")
-      .slice(1)
-      .map((slide) => slide.prompt),
-  ).toEqual([
-    "The famous landmark is located in what country?",
-    "What countries are known for this food?",
-    "What country is known for this type of clothing?",
-  ]);
+  // The wording of every other slide is untouched.
+  const others = (slides: readonly OrientationSlide[]) =>
+    slides.filter((slide) => slide.id !== REVEAL.id).map(wording);
+  expect(others(session.slides)).toEqual(others(committed.slides));
 
   // Both validators pass on the saved content and media.
   for (const script of [
@@ -833,7 +883,7 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
       { timeout: 15_000 },
     )
     .toBe(200);
-  await page.goto(`${SITE}/sessions/orientation/landmark-state`);
+  await page.goto(`${SITE}/sessions/orientation/${REVEAL.id}`);
   await expect(page.locator(".player__slide h2")).toHaveText(NEW_PROMPT);
   const picture = page.getByAltText(NEW_ALT);
   await expect(picture).toBeVisible();

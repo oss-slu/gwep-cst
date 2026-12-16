@@ -2,6 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { effectiveHeaders, parseHeadersFile } from "../../scripts/headers.ts";
+import { readOrientation } from "./orientation-content.ts";
+
+const orientation = readOrientation();
+const { total } = orientation;
 
 // The viewer never loads the content editor: no editor code in its files
 // and no requests to /admin or any other origin, so it works the same
@@ -25,12 +29,12 @@ test("walking through Orientation makes no editor or CMS requests", async ({
   page.on("request", (request) => requests.push(new URL(request.url())));
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Orientation" }).click();
-  for (let n = 1; n <= 11; n += 1) {
+  await page.getByRole("link", { name: orientation.title }).click();
+  for (let n = 1; n <= total; n += 1) {
     await expect(page.locator(".player__position")).toHaveText(
-      `Slide ${String(n)} of 11`,
+      `Slide ${String(n)} of ${String(total)}`,
     );
-    if (n < 11) await page.keyboard.press("ArrowRight");
+    if (n < total) await page.keyboard.press("ArrowRight");
   }
   await page.waitForLoadState("networkidle");
 
