@@ -83,6 +83,18 @@ describe("CMS config generation", () => {
     }
   });
 
+  it("shows the session's web address name, number and title but never lets staff change them (#92)", () => {
+    const fields = buildCmsConfig().collections[0]?.fields ?? [];
+    const locked = fields
+      .filter((field) => "readonly" in field && field.readonly === true)
+      .map((field) => field.name);
+    expect(locked).toEqual(["slug", "number", "title"]);
+    const slides = fields.find((field) => field.name === "slides");
+    expect(slides !== undefined && "readonly" in slides).toBe(false);
+    // The committed file the editor actually loads says the same.
+    expect(parse(committedConfig)).toEqual(buildCmsConfig());
+  });
+
   it("uploads into each session's own media folder, matching the content path rule", () => {
     const [sessions] = buildCmsConfig().collections;
     expect(sessions).toMatchObject({
