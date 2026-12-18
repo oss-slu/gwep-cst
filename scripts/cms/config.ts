@@ -45,12 +45,17 @@ const SLIDE_BASE_FIELDS: readonly CmsField[] = [
   },
 ];
 
+// The session's web address name, number and title must match its file name
+// and content/catalog.json, which the editor does not edit, so staff see them
+// but cannot change them (#92). validate-content still checks the name and
+// number.
 const SESSION_FIELDS: readonly CmsField[] = [
   {
     name: "slug",
     label: "Web address name",
     widget: "string",
-    hint: "Used in the session's web address. Must match the file name.",
+    hint: "Used in the session's web address. Set by the developers; it cannot be changed here.",
+    readonly: true,
     pattern: [
       "^[a-z0-9]+(?:-[a-z0-9]+)*$",
       "Use lowercase letters, digits and single hyphens",
@@ -60,11 +65,19 @@ const SESSION_FIELDS: readonly CmsField[] = [
     name: "number",
     label: "Session number",
     widget: "number",
+    hint: "The session's place in the course. Set by the developers; it cannot be changed here.",
+    readonly: true,
     value_type: "int",
     min: 1,
     max: 14,
   },
-  { name: "title", label: "Session title", widget: "string" },
+  {
+    name: "title",
+    label: "Session title",
+    widget: "string",
+    hint: "Shown on the home page and the session page. Set by the developers so both stay the same; it cannot be changed here.",
+    readonly: true,
+  },
 ];
 
 function slideType(module: AnySlideModule) {

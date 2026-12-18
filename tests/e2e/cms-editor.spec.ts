@@ -529,6 +529,67 @@ test("axe finds no serious or critical issues in the editor", async ({
   expect(found).toEqual([]);
 });
 
+test("the session's web address name, number and title are shown but cannot be changed, and a save keeps them (#92)", async ({
+  page,
+}) => {
+  needsReveal();
+  const before = await copyFiles();
+  const original = JSON.parse(
+    await readFile(join(copy, "content/sessions/orientation.json"), "utf8"),
+  ) as { slug: string; number: number; title: string };
+  await openEditor(page, before);
+  await page.getByRole("button", { name: LOCAL }).click();
+  await page.getByRole("row", { name: "Orientation" }).click();
+  const title = page.getByRole("textbox", { name: "Session title" });
+  await title.waitFor();
+  const slug = page.getByRole("textbox", { name: "Web address name" });
+  const number = page.getByRole("spinbutton", { name: "Session number" });
+  for (const input of [slug, number, title]) {
+    await expect(input).toBeVisible();
+    await expect(input).not.toBeEditable();
+  }
+  await expect(slug).toHaveValue(original.slug);
+  await expect(number).toHaveValue(String(original.number));
+  await expect(title).toHaveValue(original.title);
+  // Typing into a locked field changes nothing.
+  await title.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("s");
+  await expect(title).toHaveValue(original.title);
+
+  // A wording change on a slide is still saved, with the three untouched.
+  const reveal = await openFirstReveal(page);
+  await reveal.getByRole("textbox", { name: "Question" }).fill(NEW_PROMPT);
+  await page.getByRole("button", { name: "Save" }).click();
+  // Read what the editor saved straight from its folder, leaving the shared
+  // copy as it was for the tests that follow.
+  const savedText = () =>
+    page.evaluate(async () => {
+      const storage = await navigator.storage.getDirectory();
+      let folder = await storage.getDirectoryHandle("repo");
+      for (const name of ["content", "sessions"]) {
+        folder = await folder.getDirectoryHandle(name);
+      }
+      const file = await folder.getFileHandle("orientation.json");
+      return (await file.getFile()).text();
+    });
+  await expect.poll(savedText, { timeout: 15_000 }).toContain(NEW_PROMPT);
+  const saved = JSON.parse(await savedText()) as {
+    slug: string;
+    number: number;
+    title: string;
+  };
+  expect({
+    slug: saved.slug,
+    number: saved.number,
+    title: saved.title,
+  }).toEqual({
+    slug: original.slug,
+    number: original.number,
+    title: original.title,
+  });
+});
+
 test("a picture without a description is not saved, and the editor says what to fix", async ({
   page,
 }) => {

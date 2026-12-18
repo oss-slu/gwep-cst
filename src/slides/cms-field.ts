@@ -9,6 +9,8 @@ interface CmsFieldBase {
   /** Help text shown under the field. */
   readonly hint?: string;
   readonly required?: boolean;
+  /** Shown but not editable in the editor (#92). */
+  readonly readonly?: boolean;
 }
 
 export type CmsField =
