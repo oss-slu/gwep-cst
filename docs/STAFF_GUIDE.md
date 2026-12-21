@@ -26,7 +26,7 @@ Contents:
 An admin gives you a username and a temporary password.
 
 1. Open the CST site and choose **GWEP staff: sign in to edit content**.
-2. Type your **Username** and **Password**, then choose **Sign In**.
+2. Type your **Username** and **Password**, then choose **Sign In**. Ignore the **Use Admin Secret** button: it is only for repairs by OSS.
 
    ![The sign-in screen, with boxes for the username and the password and a Sign In button.](images/guides/staff-01-sign-in.png)
 
@@ -100,7 +100,7 @@ Publishing is in two steps on purpose: first the site checks your change, then y
 
 1. When you are done, choose **Save** at the top right. Use plain **Save**, not **Save and Publish**: publishing straight away fails, because the checks have not run yet.
 
-   ![The top of the editor, with the Save button.](images/guides/staff-06-save.png)
+   ![The editor after a change: the Save button at the top right has turned blue.](images/guides/staff-06-save.png)
 
 2. The editor says your changes have been saved as a draft and asks whether to **Send for Review**. Choose **Send for Review**.
 
@@ -109,9 +109,9 @@ Publishing is in two steps on purpose: first the site checks your change, then y
 3. Open the **Status** menu at the top and choose **Ready**. The blue **Publish** button appears at the top right. (If you chose **Later** in step 2, do the same: **Status**, then **Ready**.)
 4. **Wait about 10 minutes.** The site now checks your change: the words, the pictures and sounds, and that every slide still works. You can close the editor while you wait; your saved change stays there.
 5. Check what you wrote. The editor's preview shows your words, but not the finished slide. Read every box you changed once more.
-6. Open the session again. At the top it shows **Status: Ready**. Choose **Publish** at the top right, then **Publish** again in the window that asks whether you are sure.
+6. Open the session again. At the top it shows **Status: Ready**. Choose **Publish** at the top right. A window titled **Publish Entry** asks whether you are sure; choose **Publish** in it.
 
-   ![The Publish Entry window over the session, asking whether to publish, with Publish and Cancel buttons.](images/guides/staff-08-publish.png)
+   **Publish puts your change on the site straight away** once the checks have passed. The Publish button sits right next to the Status menu, so choose it only when you mean to publish.
 
 7. The editor says **Entry published.** A few minutes later the change is on the site. Open the session on the site and look at the slide you changed.
 
