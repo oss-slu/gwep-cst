@@ -68,13 +68,13 @@ Each slide has:
 
 ## 4. Change a picture
 
-1. Open the slide. Under **Picture**, choose **Replace Image**, or **Upload** if the slide has no picture yet.
+1. Open the slide. Under **Picture**, choose **Replace**, or **Upload** if the slide has no picture yet.
 2. Pick a photo from your computer. JPEG, PNG, WebP and iPhone photos all work. The editor shrinks it and makes it ready for the web. A picture that is still larger than 2 MB after that is refused: choose a smaller photo.
 
-   ![The Picture part of a slide, with the uploaded photo, the Picture description box and the Decorative picture tick box.](images/guides/staff-05-picture.png)
+   ![The Picture part of a slide: the photo with a Replace button, the Picture description box, and the Decorative picture switch.](images/guides/staff-05-picture.png)
 
 3. Fill in **Picture description**. Describe the picture for someone who cannot see it, in one or two sentences. Say what matters for the slide. For example: "The Gateway Arch in St. Louis, a tall silver arch beside the river."
-4. Tick **Decorative picture** only if the picture adds nothing to the meaning of the slide. A decorative picture has no description.
+4. Switch on **Decorative picture** only if the picture adds nothing to the meaning of the slide. A decorative picture has no description.
 5. Use only pictures GWEP has the right to use. Note where each one came from and send that to OSS.
 6. Go to [Save, wait, check and publish](#6-save-wait-check-and-publish).
 
@@ -102,17 +102,18 @@ Publishing is in two steps on purpose: first the site checks your change, then y
 
    ![The top of the editor, with the Save button.](images/guides/staff-06-save.png)
 
-2. The editor says your changes have been saved as a draft and asks whether to **Mark as Ready**. Choose **Mark as Ready**. If you chose **Later** by mistake, open the **Status** menu at the top (it shows **Status: Draft**) and choose **Ready**.
+2. The editor says your changes have been saved as a draft and asks whether to **Send for Review**. Choose **Send for Review**.
 
-   ![The message asking whether to mark the entry as ready so it can be published.](images/guides/staff-07-mark-ready.png)
+   ![The Send for Review question, with the buttons Send for Review and Later.](images/guides/staff-07-send-for-review.png)
 
-3. **Wait about 10 minutes.** The site now checks your change: the words, the pictures and sounds, and that every slide still works. You can close the editor while you wait; your saved change stays there.
-4. Check what you wrote. The editor's preview shows your words, but not the finished slide. Read every box you changed once more.
-5. Open the session again. At the top it shows **Status: Ready**. Choose **Publish** at the top right, then **Publish** again in the window that asks whether you are sure.
+3. Open the **Status** menu at the top and choose **Ready**. The blue **Publish** button appears at the top right. (If you chose **Later** in step 2, do the same: **Status**, then **Ready**.)
+4. **Wait about 10 minutes.** The site now checks your change: the words, the pictures and sounds, and that every slide still works. You can close the editor while you wait; your saved change stays there.
+5. Check what you wrote. The editor's preview shows your words, but not the finished slide. Read every box you changed once more.
+6. Open the session again. At the top it shows **Status: Ready**. Choose **Publish** at the top right, then **Publish** again in the window that asks whether you are sure.
 
-   ![The Publish Entry window over the session, asking whether to publish, with Publish and Cancel buttons. Behind it, the top bar shows Status: Ready and the Publish button.](images/guides/staff-08-publish.png)
+   ![The Publish Entry window over the session, asking whether to publish, with Publish and Cancel buttons.](images/guides/staff-08-publish.png)
 
-6. The editor says **Entry published.** A few minutes later the change is on the site. Open the session on the site and look at the slide you changed.
+7. The editor says **Entry published.** A few minutes later the change is on the site. Open the session on the site and look at the slide you changed.
 
 If you change your mind before publishing, see [Throw away a change you do not want](#7-throw-away-a-change-you-do-not-want). If you find a mistake after publishing, change the slide again and publish again.
 
@@ -121,18 +122,23 @@ To see all changes that are saved but not yet published, choose **Editorial Work
 ## 7. Throw away a change you do not want
 
 1. Open the session with the change.
-2. Choose **Discard Changes** next to **Publish**, then confirm with **Discard**.
-3. The editor puts back the published version. Nothing on the site changes.
+2. Choose the **⋮** button next to **Publish** at the top right, then **Discard**.
 
-   ![The confirmation that says discarding restores the published version.](images/guides/staff-09-discard.png)
+   ![The ⋮ menu open next to the Publish button, with Discard at the top.](images/guides/staff-09-discard-menu.png)
+
+3. The editor asks whether to discard the changes. Choose **Discard**.
+
+   ![The Discard Changes question, which says discarding restores the published version, with Discard and Cancel buttons.](images/guides/staff-09-discard-confirm.png)
+
+4. The editor puts back the published version. Nothing on the site changes.
+
+Leave the other choices in that menu alone, such as **Edit Slug**, **Restore Default** and **Clear All**.
 
 ## 8. When Publish does not work
 
 **"Couldn't publish the entry. Please try again."**
 
 This almost always means the checks are not finished yet.
-
-![The editor with the red message Couldn't publish the entry. Please try again, at the bottom right.](images/guides/staff-10-publish-failed.png)
 
 1. Wait 5 more minutes, then choose **Publish** again.
 2. If it still does not work 30 minutes after you saved, one of the checks has found a problem. Look at what you changed:

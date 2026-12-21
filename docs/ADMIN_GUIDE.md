@@ -6,7 +6,7 @@ Checked against the content editor version 0.273.1 and its sign-in service, Svel
 
 **Where to start:** open the CST site, choose **GWEP staff: sign in to edit content** at the bottom of the home page, and sign in. On staging, that is <https://gwep-cst.gwepcst.workers.dev/>. Then choose **Administration**, the last of the four buttons at the top left (the gear). The **Users** list shows everyone, with their role, status and last sign-in. Each person's actions are behind the **⋮** button at the end of their row.
 
-![The Users list in Administration: columns Username, Name, Role, Sign-In, Status and Last Sign-In, with an Add User button at the top right. Only test accounts are shown; other rows are blacked out.](images/guides/admin-01-users.png)
+![The Users list in Administration: columns Username, Name, Role, Sign-In, Status and Last Sign-In, with an Add User button at the top right. Only test accounts are shown in this picture.](images/guides/admin-01-users.png)
 
 Contents:
 
@@ -34,7 +34,7 @@ Give each person the smallest role they need. Keep at least two admins, so one c
 ## 2. Add a person
 
 1. In **Users**, choose **Add User**.
-2. Fill in:
+2. Fill in, in the window that opens:
    - **Name:** first name and "(GWEP)", for example "Max (GWEP)". This name is shown publicly next to every change the person publishes, so never use an email address or a full name the person does not want public.
    - **Username:** 3 to 30 lower-case letters, digits, dots, hyphens or underscores, for example `jordan.lee`. It cannot be changed later.
    - **Email:** leave it empty.
@@ -46,7 +46,7 @@ Give each person the smallest role they need. Keep at least two admins, so one c
 3. Choose **Add**.
 4. The editor shows a **Temporary Password**, once only. Give the username and the temporary password to the person **in person or by phone**. Do not use **Email to**, email, chat or a shared document.
 
-   ![The Temporary Password window, with Copy Username and Copy Password buttons. The password is blacked out.](images/guides/admin-03-temporary-password.png)
+   ![The Temporary Password window, with the username and password, each with a copy button, and an OK button. The password is hidden in this picture.](images/guides/admin-03-temporary-password.png)
 
 5. The person signs in and chooses their own password (see the [staff guide](STAFF_GUIDE.md#1-sign-in-for-the-first-time)). Until then, their status is **Waiting for first sign-in** or **Temporary password**.
 
@@ -83,7 +83,7 @@ Use this to stop someone's access at once.
 1. In **Users**, choose **⋮** at the end of the person's row, then **Disable User**, and confirm.
 2. Their status becomes **Disabled**. Anything they had open stops working, and they cannot sign in.
 
-   ![The Users list with the test account test-editor-d shown as Disabled. Other rows are blacked out.](images/guides/admin-05-disabled.png)
+   ![The Users list with test accounts shown as Disabled.](images/guides/admin-05-disabled.png)
 
 To give access back, choose **⋮** and then **Enable User**. You cannot disable your own account.
 
