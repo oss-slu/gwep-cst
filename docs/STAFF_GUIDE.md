@@ -141,11 +141,12 @@ Leave the other choices in that menu alone, such as **Edit Slug**, **Restore Def
 This almost always means the checks are not finished yet.
 
 1. Wait 5 more minutes, then choose **Publish** again.
-2. If it still does not work 30 minutes after you saved, one of the checks has found a problem. Look at what you changed:
-   - Is every picture described, or marked decorative?
-   - Is every sound an MP3, M4A or OGG file of at most 5 MB, prepared by OSS?
-   - Did you change a **Slide id**? Put it back.
-3. If you cannot find the problem, contact OSS (see [Who to contact](#10-who-to-contact)). Say which session you changed and when you saved. Your saved change stays in the editor until it is fixed.
+2. If it still does not work 15 minutes after you saved, open the page **Why can't I publish?** in the same browser, where you are signed in to the editor: <https://gwep-cst.gwepcst.workers.dev/admin/publishing-help/>. It lists each change you saved that is not published yet, and says what to do. For example:
+   - "The site is checking this change." Wait, then choose **Check again**.
+   - "Publish is blocked. Fix the following…", with one line per problem, such as "Slide 6 (sounds): the sound is not at the standard loudness. Send the sound to OSS to prepare it." Fix each one in the editor, choose **Save**, wait about 10 minutes, then choose **Check again** on the page.
+   - "This is not caused by your change. Try again later or contact OSS." Nothing is wrong with what you did. Try again later.
+   - "All checks passed." Go back to the editor and choose **Publish**.
+3. If the page does not help, contact OSS (see [Who to contact](#10-who-to-contact)). Say which session you changed and when you saved. Your saved change stays in the editor until it is fixed.
 
 **"The entry has errors. Please correct them before publishing it."**
 
