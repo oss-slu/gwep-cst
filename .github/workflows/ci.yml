@@ -32,14 +32,11 @@ jobs:
           cache: npm
       - run: npm ci
       # FFmpeg checks media at build time (scripts/validate-media.ts):
-      # Ubuntu's package, which gets security updates. The versions used are
-      # logged here and again by validate-media.
+      # Ubuntu's package, which gets security updates. The script retries a
+      # slow download and logs the versions used (#71).
       - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
-          ffmpeg -hide_banner -version | head -n 1
-          ffprobe -hide_banner -version | head -n 1
+        timeout-minutes: 10
+        run: scripts/ci/install-ffmpeg.sh
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run validate-content
@@ -70,14 +67,11 @@ jobs:
           cache: npm
       - run: npm ci
       # FFmpeg checks media at build time (scripts/validate-media.ts):
-      # Ubuntu's package, which gets security updates. The versions used are
-      # logged here and again by validate-media.
+      # Ubuntu's package, which gets security updates. The script retries a
+      # slow download and logs the versions used (#71).
       - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
-          ffmpeg -hide_banner -version | head -n 1
-          ffprobe -hide_banner -version | head -n 1
+        timeout-minutes: 10
+        run: scripts/ci/install-ffmpeg.sh
       # The locked version from node_modules, never a download by npx.
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: npm run test:e2e
@@ -118,14 +112,11 @@ jobs:
           cache: npm
       - run: npm ci
       # FFmpeg checks media at build time (scripts/validate-media.ts):
-      # Ubuntu's package, which gets security updates. The versions used are
-      # logged here and again by validate-media.
+      # Ubuntu's package, which gets security updates. The script retries a
+      # slow download and logs the versions used (#71).
       - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
-          ffmpeg -hide_banner -version | head -n 1
-          ffprobe -hide_banner -version | head -n 1
+        timeout-minutes: 10
+        run: scripts/ci/install-ffmpeg.sh
       - run: npm run build
       # Uses the Google Chrome preinstalled on the runner.
       - run: npm run check:lighthouse
@@ -181,9 +172,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
+        timeout-minutes: 10
+        run: scripts/ci/install-ffmpeg.sh
       - run: mkdir publishing-report
       # Each check exits 1 when it finds a problem; the report is the result.
       - run: npm run validate-content -- --report publishing-report/content.json
