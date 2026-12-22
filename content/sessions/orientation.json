@@ -59,7 +59,7 @@
       "clips": [
         {
           "sound": {
-            "src": "/media/orientation/placeholder-chime.mp3",
+            "src": "/media/orientation/test-quiet-sound.mp3",
             "description": "Placeholder sound: a bell-like chime"
           }
         },
