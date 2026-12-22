@@ -8,7 +8,7 @@
 set -euo pipefail
 
 readonly ATTEMPTS=3
-readonly SECONDS_PER_ATTEMPT=1
+readonly SECONDS_PER_ATTEMPT=180
 readonly APT_OPTIONS=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30)
 
 download() {
