@@ -176,14 +176,14 @@ describe("describeProblem (#80)", () => {
     );
   });
 
-  it("names a file no slide uses", () => {
+  it("asks for a file no slide uses to be removed", () => {
     expect(
       describeProblem(
         { kind: "media", code: "too-large", media: "sound", name: "dog.mp3" },
         fields,
       ),
     ).toBe(
-      "The unused sound dog.mp3 is larger than 5 MB. Make it smaller and upload it again.",
+      "The sound dog.mp3 is not used on any slide and cannot be published as it is. Ask OSS to remove it.",
     );
   });
 

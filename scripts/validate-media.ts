@@ -1,11 +1,12 @@
 // Checks every file under public/media (relative to the folder it is run
 // from) against the media rules in docs/design/M0_DESIGN.md §4.1, and that
 // every /media/ path in content/sessions/*.json is one of the files that
-// passed. Exits 1 on any problem. It takes no arguments and runs at build
-// time only; the viewer never runs it.
-// Usage: npm run validate-media
+// passed. Exits 1 on any problem. It runs at build time only; the viewer
+// never runs it. With --report <file>, it also writes what it found as a
+// publishing report (#80, scripts/publishing-help).
+// Usage: npm run validate-media [-- --report <file>]
 import type { Dirent } from "node:fs";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   checkAudioStreams,
@@ -23,14 +24,30 @@ import {
   measureLoudness,
   probeAudio,
 } from "./media/tools.ts";
+import {
+  mediaReportProblem,
+  type MediaFinding,
+  type MediaUse,
+} from "./publishing-help/media-report.ts";
+import type { MediaCode, Report } from "./publishing-help/report.ts";
 
 const MEDIA = "public/media";
 const SESSIONS = "content/sessions";
 
+const reportFlag = process.argv.indexOf("--report");
+const reportFile = reportFlag === -1 ? undefined : process.argv[reportFlag + 1];
+if (reportFlag !== -1 && reportFile === undefined) {
+  console.error("validate-media: --report needs a file name");
+  process.exit(2);
+}
+
 const problems: string[] = [];
 const warnings: string[] = [];
-const report = (file: string, message: string) =>
+const findings: MediaFinding[] = [];
+const report = (file: string, message: string, code: MediaCode) => {
   problems.push(`${file}: ${message}`);
+  findings.push({ file, code });
+};
 
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -90,12 +107,13 @@ for (const { entry, relative } of entries) {
       entry.isSymbolicLink()
         ? "media must be regular files, not symbolic links"
         : "media must be regular files",
+      "unreadable",
     );
     continue;
   }
   const kind = classifyPath(relative);
   if (!kind.ok) {
-    report(file, kind.message);
+    report(file, kind.message, "wrong-type");
     continue;
   }
   checks.push({ file, ...kind });
@@ -123,7 +141,7 @@ for (const check of checks) {
       warnings.push(`${file}: ${sizeCheck.warning}`);
     if (sizeCheck.problem !== undefined) {
       // Too big to inspect further: report and do not decode it.
-      report(file, sizeCheck.problem);
+      report(file, sizeCheck.problem, "too-large");
       continue;
     }
     if (check.kind === "image") {
@@ -134,6 +152,7 @@ for (const check of checks) {
         report(
           file,
           `file contents are ${actual ?? "not a supported image"}, not the ${check.format} format its extension says`,
+          "wrong-type",
         );
         continue;
       }
@@ -141,12 +160,16 @@ for (const check of checks) {
       const pixelProblem = checkPixels(dimensions);
       if (pixelProblem !== undefined) {
         // Never handed to the decoder.
-        report(file, pixelProblem);
+        report(file, pixelProblem, "too-many-pixels");
         continue;
       }
       const decodeError = await decodeImage(file);
       if (decodeError !== undefined)
-        report(file, `image could not be decoded: ${decodeError}`);
+        report(
+          file,
+          `image could not be decoded: ${decodeError}`,
+          "unreadable",
+        );
     } else {
       const probe = await probeAudio(file);
       const streamProblems = checkAudioStreams(
@@ -154,14 +177,15 @@ for (const check of checks) {
         probe.container,
         probe.streams,
       );
-      for (const message of streamProblems) report(file, message);
+      for (const message of streamProblems)
+        report(file, message, "sound-format");
       if (streamProblems.length === 0) {
         for (const message of checkLoudness(await measureLoudness(file)))
-          report(file, message);
+          report(file, message, "sound-loudness");
       }
     }
   } catch (error) {
-    report(file, describe(error));
+    report(file, describe(error), "unreadable");
   }
   if (problems.length === before) passed.add(file);
 }
@@ -176,6 +200,7 @@ try {
 } catch (error) {
   if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 }
+const uses = new Map<string, MediaUse>();
 for (const name of sessionFiles) {
   const sessionFile = `${SESSIONS}/${name}`;
   let data: unknown;
@@ -187,13 +212,26 @@ for (const name of sessionFiles) {
   for (const { path, src } of mediaReferences(data)) {
     if (!src.startsWith("/media/")) continue; // validate-content rejects these.
     const file = `public${src}`;
+    if (!uses.has(file)) uses.set(file, { sessionData: data, path });
     if (!passed.has(file)) {
-      report(
-        sessionFile,
-        `${path}: ${src} is not a valid media file (${file} is missing or failed its checks)`,
+      problems.push(
+        `${sessionFile}: ${path}: ${src} is not a valid media file (${file} is missing or failed its checks)`,
       );
+      // A file that failed its own checks is already reported with its reason.
+      if (!findings.some((finding) => finding.file === file))
+        findings.push({ file, code: "missing-file" });
     }
   }
+}
+
+if (reportFile !== undefined) {
+  const result: Report = {
+    version: 1,
+    problems: findings.map((finding) =>
+      mediaReportProblem(finding, uses.get(finding.file)),
+    ),
+  };
+  await writeFile(reportFile, `${JSON.stringify(result, null, 2)}\n`);
 }
 
 for (const warning of warnings) console.warn(`warning: ${warning}`);

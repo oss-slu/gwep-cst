@@ -116,10 +116,10 @@ function contentMessage(
 function mediaMessage(problem: MediaReportProblem): string {
   const picture = problem.media === "picture";
   const thing = picture ? "picture" : "sound";
-  const where =
-    problem.slide === undefined
-      ? `The unused ${thing} ${problem.name ?? "file"}`
-      : `${slideName(problem.slide)}: the ${thing}`;
+  // A file no slide uses is fixed by removing it, whatever is wrong with it.
+  if (problem.slide === undefined)
+    return `The ${thing} ${problem.name ?? "file"} is not used on any slide and cannot be published as it is. Ask OSS to remove it.`;
+  const where = `${slideName(problem.slide)}: the ${thing}`;
   switch (problem.code) {
     case "too-large":
       return `${where} is larger than ${picture ? "2" : "5"} MB. Make it smaller and upload it again.`;
