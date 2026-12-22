@@ -1,7 +1,7 @@
 // Reading the publishing report parts and posting commit statuses (#80), for
 // scripts/publishing-help/post-statuses.ts. Inputs come from the workflow and
 // the report from an editor's branch, so everything is checked first.
-import { readFile, stat } from "node:fs/promises";
+import { lstat, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   MAX_REPORT_BYTES,
@@ -24,8 +24,8 @@ export async function readReport(folder: string): Promise<Report | undefined> {
     const file = join(folder, name);
     let text: string;
     try {
-      // Checked before reading, so a huge file is never loaded.
-      const info = await stat(file);
+      // Checked before reading: a link or a huge file is never read.
+      const info = await lstat(file);
       if (!info.isFile() || info.size > MAX_REPORT_BYTES) continue;
       text = await readFile(file, "utf8");
     } catch {
