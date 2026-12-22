@@ -11,9 +11,10 @@ import {
   type FieldsByType,
 } from "./messages.ts";
 import type { Report } from "./report.ts";
+import { CONTEXT } from "./context.ts";
 
 /** The first status's context; the others add " (2)" to " (5)". */
-export const CONTEXT = "Publishing help";
+export { CONTEXT };
 /** At most this many statuses per run, so the list stays short. */
 export const MAX_STATUSES = 5;
 

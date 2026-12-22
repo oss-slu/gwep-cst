@@ -16,5 +16,12 @@ export default defineConfig({
     // Sveltia CMS is one large bundle by design (about 2.6 MB); it loads
     // only on /admin.
     chunkSizeWarningLimit: 4000,
+    rolldownOptions: {
+      input: {
+        editor: "admin/index.html",
+        // Why Publish is blocked, for staff (#80). It does not load Sveltia.
+        "publishing-help": "admin/publishing-help/index.html",
+      },
+    },
   },
 });
