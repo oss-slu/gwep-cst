@@ -80,12 +80,17 @@ const SESSION_FIELDS: readonly CmsField[] = [
   },
 ];
 
+/** Every field staff see on a slide of this type, in the editor's order. */
+export function slideEditorFields(module: AnySlideModule): readonly CmsField[] {
+  return [...SLIDE_BASE_FIELDS, ...module.cmsFields];
+}
+
 function slideType(module: AnySlideModule) {
   return {
     name: module.type,
     label: module.label,
     widget: "object",
-    fields: [...SLIDE_BASE_FIELDS, ...module.cmsFields],
+    fields: slideEditorFields(module),
   };
 }
 
