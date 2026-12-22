@@ -2,10 +2,11 @@
 // (relative to the folder it is run from), and checks them against each other.
 // Pictures get their sizes and smaller copies from public/media first, as in
 // the build (scripts/media/pictures.ts), so the schema checks what the site
-// serves. Exits 1 if any problem is found. It takes no arguments.
-// Usage: npm run validate-content
+// serves. Exits 1 if any problem is found. With --report <file>, it also
+// writes what it found as a publishing report (#80, scripts/publishing-help).
+// Usage: npm run validate-content [-- --report <file>]
 import type { Dirent } from "node:fs";
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { catalogSchema } from "../src/content/catalog-schema.ts";
 import { sessionSchema, type Session } from "../src/content/session-schema.ts";
@@ -18,8 +19,19 @@ import {
   type ContentProblem,
 } from "../src/content/validate.ts";
 import { readPictureSize, resolvePictures } from "./media/pictures.ts";
+import {
+  contentReportProblem,
+  type ContentProblemSource,
+} from "./publishing-help/content-report.ts";
+import type { Report, ReportProblem } from "./publishing-help/report.ts";
 
 const folder = "content/sessions";
+const reportFlag = process.argv.indexOf("--report");
+const reportFile = reportFlag === -1 ? undefined : process.argv[reportFlag + 1];
+if (reportFlag !== -1 && reportFile === undefined) {
+  console.error("validate-content: --report needs a file name");
+  process.exit(2);
+}
 const catalogFile = "content/catalog.json";
 
 function describe(error: unknown): string {
@@ -53,23 +65,33 @@ try {
 }
 
 const problems: ContentProblem[] = [];
+const reportProblems: ReportProblem[] = [];
 const sessions: { file: string; session: Session }[] = [];
+const dataByFile = new Map<string, unknown>();
+
+/** Records problems for the printed list and for the publishing report. */
+function add(found: readonly ContentProblem[], source: ContentProblemSource) {
+  problems.push(...found);
+  reportProblems.push(
+    ...found.map((problem) => contentReportProblem(problem, source)),
+  );
+}
+const unreadable: ContentProblemSource = { sessionData: undefined };
 
 for (const entry of entries) {
   const file = join(folder, entry.name);
   if (!entry.isFile()) {
-    problems.push({ file, path: "", message: notARegularFile(entry) });
+    add([{ file, path: "", message: notARegularFile(entry) }], unreadable);
     continue;
   }
   let text: string;
   try {
     text = await readFile(file, "utf8");
   } catch (error) {
-    problems.push({
-      file,
-      path: "",
-      message: `Cannot read file: ${describe(error)}`,
-    });
+    add(
+      [{ file, path: "", message: `Cannot read file: ${describe(error)}` }],
+      unreadable,
+    );
     continue;
   }
   let data: unknown;
@@ -77,11 +99,10 @@ for (const entry of entries) {
     data = JSON.parse(text);
   } catch (error) {
     // Node's parser message includes the line and column when it knows them.
-    problems.push({
-      file,
-      path: "",
-      message: `Not valid JSON: ${describe(error)}`,
-    });
+    add(
+      [{ file, path: "", message: `Not valid JSON: ${describe(error)}` }],
+      unreadable,
+    );
     continue;
   }
   const pictures = resolvePictures(data, (src) =>
@@ -90,45 +111,58 @@ for (const entry of entries) {
   if (pictures.problems.length > 0) {
     // Fix the pictures first: the schema would only repeat that their sizes
     // are missing.
-    problems.push(
-      ...pictures.problems.map((problem) => ({ file, ...problem })),
+    add(
+      pictures.problems.map((problem) => ({ file, ...problem })),
+      { sessionData: data, picture: true },
     );
     continue;
   }
   const result = checkSessionData(file, pictures.data, sessionSchema);
+  dataByFile.set(file, data);
   if (result.ok) sessions.push({ file, session: result.session });
-  else problems.push(...result.problems);
+  else add(result.problems, { sessionData: data });
 }
-problems.push(...checkSessionSet(sessions));
+for (const problem of checkSessionSet(sessions))
+  add([problem], { sessionData: dataByFile.get(problem.file) });
 
 // The catalog goes through the same JSON and schema checks as a session file.
 let catalogText: string | undefined;
 try {
   catalogText = await readFile(catalogFile, "utf8");
 } catch (error) {
-  problems.push({
-    file: catalogFile,
-    path: "",
-    message: `Cannot read file: ${describe(error)}`,
-  });
+  add(
+    [
+      {
+        file: catalogFile,
+        path: "",
+        message: `Cannot read file: ${describe(error)}`,
+      },
+    ],
+    { sessionData: undefined, catalog: true },
+  );
 }
 if (catalogText !== undefined) {
   const catalog = checkSessionText(catalogFile, catalogText, catalogSchema);
   if (catalog.ok) {
-    problems.push(
-      ...checkCatalogAgainstSessions(
+    add(
+      checkCatalogAgainstSessions(
         catalogFile,
         catalog.session,
         entries.map((entry) => join(folder, entry.name)),
         sessions,
       ),
+      { sessionData: undefined, catalog: true },
     );
   } else {
-    problems.push(...catalog.problems);
+    add(catalog.problems, { sessionData: undefined, catalog: true });
   }
 }
 
 for (const problem of problems) console.error(formatProblem(problem));
+if (reportFile !== undefined) {
+  const report: Report = { version: 1, problems: reportProblems };
+  await writeFile(reportFile, `${JSON.stringify(report, null, 2)}\n`);
+}
 const count = `${String(entries.length)} session file${entries.length === 1 ? "" : "s"}`;
 if (problems.length > 0) {
   console.error(

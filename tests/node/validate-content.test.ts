@@ -16,6 +16,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import {
+  parseReport,
+  type ReportProblem,
+} from "../../scripts/publishing-help/report.ts";
 
 // The script always checks content/sessions/ in the folder it runs from, so
 // each case runs it from its own small project folder.
@@ -36,9 +40,12 @@ interface RunResult {
   stderr: string;
 }
 
-function runValidator(cwd: string): Promise<RunResult> {
+function runValidator(
+  cwd: string,
+  args: readonly string[] = [],
+): Promise<RunResult> {
   return new Promise((resolve) => {
-    execFile("node", [SCRIPT], { cwd }, (error, stdout, stderr) => {
+    execFile("node", [SCRIPT, ...args], { cwd }, (error, stdout, stderr) => {
       const code =
         error === null ? 0 : typeof error.code === "number" ? error.code : 1;
       resolve({ code, stdout, stderr });
@@ -281,5 +288,62 @@ describe("validate-content", () => {
         `${SESSIONS}/orientation.json: Session files must be regular files`,
       );
     });
+  });
+});
+
+describe("validate-content --report (#80)", () => {
+  /** Runs the validator on a fixture and reads its report as main's code does. */
+  async function reportFor(
+    name: string,
+  ): Promise<{ code: number; problems: ReportProblem[] }> {
+    const folder = await mkdtemp(join(tmpdir(), "content-report-"));
+    try {
+      const file = join(folder, "report.json");
+      const result = await runValidator(fixture(name), ["--report", file]);
+      const report = parseReport(await readFile(file, "utf8"));
+      if (report === undefined) throw new Error("the report was not accepted");
+      return { code: result.code, problems: report.problems };
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
+  }
+  const codes = (problems: ReportProblem[]) =>
+    problems.map((problem) => problem.code);
+
+  it("writes an empty report for valid content", async () => {
+    expect(await reportFor("valid")).toEqual({ code: 0, problems: [] });
+  });
+
+  it("reports each slide problem by slide number, id, type and field", async () => {
+    const { code, problems } = await reportFor("invalid-slide");
+    expect(code).toBe(1);
+    expect(problems).toContainEqual(
+      expect.objectContaining({ code: "field", field: "heading" }) as unknown,
+    );
+    const slideId = problems.find((problem) => problem.code === "slide-id");
+    expect(slideId?.slide?.number).toBe(3);
+  });
+
+  it("names duplicate slide ids, unreadable files and catalog problems", async () => {
+    expect((await reportFor("duplicate-ids")).problems).toEqual([
+      {
+        kind: "content",
+        code: "slide-id",
+        slide: { number: 2, id: "day", type: "calendar-month" },
+        field: "id",
+      },
+    ]);
+    expect(codes((await reportFor("malformed")).problems)).toContain(
+      "unreadable",
+    );
+    const catalog = codes((await reportFor("catalog-problems")).problems);
+    expect(catalog.length).toBeGreaterThan(0);
+    expect(new Set(catalog)).toEqual(new Set(["session-details"]));
+  });
+
+  it("needs a file name after --report", async () => {
+    const result = await runValidator(fixture("valid"), ["--report"]);
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("--report needs a file name");
   });
 });

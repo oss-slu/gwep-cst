@@ -184,7 +184,8 @@ Every pull request and every push to `main` runs the CI workflow, `.github/workf
 | `audit` | `npm audit --audit-level=high` (fails on high or critical findings) |
 | `lighthouse` | Lighthouse budgets; reports are kept as workflow artifacts, never uploaded publicly |
 | `secrets` | gitleaks on the full git history (binary checked against its SHA-256 checksum) |
-| `deploy` | After the checks above pass: deploys staging (push to `main`) or a preview (pull request), then checks it (see Staging deployment) |
+| `publishing-report` | Only on changes saved by the content editor (`cms/*` branches): both content checks, kept as a report for Publishing help. Not a required check |
+| `deploy` | After the checks above pass: deploys staging (push to `main`) or a preview (pull request, except `cms/*` branches), then checks it (see Staging deployment) |
 | CodeQL | GitHub's CodeQL default setup, configured in the repository's code security settings. `.github/workflows/codeql.yml` is kept but only runs when started by hand, because default setup rejects its results |
 
 Dependabot (`.github/dependabot.yml`) proposes npm and GitHub Actions updates weekly, and waits 14 days after each release. Actions are pinned to full commit SHAs.
@@ -192,6 +193,20 @@ Dependabot (`.github/dependabot.yml`) proposes npm and GitHub Actions updates we
 **Required checks for `main`:** `checks`, `e2e`, `audit` and `secrets`. Add `lighthouse` once it passes reliably on GitHub's runner. The CodeQL check from default setup can also be required.
 
 Security headers live in `public/_headers` (Cloudflare format). `/admin` keeps every site header but replaces the content security policy with the editor's own.
+
+## Publishing help
+
+When a check fails on a change saved in the content editor, Publish is blocked, and the reason used to be only in CI logs staff cannot read (#80). Staff now open `/admin/publishing-help/`, signed in to the editor, and see each blocked change with plain reasons, for example "Slide 7 (landmark-state): the picture is larger than 2 MB. Make it smaller and upload it again." A failure the change did not cause says so: "This is not caused by your change. Try again later or contact OSS."
+
+How it works:
+
+1. On a `cms/*` pull request, the `publishing-report` job runs `validate-content` and `validate-media` with `--report`, which write what they found as codes and places only (`scripts/publishing-help/report.ts`), and uploads them.
+2. `.github/workflows/publishing-help.yml` runs when CI starts and when it finishes. It is a `workflow_run` workflow, so it always runs `main`'s code, never the branch's, with only `actions: read` and `statuses: write`. It reads the report as untrusted data (size cap, strict schema) and posts up to five "Publishing help" commit statuses (`scripts/publishing-help/post-statuses.ts`). The messages are built only by `scripts/publishing-help/messages.ts`, using the editor's own field labels. None of these statuses is a required check.
+3. `/admin/publishing-help/` (`admin/publishing-help/`) reads the open `cms/*` pull requests and their statuses with the signed-in editor's GitHub token, which may read statuses but not CI logs. It only reads, shows text as text, and connects only to `api.github.com`, under the editor's existing policy.
+
+Changes saved by the editor get no preview deployment: a preview cannot sign in to the editor, and waiting for its approval would keep CI from finishing, so Publishing help would never arrive.
+
+When a new check is added to `validate-content` or `validate-media`, give its problem a code in `scripts/publishing-help/report.ts` and a message in `messages.ts`; the tests check that every code has a message that fits a commit status (140 characters).
 
 ## Staging deployment
 

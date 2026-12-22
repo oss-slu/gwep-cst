@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { imageDimensions, imageFormatOf } from "../../scripts/media/rules.ts";
 import { decodeImage } from "../../scripts/media/tools.ts";
+import { parseReport } from "../../scripts/publishing-help/report.ts";
 import {
   AAC,
   AVIF,
@@ -54,11 +55,12 @@ interface RunResult {
 function validate(
   cwd: string,
   env: NodeJS.ProcessEnv = process.env,
+  args: readonly string[] = [],
 ): Promise<RunResult> {
   return new Promise((resolve) => {
     execFile(
       process.execPath,
-      [SCRIPT],
+      [SCRIPT, ...args],
       { cwd, env },
       (error, stdout, stderr) => {
         const code =
@@ -354,6 +356,101 @@ realMedia("validate-media with real files", () => {
     expect(result.stderr).not.toContain(
       "slides[0].image.src: /media/test/ok.png",
     );
+  });
+});
+
+realMedia("validate-media --report (#80)", () => {
+  it("names each problem's code, kind and slide for the publishing report", async () => {
+    const slides = [
+      ["over.png", { type: "reveal", id: "too-large" }],
+      ["huge.png", { type: "reveal", id: "too-many-pixels" }],
+      ["truncated.png", { type: "reveal", id: "damaged" }],
+      ["missing.png", { type: "reveal", id: "missing" }],
+    ] as const;
+    const dir = await project(
+      {
+        "over.png": "over.png",
+        "huge.png": "huge.png",
+        "truncated.png": "truncated.png",
+        "stereo.mp3": "stereo.mp3",
+        "quiet.mp3": "quiet.mp3",
+        "unused.mp3": "over.mp3",
+      },
+      {
+        "orientation.json": {
+          slides: [
+            ...slides.map(([file, slide]) => ({
+              ...slide,
+              image: { src: `/media/test/${file}` },
+            })),
+            {
+              type: "sounds",
+              id: "sounds",
+              clips: [
+                { sound: { src: "/media/test/stereo.mp3" } },
+                { sound: { src: "/media/test/quiet.mp3" } },
+              ],
+            },
+          ],
+        },
+      },
+    );
+    const file = join(dir, "report.json");
+    const result = await validate(dir, process.env, ["--report", file]);
+    expect(result.code).toBe(1);
+    const report = parseReport(await readFile(file, "utf8"));
+    const slide = (number: number, id: string, type = "reveal") => ({
+      number,
+      id,
+      type,
+    });
+    expect(report?.problems).toEqual(
+      expect.arrayContaining([
+        {
+          kind: "media",
+          code: "too-large",
+          media: "picture",
+          slide: slide(1, "too-large"),
+        },
+        {
+          kind: "media",
+          code: "too-many-pixels",
+          media: "picture",
+          slide: slide(2, "too-many-pixels"),
+        },
+        {
+          kind: "media",
+          code: "unreadable",
+          media: "picture",
+          slide: slide(3, "damaged"),
+        },
+        {
+          kind: "media",
+          code: "missing-file",
+          media: "picture",
+          slide: slide(4, "missing"),
+        },
+        {
+          kind: "media",
+          code: "sound-format",
+          media: "sound",
+          slide: slide(5, "sounds", "sounds"),
+        },
+        {
+          kind: "media",
+          code: "sound-loudness",
+          media: "sound",
+          slide: slide(5, "sounds", "sounds"),
+        },
+        {
+          kind: "media",
+          code: "too-large",
+          media: "sound",
+          name: "unused.mp3",
+        },
+      ]) as unknown,
+    );
+    expect(report?.problems).toHaveLength(7);
   });
 });
 
