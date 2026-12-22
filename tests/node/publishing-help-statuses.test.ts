@@ -159,6 +159,11 @@ describe("readReport (#80)", () => {
     expect((await readReport(folder))?.problems).toHaveLength(1);
   });
 
+  it("never reads a part over the size limit", async () => {
+    await writeFile(join(folder, "content.json"), " ".repeat(70_000));
+    expect(await readReport(folder)).toBeUndefined();
+  });
+
   it("is undefined when no part can be read", async () => {
     expect(await readReport(folder)).toBeUndefined();
   });

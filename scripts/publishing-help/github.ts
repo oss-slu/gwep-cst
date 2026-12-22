@@ -1,9 +1,14 @@
 // Reading the publishing report parts and posting commit statuses (#80), for
 // scripts/publishing-help/post-statuses.ts. Inputs come from the workflow and
 // the report from an editor's branch, so everything is checked first.
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { mergeReports, parseReport, type Report } from "./report.ts";
+import {
+  MAX_REPORT_BYTES,
+  mergeReports,
+  parseReport,
+  type Report,
+} from "./report.ts";
 import type { Status } from "./statuses.ts";
 
 /** The report parts the publishing-report job uploads. */
@@ -16,9 +21,13 @@ export const REPORT_PARTS = ["content.json", "media.json"] as const;
 export async function readReport(folder: string): Promise<Report | undefined> {
   const parts: Report[] = [];
   for (const name of REPORT_PARTS) {
+    const file = join(folder, name);
     let text: string;
     try {
-      text = await readFile(join(folder, name), "utf8");
+      // Checked before reading, so a huge file is never loaded.
+      const info = await stat(file);
+      if (!info.isFile() || info.size > MAX_REPORT_BYTES) continue;
+      text = await readFile(file, "utf8");
     } catch {
       continue;
     }
