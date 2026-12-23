@@ -372,6 +372,79 @@
                   ]
                 }
               ]
+            },
+            {
+              "name": "discussion",
+              "label": "Discussion: a question to talk about",
+              "widget": "object",
+              "fields": [
+                {
+                  "name": "id",
+                  "label": "Slide id",
+                  "widget": "string",
+                  "hint": "A short name for this slide, such as landmark-1. Use lowercase letters, digits and hyphens. Keep it the same after the slide is published.",
+                  "pattern": [
+                    "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "notes",
+                  "label": "Facilitator notes",
+                  "widget": "text",
+                  "required": false,
+                  "hint": "Shown to the facilitator only, never to the group."
+                },
+                {
+                  "name": "prompt",
+                  "label": "Question",
+                  "widget": "string",
+                  "hint": "The question for the group to talk about, for example: How did you get to school?"
+                },
+                {
+                  "name": "image",
+                  "label": "Picture",
+                  "widget": "object",
+                  "hint": "Optional. Tick Add Picture to show a picture under the question.",
+                  "fields": [
+                    {
+                      "name": "src",
+                      "label": "Picture",
+                      "widget": "image",
+                      "hint": "Upload a photo (JPEG, PNG, WebP or an iPhone photo). The editor makes it ready for the web, and the site makes smaller copies for phones and tablets."
+                    },
+                    {
+                      "name": "alt",
+                      "label": "Picture description",
+                      "widget": "string",
+                      "required": false,
+                      "hint": "Describe the picture for someone who cannot see it. Leave empty only if the picture is decorative."
+                    },
+                    {
+                      "name": "decorative",
+                      "label": "Decorative picture",
+                      "widget": "boolean",
+                      "required": false,
+                      "hint": "Tick only if the picture adds nothing to the meaning of the slide."
+                    }
+                  ],
+                  "required": false
+                },
+                {
+                  "name": "followUps",
+                  "label": "Follow-up questions",
+                  "widget": "list",
+                  "required": false,
+                  "hint": "Optional, up to 3. Hidden until the facilitator presses Show more questions.",
+                  "fields": [
+                    {
+                      "name": "text",
+                      "label": "Follow-up question",
+                      "widget": "string"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
