@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { measureSlideText } from "./slide-text.ts";
 
 // Runs against the test-only preview page on the Vite dev server (see
 // playwright.config.ts). Every slide is rendered with a fixed date.
@@ -51,66 +52,7 @@ async function open(page: Page, slide: object, date = LONG_NAMES_DATE) {
   await expect(page.locator(".slide")).toBeVisible();
 }
 
-/** Layout facts measured in the page. */
-function measure(page: Page) {
-  return page.evaluate(() => {
-    function luminance(rgb: number[]) {
-      const [r = 0, g = 0, b = 0] = rgb.map((value) => {
-        const c = value / 255;
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    }
-    function channels(color: string) {
-      return (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
-    }
-    function background(element: Element | null): string {
-      for (let node = element; node; node = node.parentElement) {
-        const color = getComputedStyle(node).backgroundColor;
-        if (color !== "rgba(0, 0, 0, 0)" && color !== "transparent")
-          return color;
-      }
-      return "rgb(255, 255, 255)";
-    }
-
-    const texts = [...document.querySelectorAll(".slide h2, .slide p")];
-    const width = document.documentElement.clientWidth;
-    const height = window.innerHeight;
-    const slide = document.querySelector(".slide")?.getBoundingClientRect();
-    return {
-      horizontalScroll: document.documentElement.scrollWidth > width,
-      fitsViewport: document.documentElement.scrollHeight <= window.innerHeight,
-      texts: texts.map((element) => {
-        const box = element.getBoundingClientRect();
-        const style = getComputedStyle(element);
-        const fore = luminance(channels(style.color));
-        const back = luminance(channels(background(element)));
-        return {
-          text: element.textContent,
-          fontSize: parseFloat(style.fontSize),
-          contrast:
-            (Math.max(fore, back) + 0.05) / (Math.min(fore, back) + 0.05),
-          insideViewport:
-            box.left >= 0 &&
-            box.right <= width &&
-            box.top >= 0 &&
-            box.bottom <= height,
-          insideSlide:
-            slide !== undefined &&
-            box.left >= slide.left &&
-            box.right <= slide.right &&
-            box.top >= slide.top &&
-            box.bottom <= slide.bottom,
-          clipped:
-            element.scrollWidth > element.clientWidth ||
-            element.scrollHeight > element.clientHeight,
-        };
-      }),
-      marks: document.querySelectorAll(".slide svg, .slide canvas, .slide img")
-        .length,
-    };
-  });
-}
+const measure = (page: Page) => measureSlideText(page, ".slide h2, .slide p");
 
 function expectReadable(facts: Awaited<ReturnType<typeof measure>>) {
   expect(facts.horizontalScroll).toBe(false);

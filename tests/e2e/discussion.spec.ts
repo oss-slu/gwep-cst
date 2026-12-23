@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import site from "../../content/site.json" with { type: "json" };
+import { measureSlideText } from "./slide-text.ts";
 
 // Runs against the test-only preview page on the Vite dev server (see
 // playwright.config.ts). Pictures come from tests/fixtures/media through
@@ -56,51 +57,8 @@ async function open(page: Page, slide: object) {
 const toggle = (page: Page) =>
   page.getByRole("button", { name: /^(Show|Hide) more questions$/ });
 
-/** Size, contrast and position of every piece of text on the slide. */
-function measure(page: Page) {
-  return page.evaluate(() => {
-    function luminance(rgb: number[]) {
-      const [r = 0, g = 0, b = 0] = rgb.map((value) => {
-        const c = value / 255;
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    }
-    function channels(color: string) {
-      return (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number);
-    }
-    function background(element: Element | null): string {
-      for (let node = element; node; node = node.parentElement) {
-        const color = getComputedStyle(node).backgroundColor;
-        if (color !== "rgba(0, 0, 0, 0)" && color !== "transparent")
-          return color;
-      }
-      return "rgb(255, 255, 255)";
-    }
-    const width = document.documentElement.clientWidth;
-    return {
-      horizontalScroll: document.documentElement.scrollWidth > width,
-      texts: [...document.querySelectorAll(".slide h2, .slide li")].map(
-        (element) => {
-          const box = element.getBoundingClientRect();
-          const style = getComputedStyle(element);
-          const fore = luminance(channels(style.color));
-          const back = luminance(channels(background(element)));
-          return {
-            text: element.textContent,
-            fontSize: parseFloat(style.fontSize),
-            contrast:
-              (Math.max(fore, back) + 0.05) / (Math.min(fore, back) + 0.05),
-            insideWidth: box.left >= 0 && box.right <= width,
-          };
-        },
-      ),
-    };
-  });
-}
-
 async function expectReadable(page: Page, count: number) {
-  const facts = await measure(page);
+  const facts = await measureSlideText(page, ".slide h2, .slide li");
   expect(facts.horizontalScroll).toBe(false);
   expect(facts.texts).toHaveLength(count);
   for (const text of facts.texts) {
