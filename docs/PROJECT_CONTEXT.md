@@ -21,11 +21,11 @@ The app replaces an old WordPress site whose sessions were built in Articulate S
 
 | Item | Fact |
 | --- | --- |
-| Address | indigenousdata.com (the name is unrelated to CST) |
+| Address | indigenousdata.com (the name is unrelated to CST). The domain is registered to November 2027 and is now controlled by Max Zubatsky (GWEP) and Mathew Shereni (OSS) |
 | Platform | WordPress 6.8.3, Elementor and Elementor Pro, Header Footer Elementor, Essential Addons, Happy Addons |
 | Home page | A list of fourteen "Discover" links to `/presentations/<slug>/` |
 | Sessions | Articulate Storyline 360 published output, about 23 to 30 slides each, with audio, images and interactive activities. Content last revised June 2021 |
-| Certificate | The certificate expired June 19, 2026, which made the site effectively offline. A new one, issued December 5, 2026 and valid to June 21, 2027, loads the site without a warning again. Who renewed it, and whether it renews automatically, is not known |
+| Status | The certificate expired June 19, 2026, which made the site effectively offline. Since December 2026 the address shows only the registrar's parking page: the WordPress site, the fourteen Storyline sessions and their pictures and sounds are no longer online, and no copy is known to exist (none in the Internet Archive). The current certificate belongs to the parking page |
 | Source files | The fourteen `.story` source files, the hosting (cPanel) login and the WordPress login are held by the original external developer, who has been largely unresponsive for about two years. The repository set up to receive the source files (`oss-slu/SLU-CST-Storyline360-Source`) is empty |
 
 Published Storyline output cannot be meaningfully edited, so without the source files no correction can be made. Even with them, GWEP would stay tied to a paid proprietary tool. Hence the rebuild.
@@ -34,18 +34,18 @@ Published Storyline output cannot be meaningfully edited, so without the source 
 
 - **Approved.** GWEP approved the rebuild in December 2026: all fourteen sessions rebuilt from scratch in React, hosted on Cloudflare, with a git-based CMS for GWEP editors, maintained by OSS. The M0 prototype had been demonstrated at the GWEP meeting on Monday, November 23, 2026.
 - **Staff sign-in and publishing** (decided in December 2026, #44, #53): GWEP staff sign in to the editor with a username and password only, with no GitHub account. They edit and publish on their own once the automated checks pass, with no maintainer in the loop. Max Zubatsky and Marla Berg-Weger are the editor's GWEP admins. Max Zubatsky approves content for publication.
-- Recovery of the original source files and logins from the original developer has not succeeded. Recovery would still help (original audio and images, the domain), but the rebuild does not depend on it.
+- The domain is back under GWEP and OSS control (section 3). The original source files, the published sessions and their media were not recovered and are no longer online, so every session's content comes from GWEP. The rebuild does not depend on recovery.
 - The existing Scope of Work (SOW) was written for fixing the Storyline modules; its deliverables are now met through the rebuild (section 4.1). Code must not assume anything about money or contracts.
 
 ### 4.1 Scope of Work deliverables and where they stand
 
 | SOW deliverable | How the rebuild meets it | Status |
 | --- | --- | --- |
-| 1. Recover access and source files | No longer on the critical path: the rebuild needs neither the `.story` files nor the WordPress logins | Not recovered |
-| 2. Restore HTTPS so it renews itself | The new site is on Cloudflare, which issues and renews certificates automatically. The old site has a valid certificate again (section 3) | Done for the new site. Expiry monitoring not built |
+| 1. Recover access and source files | No longer on the critical path: the rebuild needs neither the `.story` files nor the WordPress logins | Domain recovered. Source files, sessions and media not recovered |
+| 2. Restore HTTPS so it renews itself | The new site is on Cloudflare, which issues and renews certificates automatically. The old address now shows only a parking page (section 3) | Done for the new site. Expiry monitoring not built |
 | 3. Common slide corrections (Session 14 name, no red circle, larger year, no "A, B, C") | Built into the shared slide types and the session list, so every session gets them | Done for Orientation and the session list; the other sessions get them in M2 |
 | 4. Known defects (Beatles answer, broken or quiet audio) | The Number Games slide is rebuilt with 64. `validate-media` holds every clip to one loudness target, so a quiet clip cannot be published | Number Games in M2. GWEP's replacement audio still needed |
-| 5. Exploratory testing and Site Condition Report | The inventory of the old sessions (#65) records every slide, picture and sound and lists broken or quiet audio | Partly covered by #65 |
+| 5. Exploratory testing and Site Condition Report | The old site is no longer online, so it cannot be tested. Audio quality is enforced instead by `validate-media` on every new clip | Cannot be done on the old site. What each session needs from GWEP is tracked in #65 |
 | 6. Open source authoring tool evaluation | Not part of the rebuild's code; a separate written comparison | Not written |
 | 7. Enhancements (single thermometer, Food Planning meal summary, Childhood question, four Orientation slides) | Built as slide types and content | Thermometer and the four Orientation slides done (Orientation media in #63). Childhood and Food Planning in M2 |
 | 8. Operational handover | Staff guide and admin guide for the editor (#79), README runbooks, operations handbook | Guides in progress. Handbook and recorded handover session in M3 |
@@ -53,7 +53,7 @@ Published Storyline output cannot be meaningfully edited, so without the source 
 Gaps:
 
 - No written authoring tool comparison (deliverable 6).
-- No full Site Condition Report; #65 covers the sessions' content and audio only (deliverable 5).
+- No Site Condition Report, because the old site is gone; the content of the thirteen remaining sessions must come from GWEP (deliverable 5, #65).
 - No uptime or certificate expiry monitoring for the new site yet (deliverable 2, and M0 design §2.5).
 - GWEP's approved Orientation pictures, answers and audio, with confirmed rights (#63).
 - No recorded handover session yet (deliverable 8).
@@ -157,7 +157,7 @@ Each slide has a `type` that maps to one React component and a stable `id`. Shar
 | 13 | Transportation | `/presentations/transportation/` | `transportation` |
 | 14 | Quiz Game (formerly "What Would Be Worst") | `/presentations/whatwoudlbeworse/` | `quiz-game` |
 
-If the old domain is ever recovered, each old path gets a permanent redirect to its new slug.
+GWEP and OSS now control the old domain (section 3). If it is pointed at the new site, each old path gets a permanent redirect to its new slug.
 
 ## 10. Corrections and enhancements GWEP has already requested
 
