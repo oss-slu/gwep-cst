@@ -1,13 +1,12 @@
 // Checks the HTTPS certificate of a deployed copy of the site (README,
-// "Site monitoring"). Fails when it is not trusted or expires within
-// WARNING_DAYS days.
+// "Site monitoring"). Fails when it is not trusted (the connection is
+// refused) or expires within WARNING_DAYS days.
 // Usage: node scripts/check-certificate.ts https://gwep-cst.<subdomain>.workers.dev
 import { connect } from "node:tls";
 import { deploymentOrigin } from "./deployment-checks.ts";
 import {
   certificateProblem,
   daysLeft,
-  type PeerCertificate,
   WARNING_DAYS,
 } from "./monitor/certificate.ts";
 
@@ -22,27 +21,20 @@ if (origin?.startsWith("https://") !== true) {
 }
 const host = new URL(origin).hostname;
 
-function peerCertificate(): Promise<PeerCertificate> {
+/**
+ * The certificate's expiry date. Validation stays on: an untrusted or
+ * expired certificate fails the connection, and Node's error says why.
+ */
+function certificateExpiry(): Promise<string> {
   return new Promise((resolve, reject) => {
-    // rejectUnauthorized is off only so an untrusted certificate can be
-    // reported with its reason; nothing is sent over this connection.
     const socket = connect({
       host,
       port: 443,
       servername: host,
-      rejectUnauthorized: false,
       timeout: TIMEOUT_MS,
     });
     socket.once("secureConnect", () => {
-      const certificate = socket.getPeerCertificate();
-      resolve({
-        validTo: certificate.valid_to,
-        authorized: socket.authorized,
-        // Node sets authorizationError only when the certificate was refused.
-        ...(socket.authorized
-          ? {}
-          : { authorizationError: String(socket.authorizationError) }),
-      });
+      resolve(socket.getPeerCertificate().valid_to);
       socket.end();
     });
     socket.once("timeout", () => {
@@ -58,15 +50,15 @@ function peerCertificate(): Promise<PeerCertificate> {
 }
 
 try {
-  const certificate = await peerCertificate();
+  const validTo = await certificateExpiry();
   const now = new Date();
-  const problem = certificateProblem(certificate, now);
+  const problem = certificateProblem(validTo, now);
   if (problem !== undefined) {
     console.error(`check-certificate: ${host}: ${problem}.`);
     process.exit(1);
   }
   console.log(
-    `check-certificate: ${host}: trusted, ${String(daysLeft(new Date(certificate.validTo), now))} days left (warning at ${String(WARNING_DAYS)}).`,
+    `check-certificate: ${host}: trusted, ${String(daysLeft(new Date(validTo), now))} days left (warning at ${String(WARNING_DAYS)}).`,
   );
 } catch (error) {
   console.error(
