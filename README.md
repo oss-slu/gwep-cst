@@ -181,7 +181,7 @@ Every pull request and every push to `main` runs the CI workflow, `.github/workf
 | --- | --- |
 | `checks` | `npm ci`, FFmpeg, lint, typecheck, content and media checks, unit tests, build, bundle budget |
 | `e2e` | Playwright with axe, including the security-header test |
-| `audit` | `npm audit --audit-level=high` (fails on high or critical findings) |
+| `audit` | `node scripts/audit.ts` for the site and editor, `npm audit --audit-level=high` for `additions/` (fails on high or critical findings; see Dependency audit) |
 | `lighthouse` | Lighthouse budgets; reports are kept as workflow artifacts, never uploaded publicly |
 | `secrets` | gitleaks on the full git history (binary checked against its SHA-256 checksum) |
 | `publishing-report` | Only on changes saved by the content editor (`cms/*` branches): both content checks, kept as a report for Publishing help. Not a required check |
@@ -191,6 +191,12 @@ Every pull request and every push to `main` runs the CI workflow, `.github/workf
 Dependabot (`.github/dependabot.yml`) proposes npm and GitHub Actions updates weekly, and waits 14 days after each release. Actions are pinned to full commit SHAs.
 
 **Required checks for `main`:** `checks`, `e2e`, `audit` and `secrets`. Add `lighthouse` once it passes reliably on GitHub's runner. The CodeQL check from default setup can also be required.
+
+### Dependency audit
+
+`scripts/audit.ts` runs `npm audit` and fails on any high or critical advisory, except those listed in `audit-exceptions.json`. Each exception names one advisory, the exact package path it comes through, the reason and an expiry date. The check also fails when an exception has expired, when the advisory shows up through any other path, and when an exception no longer matches anything, so remove it then.
+
+The current exceptions cover two `domutils` advisories that reach us only through Sveltia CMS's `svgo`. No `svgo` release has a fix yet. Sveltia runs `svgo` only when the editor config turns on SVG optimisation, which ours does not, and the editor build replaces it with `admin/svgo-stub.ts`. `tests/node/editor-svgo.test.ts` keeps both true. When the exceptions expire on 2027-03-22, check whether Sveltia or `svgo` has a fixed release; renew them only with a reason.
 
 Security headers live in `public/_headers` (Cloudflare format). `/admin` keeps every site header but replaces the content security policy with the editor's own.
 

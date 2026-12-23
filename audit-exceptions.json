@@ -1,0 +1,14 @@
+[
+  {
+    "advisory": "GHSA-42h4-gpjh-8xhf",
+    "path": ["@sveltia/cms", "svgo", "css-select", "domutils"],
+    "reason": "Only in svgo, which Sveltia runs only when the editor config turns on SVG optimisation. Ours does not, and the editor build replaces svgo with a stub (vite.admin.config.ts). No svgo release uses a fixed domutils yet.",
+    "expires": "2027-03-22"
+  },
+  {
+    "advisory": "GHSA-67qx-9g9r-35qr",
+    "path": ["@sveltia/cms", "svgo", "css-select", "domutils"],
+    "reason": "Only in svgo, which Sveltia runs only when the editor config turns on SVG optimisation. Ours does not, and the editor build replaces svgo with a stub (vite.admin.config.ts). No svgo release uses a fixed domutils yet.",
+    "expires": "2027-03-22"
+  }
+]
