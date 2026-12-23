@@ -24,13 +24,11 @@ const host = new URL(origin).hostname;
 
 function peerCertificate(): Promise<PeerCertificate> {
   return new Promise((resolve, reject) => {
-    // rejectUnauthorized is off only so an untrusted certificate can be
-    // reported with its reason; nothing is sent over this connection.
     const socket = connect({
       host,
       port: 443,
       servername: host,
-      rejectUnauthorized: false,
+      rejectUnauthorized: true,
       timeout: TIMEOUT_MS,
     });
     socket.once("secureConnect", () => {
@@ -53,7 +51,15 @@ function peerCertificate(): Promise<PeerCertificate> {
         ),
       );
     });
-    socket.once("error", reject);
+    socket.once("error", (error) => {
+      const authorizationError =
+        error instanceof Error ? error.message : String(error);
+      resolve({
+        validTo: "",
+        authorized: false,
+        authorizationError,
+      });
+    });
   });
 }
 
