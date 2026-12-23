@@ -26,20 +26,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       # FFmpeg checks media at build time (scripts/validate-media.ts):
-      # Ubuntu's package, which gets security updates. The versions used are
-      # logged here and again by validate-media.
+      # Ubuntu's package, which gets security updates. The script retries a
+      # slow download and logs the versions used (#71).
       - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
-          ffmpeg -hide_banner -version | head -n 1
-          ffprobe -hide_banner -version | head -n 1
+        timeout-minutes: 10
+        run: scripts/ci/install-ffmpeg.sh
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run validate-content
@@ -64,20 +61,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       # FFmpeg checks media at build time (scripts/validate-media.ts):
-      # Ubuntu's package, which gets security updates. The versions used are
-      # logged here and again by validate-media.
+      # Ubuntu's package, which gets security updates. The script retries a
+      # slow download and logs the versions used (#71).
       - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
-          ffmpeg -hide_banner -version | head -n 1
-          ffprobe -hide_banner -version | head -n 1
+        timeout-minutes: 10
+        run: scripts/ci/install-ffmpeg.sh
       # The locked version from node_modules, never a download by npx.
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: npm run test:e2e
@@ -96,11 +90,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      # Fails on high or critical findings in any dependency.
-      - run: npm audit --audit-level=high
+          cache: npm
+      - run: npm ci
+      # Fails on high or critical findings in any dependency, except the
+      # reviewed, dated exceptions in audit-exceptions.json (README).
+      - run: node scripts/audit.ts
       - run: npm audit --audit-level=high
         working-directory: additions
 
@@ -112,20 +109,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       # FFmpeg checks media at build time (scripts/validate-media.ts):
-      # Ubuntu's package, which gets security updates. The versions used are
-      # logged here and again by validate-media.
+      # Ubuntu's package, which gets security updates. The script retries a
+      # slow download and logs the versions used (#71).
       - name: Install FFmpeg
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
-          ffmpeg -hide_banner -version | head -n 1
-          ffprobe -hide_banner -version | head -n 1
+        timeout-minutes: 10
+        run: scripts/ci/install-ffmpeg.sh
       - run: npm run build
       # Uses the Google Chrome preinstalled on the runner.
       - run: npm run check:lighthouse
@@ -160,17 +154,58 @@ jobs:
       - name: Scan the full git history, including merge commits
         run: ./gitleaks git --redact --no-banner --exit-code 1 --log-opts="--full-history --all -m" .
 
+  # The publishing report (#80): on a change saved by the content editor (a
+  # cms/* branch), run both content checks even if one fails, and keep what
+  # they found as codes and places. .github/workflows/publishing-help.yml then
+  # turns it into plain words for staff, with main's code. This job runs the
+  # branch's code, so it has only the read-only token, and it is not a
+  # required check.
+  publishing-report:
+    name: publishing-report
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'cms/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install FFmpeg
+        timeout-minutes: 10
+        run: scripts/ci/install-ffmpeg.sh
+      - run: mkdir publishing-report
+      # Each check exits 1 when it finds a problem; the report is the result.
+      - run: npm run validate-content -- --report publishing-report/content.json
+        continue-on-error: true
+      - run: npm run validate-media -- --report publishing-report/media.json
+        continue-on-error: true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publishing-report
+          path: publishing-report/
+          retention-days: 3
+          if-no-files-found: ignore
+
   # Staging (#43): a push to main deploys https://gwep-cst.<subdomain>.workers.dev;
   # a pull request from this repository gets its own preview address. Only
   # after every check, end-to-end test and Lighthouse budget passes. See the
-  # README's "Staging deployment" section for setup and rollback.
+  # README's "Staging deployment" section for setup and rollback. Changes
+  # saved by the content editor (cms/* branches) get no preview: a preview
+  # cannot sign in to the editor, and its approval would keep the run from
+  # finishing, so staff would wait for Publishing help forever (#80).
   deploy:
     name: deploy
     needs: [checks, e2e, lighthouse]
     if: >-
       github.event_name == 'push' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
-      github.actor != 'dependabot[bot]')
+      github.actor != 'dependabot[bot]' &&
+      !startsWith(github.head_ref, 'cms/'))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # The Cloudflare token belongs to these environments (#44), so their rules
@@ -208,7 +243,7 @@ jobs:
         with:
           persist-credentials: false
       - if: steps.settings.outputs.ready == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm

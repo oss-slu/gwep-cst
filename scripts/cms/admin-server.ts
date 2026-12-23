@@ -62,7 +62,9 @@ function adminRequest(
     response.end();
     return undefined;
   }
-  return path === "/admin/" ? "index.html" : path.slice("/admin/".length);
+  // A folder, such as /admin/ or /admin/publishing-help/, serves its index.html.
+  const file = path.slice("/admin/".length);
+  return file === "" || file.endsWith("/") ? `${file}index.html` : file;
 }
 
 function devMiddleware(server: ViteDevServer): Connect.NextHandleFunction {

@@ -1,6 +1,6 @@
 # CST Platform: Project Context
 
-Last updated: November 17, 2026. Owner: Mathew Shereni (developer, SLU Open Source).
+Last updated: December 23, 2026. Owner: Mathew Shereni (developer, SLU Open Source).
 
 This file explains where the project came from, what has been decided, and where it is going. Read it before writing or reviewing any code. `AGENTS.md` at the repository root holds the working rules and the review checklist.
 
@@ -21,21 +21,42 @@ The app replaces an old WordPress site whose sessions were built in Articulate S
 
 | Item | Fact |
 | --- | --- |
-| Address | indigenousdata.com (the name is unrelated to CST) |
+| Address | indigenousdata.com (the name is unrelated to CST). The domain is registered to November 2027 and is now controlled by Max Zubatsky (GWEP) and Mathew Shereni (OSS) |
 | Platform | WordPress 6.8.3, Elementor and Elementor Pro, Header Footer Elementor, Essential Addons, Happy Addons |
 | Home page | A list of fourteen "Discover" links to `/presentations/<slug>/` |
 | Sessions | Articulate Storyline 360 published output, about 23 to 30 slides each, with audio, images and interactive activities. Content last revised June 2021 |
-| Certificate | SSL certificate expired June 19, 2026. Browsers show a full-page security warning, so the site is effectively offline |
+| Status | The certificate expired June 19, 2026, which made the site effectively offline. Since December 2026 the address shows only the registrar's parking page: the WordPress site, the fourteen Storyline sessions and their pictures and sounds are no longer online, and no copy is known to exist (none in the Internet Archive). The current certificate belongs to the parking page |
 | Source files | The fourteen `.story` source files, the hosting (cPanel) login and the WordPress login are held by the original external developer, who has been largely unresponsive for about two years. The repository set up to receive the source files (`oss-slu/SLU-CST-Storyline360-Source`) is empty |
 
 Published Storyline output cannot be meaningfully edited, so without the source files no correction can be made. Even with them, GWEP would stay tied to a paid proprietary tool. Hence the rebuild.
 
 ## 4. Decision status
 
-- **Proposed:** rebuild all fourteen sessions from scratch in React, hosted on Cloudflare, with a git-based CMS for GWEP editors, maintained by OSS. The proposal went to the GWEP contacts in November 2026.
-- **Not yet approved.** The M0 prototype was demonstrated at the GWEP meeting on **Monday, November 23, 2026**. No formal decision on the rebuild has been recorded yet.
-- Efforts to recover access from the original developer continue in parallel. Recovery would help (original audio and images, the domain) but the rebuild does not depend on it.
-- The existing Scope of Work (SOW) was written for fixing the Storyline modules. If GWEP approves the rebuild, the SOW will be amended. Code must not assume anything about money or contracts.
+- **Approved.** GWEP approved the rebuild in December 2026: all fourteen sessions rebuilt from scratch in React, hosted on Cloudflare, with a git-based CMS for GWEP editors, maintained by OSS. The M0 prototype had been demonstrated at the GWEP meeting on Monday, November 23, 2026.
+- **Staff sign-in and publishing** (decided in December 2026, #44, #53): GWEP staff sign in to the editor with a username and password only, with no GitHub account. They edit and publish on their own once the automated checks pass, with no maintainer in the loop. Max Zubatsky and Marla Berg-Weger are the editor's GWEP admins. Max Zubatsky approves content for publication.
+- The domain is back under GWEP and OSS control (section 3). The original source files, the published sessions and their media were not recovered and are no longer online, so every session's content comes from GWEP. The rebuild does not depend on recovery.
+- The existing Scope of Work (SOW) was written for fixing the Storyline modules; its deliverables are now met through the rebuild (section 4.1). Code must not assume anything about money or contracts.
+
+### 4.1 Scope of Work deliverables and where they stand
+
+| SOW deliverable | How the rebuild meets it | Status |
+| --- | --- | --- |
+| 1. Recover access and source files | No longer on the critical path: the rebuild needs neither the `.story` files nor the WordPress logins | Domain recovered. Source files, sessions and media not recovered |
+| 2. Restore HTTPS so it renews itself | The new site is on Cloudflare, which issues and renews certificates automatically. The old address now shows only a parking page (section 3) | Done for the new site. Expiry monitoring not built |
+| 3. Common slide corrections (Session 14 name, no red circle, larger year, no "A, B, C") | Built into the shared slide types and the session list, so every session gets them | Done for Orientation and the session list; the other sessions get them in M2 |
+| 4. Known defects (Beatles answer, broken or quiet audio) | The Number Games slide is rebuilt with 64. `validate-media` holds every clip to one loudness target, so a quiet clip cannot be published | Number Games in M2. GWEP's replacement audio still needed |
+| 5. Exploratory testing and Site Condition Report | The old site is no longer online, so it cannot be tested. Audio quality is enforced instead by `validate-media` on every new clip | Cannot be done on the old site. What each session needs from GWEP is tracked in #65 |
+| 6. Open source authoring tool evaluation | Not part of the rebuild's code; a separate written comparison | Not written |
+| 7. Enhancements (single thermometer, Food Planning meal summary, Childhood question, four Orientation slides) | Built as slide types and content | Thermometer and the four Orientation slides done (Orientation media in #63). Childhood and Food Planning in M2 |
+| 8. Operational handover | Staff guide and admin guide for the editor (#79), README runbooks, operations handbook | Guides in progress. Handbook and recorded handover session in M3 |
+
+Gaps:
+
+- No written authoring tool comparison (deliverable 6).
+- No Site Condition Report, because the old site is gone; the content of the thirteen remaining sessions must come from GWEP (deliverable 5, #65).
+- No uptime or certificate expiry monitoring for the new site yet (deliverable 2, and M0 design §2.5).
+- GWEP's approved Orientation pictures, answers and audio, with confirmed rights (#63).
+- No recorded handover session yet (deliverable 8).
 
 ## 5. Goals and non-goals
 
@@ -55,13 +76,13 @@ Non-goals (for now):
 
 ## 6. Users and how the app is used
 
-Working assumptions until GWEP answers the requirements questions (section 11):
+Decided items are marked; the rest are working assumptions until GWEP answers the requirements questions (section 11):
 
 - **Facilitator** presents a session on a shared screen or in a video call and clicks through slides and activities with the group.
 - **Participants** watch and respond out loud. They may not use a mouse themselves.
-- **Editor** (GWEP staff) updates content in the CMS.
+- **Editor** (GWEP staff) updates content in the CMS and publishes it once the checks pass (decided, section 4). Max Zubatsky and Marla Berg-Weger are the editor's admins.
 - **Maintainer** (OSS developer) handles code, deployment and larger changes.
-- Public, no viewer sign-in. Only the CMS requires a login.
+- Public, no viewer sign-in. Only the CMS requires a login (decided, section 4).
 
 ## 7. Architecture
 
@@ -70,7 +91,7 @@ Working assumptions until GWEP answers the requirements questions (section 11):
 | Framework | React with TypeScript (strict), built with Vite | Static single-page app, no server code for viewers |
 | Routing | wouter | `/` session list, `/sessions/:slug` player, `/sessions/:slug/:slide` deep links. Chosen in M0-06 (#9) |
 | Content | JSON files in the repository, one per session, validated with zod at build time | Content never hardcoded in components |
-| CMS | Sveltia CMS (git-based, reads the Decap CMS config format), at `/admin` | Bundled from the pinned npm package and served from this site. Edits become commits to GitHub. Locally it edits a disposable copy through the browser's folder access (Chrome or Edge). Staff sign in with a username and password through Sveltia CMS Additions, a Worker on the same Cloudflare account (`additions/`, #44); every save becomes a pull request a maintainer merges. Replaced Decap CMS in #30 for accessibility and a policy without `'unsafe-eval'` |
+| CMS | Sveltia CMS (git-based, reads the Decap CMS config format), at `/admin` | Bundled from the pinned npm package and served from this site. Edits become commits to GitHub. Locally it edits a disposable copy through the browser's folder access (Chrome or Edge). Staff sign in with a username and password through Sveltia CMS Additions, a Worker on the same Cloudflare account (`additions/`, #44, #53). Every save becomes a pull request that CI checks; staff then publish it from the editor with no maintainer review, and code files stay under maintainer review (#78). When a check blocks publishing, `/admin/publishing-help/` explains why in plain language (#80). Replaced Decap CMS in #30 for accessibility and a policy without `'unsafe-eval'` |
 | Media | `public/media/<session>/...` in the repository for the prototype | Move large audio to Cloudflare R2 later if needed |
 | Hosting | Cloudflare (static assets on Workers or Pages) | Automatic HTTPS and certificate renewal |
 | Testing | Vitest and React Testing Library for units, Playwright for end-to-end, axe-core for automated accessibility checks | |
@@ -136,7 +157,7 @@ Each slide has a `type` that maps to one React component and a stable `id`. Shar
 | 13 | Transportation | `/presentations/transportation/` | `transportation` |
 | 14 | Quiz Game (formerly "What Would Be Worst") | `/presentations/whatwoudlbeworse/` | `quiz-game` |
 
-If the old domain is ever recovered, each old path gets a permanent redirect to its new slug.
+GWEP and OSS now control the old domain (section 3). If it is pointed at the new site, each old path gets a permanent redirect to its new slug.
 
 ## 10. Corrections and enhancements GWEP has already requested
 
@@ -166,26 +187,24 @@ Each prompt is a `reveal` slide that pairs an image with an answer; the answer a
 
 Note: Mathew will ask GWEP to confirm whether prompt 1 is missing a final "in". Not yet confirmed (November 25, 2026), so the supplied wording above stays unchanged.
 
-## 11. Open questions sent to GWEP (answers requested by November 20, 2026)
+## 11. Questions sent to GWEP (answers requested by November 20, 2026)
 
-1. How sessions are run (room, Zoom, own devices) and which devices are used most.
-2. Who uses the site, and whether it should be public or require sign-in.
-3. Whether the fourteen sessions keep their current order and slides.
-4. Which activities must work in every session.
-5. What editors need to change themselves, and whether changes need review before going live.
-6. Accessibility needs beyond large text and clear audio (captions, transcripts, languages).
-7. Whether the site should collect any information (feedback, attendance).
-8. Whether sessions ever run without reliable internet.
-9. Branding (SLU or GWEP logos, colors, site name).
-10. What the mid-December prototype must show to count as a success.
+Status on December 23, 2026:
 
-No answers had been recorded by November 25, 2026. Also still pending after the November 23 demo:
+1. How sessions are run (room, Zoom, own devices) and which devices are used most. **Open.**
+2. Who uses the site, and whether it should be public or require sign-in. **Answered:** the site stays public; only the editor requires sign-in, for GWEP staff (section 4).
+3. Whether the fourteen sessions keep their current order and slides. **Open.**
+4. Which activities must work in every session. **Open.**
+5. What editors need to change themselves, and whether changes need review before going live. **Answered:** staff change text, pictures and sounds and publish on their own once the automated checks pass; Max Zubatsky approves content for publication (section 4).
+6. Accessibility needs beyond large text and clear audio (captions, transcripts, languages). **Open.**
+7. Whether the site should collect any information (feedback, attendance). **Open.** Until GWEP answers in writing, nothing is collected (section 12).
+8. Whether sessions ever run without reliable internet. **Open.**
+9. Branding (SLU or GWEP logos, colors, site name). **Open.**
+10. What the mid-December prototype must show to count as a success. **Open.**
 
-- Formal approval of the rebuild.
-- Who edits content, and who reviews changes before they go live.
-- Who supplies the approved Orientation images, answers and audio, and confirms the rights to use them.
+Also resolved since the November 23 demo: the rebuild is approved, and staff edit and publish content (section 4). Still pending: who supplies the approved Orientation images, answers and audio, and confirms the rights to use them (#63).
 
-Until answers arrive, follow the assumptions in section 6 and keep choices easy to change.
+For the open questions, follow the assumptions in section 6 and keep choices easy to change.
 
 ## 12. Constraints
 
@@ -199,7 +218,7 @@ Until answers arrive, follow the assumptions in section 6 and keep choices easy 
 | Milestone | Target date | Scope |
 | --- | --- | --- |
 | M0: Demo prototype | Monday, November 23, 2026 (done: demonstrated that day) | Session list, session player, core slide types, Orientation session with placeholder media, CMS editing shown locally |
-| M1: MVP | Mid-December 2026 (by December 18) | Deployed on Cloudflare, CMS with editor login, Orientation complete with the four new slides, shared slides finished, accessibility checks passing in CI |
+| M1: MVP | Mid-December 2026 (by December 18) | Deployed on Cloudflare, CMS with editor login, Orientation complete with the four new slides, shared slides finished, accessibility checks passing in CI. **Done:** staging on Cloudflare (#43), staff sign-in (#44, #53), checks before inviting staff (#78), publishing help (#80), shared slides and the four Orientation slides with placeholder media, accessibility checks in CI. **Waiting:** GWEP's approved Orientation media (#63), the staff and admin guides (#79), GWEP staff starting to use the editor |
 | M2: All sessions | End of February 2027 | Remaining thirteen sessions, all corrections built in, GWEP review of each session |
 | M3: Launch | March 2027 | Accessibility review, testing with facilitators, editor training, operations handbook, switch to the new address |
 | Handover | Before May 2027 | Documentation complete so other OSS developers can take over |
@@ -216,6 +235,8 @@ Status reports go to GWEP every Friday before the biweekly Monday meetings (star
 | Claude | Writes the code: features, tests and documentation, on feature branches with pull requests |
 | Codex and Antigravity | Review every pull request against `AGENTS.md`. They comment and suggest; they do not push to the author's branch unless Mathew asks |
 | Daniel Shown | OSS Program Director, kept informed |
-| GWEP contacts (Marla Berg-Weger, Max Zubatsky) | Requirements, content approval, acceptance |
+| Max Zubatsky (GWEP) | CST program lead. Approves content for publication; editor admin |
+| Marla Berg-Weger (GWEP) | Editor admin; tests the staff guide |
+| GWEP contacts (both) | Requirements and acceptance |
 
 Flow: issue, then branch `feat/<short-name>`, then pull request with a filled-in template, then reviews from Codex and Antigravity, then Mathew merges.

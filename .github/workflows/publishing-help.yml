@@ -1,0 +1,67 @@
+name: Publishing help
+
+# Tells GWEP staff, in plain words, why Publish is blocked on a change they
+# saved in the content editor (#80). When CI starts or finishes on a cms/*
+# branch, this posts "Publishing help" commit statuses on the change; staff
+# read them on /admin/publishing-help/.
+#
+# Security: workflow_run always runs this file and the code from main, never
+# the editor's branch, so the branch cannot change what runs with the
+# statuses: write token. The only thing taken from the branch is the
+# publishing report (codes and places), which scripts/publishing-help reads as
+# untrusted data. None of these statuses is a required check.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [requested, completed]
+
+permissions: {}
+
+# The finished run's statuses replace the "running" one, never the reverse.
+concurrency:
+  group: publishing-help-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  explain:
+    name: explain
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'cms/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Missing when CI stopped before the report job; then the reason given
+      # is that the change did not cause the failure.
+      - name: Download the publishing report
+        if: github.event.action == 'completed'
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: publishing-report
+          path: ${{ runner.temp }}/publishing-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      # Values from the event are passed as environment variables, never
+      # written into the script.
+      - name: Post the Publishing help statuses
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_EVENT: ${{ github.event.action }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          REPORT_DIR: ${{ runner.temp }}/publishing-report
+        run: node scripts/publishing-help/post-statuses.ts
