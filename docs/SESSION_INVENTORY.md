@@ -132,11 +132,11 @@ Each section gives: the CST theme it matches, the GWEP corrections that apply, w
 
 ### 13. Transportation (`transportation`, old path `/presentations/transportation/`)
 
-- **CST theme:** none. Transportation is not one of the fourteen standard CST themes; the standard list has **Sound** instead, which our session list does not have. **Open for GWEP:** keep Transportation, replace it with Sound, or combine them.
+- **CST theme:** none. Transportation is not one of the fourteen standard CST themes; the standard list has **Sound** instead, which our session list does not have. **Decided (December 23, 2026): the session stays Transportation.** Transportation sounds can still be used, as below.
 - **GWEP corrections:** none recorded.
-- **Suggested, for Sound:** matching everyday sounds to pictures; naming songs or singers; playing along with percussion. Transportation sounds (trains, buses, cars) fit this pattern.
+- **Suggested:** matching transportation sounds (trains, buses, cars) to pictures, borrowing the Sound theme's pattern; how people travelled in the past and now; journeys people remember.
 - **Likely slide types:** `sounds`, `image-choice` (#67), `discussion` (#70).
-- **GWEP to supply:** the decision above, the slide list, sounds with descriptions and rights, pictures with rights.
+- **GWEP to supply:** the slide list, sounds with descriptions and rights, pictures with rights.
 
 ### 14. Quiz Game (`quiz-game`, old path `/presentations/whatwoudlbeworse/`)
 
@@ -211,7 +211,7 @@ For every picture and sound, GWEP confirms the right to use it, and each is reco
 
 ## Decisions for GWEP
 
-1. Session 13: keep Transportation, replace it with Sound, or combine them.
+1. ~~Session 13: keep Transportation, replace it with Sound, or combine them.~~ **Decided December 23, 2026:** it stays Transportation.
 2. Session order: ours (Childhood first) differs from the training order (Physical Games first, Sound second). Keep ours unless GWEP prefers the training order.
 3. Session 8: animals only, or objects in general.
 4. Current Affairs: updated in the editor before each run, or lasting questions with printed news.
