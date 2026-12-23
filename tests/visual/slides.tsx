@@ -4,6 +4,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "../../src/app/global.css";
+import "../../src/app/app.css";
 import "./preview.css";
 import { AudioProvider } from "../../src/media/AudioProvider.tsx";
 import { TodayProvider } from "../../src/slides/calendar/today.tsx";

@@ -50,6 +50,10 @@
         "show": "Reveal answer",
         "hide": "Hide answer"
       },
+      "discussion": {
+        "show": "Show more questions",
+        "hide": "Hide more questions"
+      },
       "image": {
         "failed": "This picture didn't load.",
         "retry": "Load picture again",

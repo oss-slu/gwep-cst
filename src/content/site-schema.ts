@@ -34,6 +34,7 @@ export const siteSchema = z.strictObject({
     }),
     slides: z.strictObject({
       reveal: z.strictObject({ show: text, hide: text }),
+      discussion: z.strictObject({ show: text, hide: text }),
       image: z.strictObject({ failed: text, retry: text, retrying: text }),
       sound: z.strictObject({
         play: text,
