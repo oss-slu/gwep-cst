@@ -1,0 +1,74 @@
+# Daily site check (README, "Site monitoring"): staging must load with the
+# right headers, and its certificate must not expire within 21 days. A
+# failure opens one "Site check failed" issue, labelled site-check, or adds
+# to the open one; the next passing run closes it. GitHub notifies the
+# repository's watchers. It always runs main's code, never a branch's.
+name: Site check
+
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # Both checks use only Node's own modules, so nothing is installed.
+      - name: Check staging
+        id: check
+        continue-on-error: true
+        run: |
+          if [ -z "$WORKERS_SUBDOMAIN" ]; then
+            echo "::error::The CLOUDFLARE_WORKERS_SUBDOMAIN variable is not set (README, Staging deployment)."
+            exit 1
+          fi
+          site="https://gwep-cst.${WORKERS_SUBDOMAIN}.workers.dev"
+          node scripts/check-deployment.ts "$site"
+          node scripts/check-certificate.ts "$site"
+
+      - name: Open or update the alert issue
+        if: steps.check.outcome == 'failure'
+        run: |
+          gh label create site-check --color B60205 --description "The daily site check failed" --force
+          open=$(gh issue list --label site-check --state open --json number --jq '.[0].number // empty')
+          if [ -z "$open" ]; then
+            gh issue create --label site-check --title "Site check failed" --body "The daily site check failed: $RUN_URL
+
+          Open the run to see which check failed. This issue closes itself when the check passes again (README, Site monitoring)."
+          else
+            gh issue comment "$open" --body "Still failing: $RUN_URL"
+          fi
+
+      - name: Close the alert issue
+        if: steps.check.outcome == 'success'
+        run: |
+          for number in $(gh issue list --label site-check --state open --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "The site check passes again: $RUN_URL"
+          done
+
+      - name: Mark the run as failed
+        if: steps.check.outcome == 'failure'
+        run: exit 1

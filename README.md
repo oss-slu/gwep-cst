@@ -186,6 +186,7 @@ Every pull request and every push to `main` runs the CI workflow, `.github/workf
 | `secrets` | gitleaks on the full git history (binary checked against its SHA-256 checksum) |
 | `publishing-report` | Only on changes saved by the content editor (`cms/*` branches): both content checks, kept as a report for Publishing help. Not a required check |
 | `deploy` | After the checks above pass: deploys staging (push to `main`) or a preview (pull request, except `cms/*` branches), then checks it (see Staging deployment) |
+| `Site check` (separate workflow) | Daily at 07:23 UTC: checks staging and its certificate, and opens an issue when either fails (see Site monitoring). Not a pull request check |
 | CodeQL | GitHub's CodeQL default setup, configured in the repository's code security settings. `.github/workflows/codeql.yml` is kept but only runs when started by hand, because default setup rejects its results |
 
 Dependabot (`.github/dependabot.yml`) proposes npm and GitHub Actions updates weekly, and waits 14 days after each release. Actions are pinned to full commit SHAs.
@@ -235,6 +236,17 @@ Until all three are set, the `deploy` job says so and skips.
 ### Checking a deployment
 
 `npm run check:deployment -- https://gwep-cst.<subdomain>.workers.dev` checks every Orientation deep link, an unknown address (the app's own "not found" page), the editor, a built script, the headers each path should get from `public/_headers`, that `/admin` and `/admin/index.html` redirect to `/admin/` with status 307, and that a missing file under `/assets/` or `/admin/assets/` is an uncached 404. When `dist/` holds the deployed build, as in CI, it first waits up to 90 s until the site serves that build, so it never checks the previous deployment. `check:lighthouse` tries a run again (up to three attempts) only when Lighthouse itself fails, printing why; a page over budget is never retried. To try the same against Cloudflare's local emulator: `npm run build`, then `./node_modules/.bin/wrangler dev --port 8790`, then check `http://127.0.0.1:8790`.
+
+### Site monitoring
+
+`.github/workflows/monitor.yml` checks staging every day at 07:23 UTC, and whenever someone runs **Actions → Site check → Run workflow**:
+
+- `npm run check:deployment` against staging, as after a deploy (pages, headers, redirects, missing files);
+- `node scripts/check-certificate.ts`: the HTTPS certificate must be trusted and valid for at least 21 more days (`scripts/monitor/certificate.ts`). Cloudflare renews `workers.dev` certificates itself, so this should only fail if something is wrong.
+
+When a check fails, the workflow opens one issue, **Site check failed**, labelled `site-check`, with a link to the run, or adds a comment to the one already open. The next passing run closes it. GitHub notifies the people who watch the repository; GWEP staff have no GitHub accounts and are not notified, so the maintainer tells GWEP when the site is down for more than a short while. The workflow runs `main`'s code only, with read access to the repository and permission to write issues.
+
+GitHub turns off scheduled workflows in a public repository after 60 days with no commits. If the Actions page shows **Site check** as disabled, open it and choose **Enable workflow**. Check this at handover and whenever the repository has been quiet for a while. When the site moves to its own address (M3), add that address to the workflow.
 
 ### Rolling back
 
