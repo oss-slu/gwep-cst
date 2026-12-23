@@ -99,8 +99,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      # Fails on high or critical findings in any dependency.
-      - run: npm audit --audit-level=high
+          cache: npm
+      - run: npm ci
+      # Fails on high or critical findings in any dependency, except the
+      # reviewed, dated exceptions in audit-exceptions.json (README).
+      - run: node scripts/audit.ts
       - run: npm audit --audit-level=high
         working-directory: additions
 
