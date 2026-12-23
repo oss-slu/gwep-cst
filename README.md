@@ -132,6 +132,8 @@ On your own computer the sign-in page also shows the staff username and password
 
 ## Staff sign-in
 
+Guides for GWEP staff, in plain language: the [staff guide](docs/STAFF_GUIDE.md) (sign in, edit, publish) and the [admin guide](docs/ADMIN_GUIDE.md) (accounts and roles). Update them when the editor or the sign-in service changes how a step looks.
+
 Staff sign in to `/admin` on staging with a username and password, with no GitHub account (#44). The sign-in service is [Sveltia CMS Additions](https://sveltiacms.app/docs/additions), deployed by hand from `additions/` (see its README) at `https://gwep-cst-additions.<subdomain>.workers.dev`, and named in `scripts/cms/config.ts` (`ADDITIONS_URL`).
 
 - **How a save works:** the service gives the signed-in editor a GitHub token that lasts about an hour and covers only this repository. Every save goes to its own branch and pull request (`publish_mode: editorial_workflow`), which CI checks: content and media rules, accessibility and the rest. Once the checks pass, staff choose **Publish** in the editor and the change reaches `main`, and so staging, with no maintainer involved. The password never leaves the browser: the service receives only a hash derived from it.
