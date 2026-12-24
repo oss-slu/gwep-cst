@@ -1,18 +1,6 @@
-import { readFileSync } from "node:fs";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { expectNoBlockingAxe, openSlide, viewports } from "./slide-preview.ts";
 import { measureSlideText } from "./slide-text.ts";
-
-// Runs against the test-only preview page on the Vite dev server (see
-// playwright.config.ts). Pictures come from tests/fixtures/media through
-// request interception.
-const PREVIEW = "http://localhost:4175/tests/visual/slides.html";
-
-const viewports = [
-  { name: "phone", width: 375, height: 667 },
-  { name: "tablet", width: 768, height: 1024 },
-  { name: "shared screen", width: 1920, height: 1080 },
-];
 
 const picture = (alt: string) => ({
   src: "/media/test/landmark.png",
@@ -33,18 +21,7 @@ const six = {
 };
 
 async function open(page: Page, slide: object) {
-  await page.route("**/media/test/*.png", (route) =>
-    route.fulfill({
-      contentType: "image/png",
-      body: readFileSync(
-        `tests/fixtures/media/${new URL(route.request().url()).pathname.split("/").pop() ?? ""}`,
-      ),
-    }),
-  );
-  await page.goto(
-    `${PREVIEW}?slide=${encodeURIComponent(JSON.stringify(slide))}`,
-  );
-  await expect(page.locator(".slide")).toBeVisible();
+  await openSlide(page, slide);
   await expect(page.getByAltText("Fixture place 1")).toBeVisible();
 }
 
@@ -58,18 +35,6 @@ const boxesOf = (page: Page) =>
       return { x, y, width, height };
     }),
   );
-
-async function expectNoBlockingAxe(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  expect(
-    results.violations.filter(
-      (violation) =>
-        violation.impact === "serious" || violation.impact === "critical",
-    ),
-  ).toEqual([]);
-}
 
 for (const viewport of viewports) {
   test.describe(`image choice slide on a ${viewport.name}`, () => {
