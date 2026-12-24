@@ -1,20 +1,9 @@
-import { readFileSync } from "node:fs";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import site from "../../content/site.json" with { type: "json" };
+import { expectNoBlockingAxe, openSlide, viewports } from "./slide-preview.ts";
 import { measureSlideText } from "./slide-text.ts";
 
-// Runs against the test-only preview page on the Vite dev server (see
-// playwright.config.ts). Pictures come from tests/fixtures/media through
-// request interception.
-const PREVIEW = "http://localhost:4175/tests/visual/slides.html";
 const { ui } = site;
-
-const viewports = [
-  { name: "phone", width: 375, height: 667 },
-  { name: "tablet", width: 768, height: 1024 },
-  { name: "shared screen", width: 1920, height: 1080 },
-];
 
 const withPicture = {
   type: "discussion",
@@ -39,21 +28,6 @@ const questionOnly = {
   prompt: "What is your favourite season, and why?",
 };
 
-async function open(page: Page, slide: object) {
-  await page.route("**/media/test/*.png", (route) =>
-    route.fulfill({
-      contentType: "image/png",
-      body: readFileSync(
-        `tests/fixtures/media/${new URL(route.request().url()).pathname.split("/").pop() ?? ""}`,
-      ),
-    }),
-  );
-  await page.goto(
-    `${PREVIEW}?slide=${encodeURIComponent(JSON.stringify(slide))}`,
-  );
-  await expect(page.locator(".slide")).toBeVisible();
-}
-
 const toggle = (page: Page) =>
   page.getByRole("button", { name: /^(Show|Hide) more questions$/ });
 
@@ -68,18 +42,6 @@ async function expectReadable(page: Page, count: number) {
   }
 }
 
-async function expectNoBlockingAxe(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  expect(
-    results.violations.filter(
-      (violation) =>
-        violation.impact === "serious" || violation.impact === "critical",
-    ),
-  ).toEqual([]);
-}
-
 for (const viewport of viewports) {
   test.describe(`discussion slide on a ${viewport.name}`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
@@ -87,7 +49,7 @@ for (const viewport of viewports) {
     test("is legible with the follow-ups hidden and shown, with no blocking axe issues", async ({
       page,
     }) => {
-      await open(page, withPicture);
+      await openSlide(page, withPicture);
       await expect(
         page.getByAltText("Fixture picture description"),
       ).toBeVisible();
@@ -103,7 +65,7 @@ for (const viewport of viewports) {
     test("a question alone is legible and fits the screen", async ({
       page,
     }) => {
-      await open(page, questionOnly);
+      await openSlide(page, questionOnly);
       await expectReadable(page, 1);
       await expect(toggle(page)).toHaveCount(0);
       expect(
@@ -119,7 +81,7 @@ for (const viewport of viewports) {
 test("by keyboard: Tab reaches the button with a visible focus ring; Enter and Space toggle the follow-ups", async ({
   page,
 }) => {
-  await open(page, withPicture);
+  await openSlide(page, withPicture);
   await page.keyboard.press("Tab");
   await expect(toggle(page)).toBeFocused();
   const ring = await toggle(page).evaluate((element) => {
@@ -143,7 +105,7 @@ test("by keyboard: Tab reaches the button with a visible focus ring; Enter and S
 test("the button is at least 44 by 44 pixels and does not move when the follow-ups appear", async ({
   page,
 }) => {
-  await open(page, withPicture);
+  await openSlide(page, withPicture);
   await expect(page.getByAltText("Fixture picture description")).toBeVisible();
   const before = await toggle(page).boundingBox();
   expect(before?.width).toBeGreaterThanOrEqual(44);

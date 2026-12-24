@@ -445,6 +445,73 @@
                   ]
                 }
               ]
+            },
+            {
+              "name": "image-choice",
+              "label": "Picture choice: pick one of several pictures",
+              "widget": "object",
+              "fields": [
+                {
+                  "name": "id",
+                  "label": "Slide id",
+                  "widget": "string",
+                  "hint": "A short name for this slide, such as landmark-1. Use lowercase letters, digits and hyphens. Keep it the same after the slide is published.",
+                  "pattern": [
+                    "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "notes",
+                  "label": "Facilitator notes",
+                  "widget": "text",
+                  "required": false,
+                  "hint": "Shown to the facilitator only, never to the group."
+                },
+                {
+                  "name": "prompt",
+                  "label": "Question",
+                  "widget": "string",
+                  "hint": "Shown above the pictures, for example: Which of these would you like to visit?"
+                },
+                {
+                  "name": "choices",
+                  "label": "Pictures to choose from",
+                  "widget": "list",
+                  "hint": "Between 2 and 6 pictures. The group picks one; nothing is saved.",
+                  "min": 2,
+                  "max": 6,
+                  "fields": [
+                    {
+                      "name": "image",
+                      "label": "Picture",
+                      "widget": "object",
+                      "hint": "The picture is what the group presses, so it always needs a description.",
+                      "fields": [
+                        {
+                          "name": "src",
+                          "label": "Picture",
+                          "widget": "image",
+                          "hint": "Upload a photo (JPEG, PNG, WebP or an iPhone photo). The editor makes it ready for the web, and the site makes smaller copies for phones and tablets."
+                        },
+                        {
+                          "name": "alt",
+                          "label": "Picture description",
+                          "widget": "string",
+                          "hint": "Describe the picture for someone who cannot see it."
+                        }
+                      ]
+                    },
+                    {
+                      "name": "caption",
+                      "label": "Words under the picture",
+                      "widget": "string",
+                      "required": false,
+                      "hint": "Optional, a few words, for example: The seaside."
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
