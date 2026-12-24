@@ -54,7 +54,7 @@
     {
       "type": "reveal",
       "id": "when-im",
-      "notes": "GWEP's correction (docs/PROJECT_CONTEXT.md section 10): the answer is 64, not 65. Placeholder picture and question wording until GWEP supplies them.",
+      "notes": "GWEP-approved answer: keep 64 (docs/PROJECT_CONTEXT.md section 10 corrects the old 65). Only the picture and the question's wording are placeholders until GWEP supplies them.",
       "prompt": "Placeholder: finish the Beatles song title \"When I'm ___\".",
       "image": {
         "src": "/media/number-games/placeholder-1.png",

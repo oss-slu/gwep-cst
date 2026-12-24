@@ -54,7 +54,7 @@
     {
       "type": "discussion",
       "id": "school",
-      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "notes": "GWEP-approved wording: keep this question (docs/PROJECT_CONTEXT.md section 10 replaces \"When did you finish school?\" with it). Only the picture and the follow-up question are placeholders until GWEP supplies them.",
       "prompt": "How did you get to school?",
       "image": {
         "src": "/media/childhood/placeholder-1.png",

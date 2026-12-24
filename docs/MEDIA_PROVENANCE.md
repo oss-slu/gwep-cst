@@ -55,7 +55,16 @@ The thirteen sessions besides Orientation hold placeholder content until GWEP su
 | `transportation/` | `placeholder-1.png` to `placeholder-3.png` | chime, knock, whistle |
 | `quiz-game/` | `placeholder-1.png`, `placeholder-2.png` | none |
 
-Every picture's description and every sound's description starts with "Placeholder", and each slide's facilitator notes say the content is a placeholder.
+Every picture's description and every sound's description starts with "Placeholder", and each slide's facilitator notes say the content is a placeholder. Two items in these sessions are not placeholders and must be kept when the rest is replaced: Childhood's question "How did you get to school?" and the Number Games answer 64, both GWEP corrections from `docs/PROJECT_CONTEXT.md` section 10. Their slides' facilitator notes say so.
+
+**Why copies:** each session needs its own files. The build and `validate-content` read every picture's size from its file, the editor shows each picture from the repository, and staff replace pictures one session at a time, so a shared file would tie sessions together. `node scripts/make-placeholder-media.ts` is safe to run again: it writes the same bytes, so a second run changes nothing.
+
+**Cleaning up once GWEP supplies the real media:** replacing a picture or sound in the editor uploads the new file but leaves the old placeholder in the repository. When a session no longer uses any placeholder, a maintainer removes them in a pull request:
+
+1. List the placeholders a session still uses: `grep -o '/media/<slug>/placeholder-[^"]*' content/sessions/<slug>.json`.
+2. Delete the session's `placeholder-*` files that are not listed, from `public/media/<slug>/`.
+3. Remove that session's row from the table above, and its entry from `FOLDERS` in `scripts/make-placeholder-media.ts`.
+4. Run `npm run validate-content` and `npm run validate-media`: both must still pass.
 
 ## Content editor demo upload (M0-10)
 

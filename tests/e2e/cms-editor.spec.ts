@@ -786,7 +786,7 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
   const orientation = page.getByRole("row", { name: "Orientation" });
   await orientation.waitFor();
   await tabTo(page, page.getByRole("row").first());
-  await arrowTo(page, orientation);
+  await arrowTo(page, orientation, await page.getByRole("row").count());
   await expectFocusVisible(orientation);
   await page.keyboard.press("Enter");
   await page.getByRole("textbox", { name: "Session title" }).waitFor();
