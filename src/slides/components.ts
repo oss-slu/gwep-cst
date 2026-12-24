@@ -13,6 +13,7 @@ export const slideComponents = {
   sounds: () => import("./sounds/Component.tsx"),
   discussion: () => import("./discussion/Component.tsx"),
   "image-choice": () => import("./image-choice/Component.tsx"),
+  quiz: () => import("./quiz/Component.tsx"),
 } as const;
 
 /** Starts downloading a slide type's code; unknown types are ignored. */
