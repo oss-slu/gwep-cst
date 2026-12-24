@@ -35,6 +35,37 @@ Gentle synthetic tones, 3.0 seconds each, mono MP3 at 96 kbps, normalised to -16
 
 Before presenting, play each sound once on the demo machine and room speakers to confirm the level is comfortable.
 
+## Placeholder sessions
+
+The thirteen sessions besides Orientation hold placeholder content until GWEP supplies the real sessions. Their pictures and sounds are **byte-for-byte copies** of the Orientation placeholders above, made by the same script (`scripts/make-placeholder-media.ts`, which lists how many each session gets), so the same source, rights and SHA-256 values apply. Each session keeps its own copies in `public/media/<slug>/`, so replacing one session's picture in the editor never changes another session.
+
+| Folder | Pictures | Sounds |
+| --- | --- | --- |
+| `childhood/` | `placeholder-1.png` to `placeholder-4.png` | chime, knock, whistle |
+| `physical-games/` | `placeholder-1.png` | none |
+| `food-planning/` | `placeholder-1.png` to `placeholder-3.png` | chime, knock, whistle |
+| `current-affairs/` | `placeholder-1.png` | none |
+| `famous-people/` | `placeholder-1.png` to `placeholder-4.png` | none |
+| `word-association/` | `placeholder-1.png`, `placeholder-2.png` | none |
+| `art/` | `placeholder-1.png` | none |
+| `animals/` | `placeholder-1.png` to `placeholder-4.png` | none |
+| `using-money/` | `placeholder-1.png` to `placeholder-4.png` | none |
+| `number-games/` | `placeholder-1.png`, `placeholder-2.png` | none |
+| `word-games/` | `placeholder-1.png` | chime, knock, whistle |
+| `transportation/` | `placeholder-1.png` to `placeholder-3.png` | chime, knock, whistle |
+| `quiz-game/` | `placeholder-1.png`, `placeholder-2.png` | none |
+
+Every picture's description and every sound's description starts with "Placeholder", and each slide's facilitator notes say the content is a placeholder. Two items in these sessions are not placeholders and must be kept when the rest is replaced: Childhood's question "How did you get to school?" and the Number Games answer 64, both GWEP corrections from `docs/PROJECT_CONTEXT.md` section 10. Their slides' facilitator notes say so.
+
+**Why copies:** each session needs its own files. The build and `validate-content` read every picture's size from its file, the editor shows each picture from the repository, and staff replace pictures one session at a time, so a shared file would tie sessions together. `node scripts/make-placeholder-media.ts` is safe to run again: it writes the same bytes, so a second run changes nothing.
+
+**Cleaning up once GWEP supplies the real media:** replacing a picture or sound in the editor uploads the new file but leaves the old placeholder in the repository. When a session no longer uses any placeholder, a maintainer removes them in a pull request:
+
+1. List the placeholders a session still uses: `grep -o '/media/<slug>/placeholder-[^"]*' content/sessions/<slug>.json`.
+2. Delete the session's `placeholder-*` files that are not listed, from `public/media/<slug>/`.
+3. Remove that session's row from the table above, and its entry from `FOLDERS` in `scripts/make-placeholder-media.ts`.
+4. Run `npm run validate-content` and `npm run validate-media`: both must still pass.
+
 ## Content editor demo upload (M0-10)
 
 `tests/fixtures/media/cms-replacement.png` is the picture uploaded in the local content editor walkthrough and its browser test. It is `orientation/placeholder-2.png` scaled to 1000 x 750 with FFmpeg (`-vf scale=1000:750`), so it is the same original work under the same MIT license, and still reads "PLACEHOLDER IMAGE 2". It is never served by the site: it only lands in `public/media/orientation/` inside a disposable demo copy.

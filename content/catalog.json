@@ -4,49 +4,49 @@
       "number": 1,
       "title": "Childhood",
       "slug": "childhood",
-      "available": false
+      "available": true
     },
     {
       "number": 2,
       "title": "Physical Games",
       "slug": "physical-games",
-      "available": false
+      "available": true
     },
     {
       "number": 3,
       "title": "Food Planning",
       "slug": "food-planning",
-      "available": false
+      "available": true
     },
     {
       "number": 4,
       "title": "Current Affairs",
       "slug": "current-affairs",
-      "available": false
+      "available": true
     },
     {
       "number": 5,
       "title": "Famous People",
       "slug": "famous-people",
-      "available": false
+      "available": true
     },
     {
       "number": 6,
       "title": "Word Association",
       "slug": "word-association",
-      "available": false
+      "available": true
     },
     {
       "number": 7,
       "title": "Art",
       "slug": "art",
-      "available": false
+      "available": true
     },
     {
       "number": 8,
       "title": "Animal Categorization",
       "slug": "animals",
-      "available": false
+      "available": true
     },
     {
       "number": 9,
@@ -58,31 +58,31 @@
       "number": 10,
       "title": "Using Money",
       "slug": "using-money",
-      "available": false
+      "available": true
     },
     {
       "number": 11,
       "title": "Number Games",
       "slug": "number-games",
-      "available": false
+      "available": true
     },
     {
       "number": 12,
       "title": "Word Games",
       "slug": "word-games",
-      "available": false
+      "available": true
     },
     {
       "number": 13,
       "title": "Transportation",
       "slug": "transportation",
-      "available": false
+      "available": true
     },
     {
       "number": 14,
       "title": "Quiz Game",
       "slug": "quiz-game",
-      "available": false
+      "available": true
     }
   ]
 }

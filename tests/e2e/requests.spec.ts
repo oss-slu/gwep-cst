@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import site from "../../content/site.json" with { type: "json" };
 import { slideRegistry } from "../../src/slides/registry.ts";
 import { readOrientation } from "./orientation-content.ts";
 
 // Runs against the test-only request-fixture build (vite.config.ts), which
-// holds a second session, childhood, that the catalog marks not available.
+// holds a second session file, fixture-second, that the catalog does not list.
 // The build manifest names the file of each source module, so these tests
 // can state exactly which downloads each step needs. Which slide components
 // those are follows Orientation's content, which GWEP staff edit.
@@ -28,7 +29,7 @@ const SOURCES = {
   entry: "index.html",
   player: "src/player/PlayerPage.tsx",
   orientation: "content/sessions/orientation.json",
-  childhood: "tests/fixtures/requests/sessions/childhood.json",
+  second: "tests/fixtures/requests/sessions/fixture-second.json",
 } as const;
 
 const orientation = readOrientation();
@@ -92,19 +93,16 @@ function expectNoOtherComponents(
       false,
     );
   }
-  expect(requested.has(file(manifest, "childhood")), "childhood").toBe(false);
+  expect(requested.has(file(manifest, "second")), "second session").toBe(false);
 }
 
 test.use({ baseURL: ORIGIN });
 
-test("the build contains a second session that is not available", () => {
+test("the build contains a second session that no catalog entry opens", () => {
   const manifest = readManifest();
-  const chunk = readFileSync(
-    `${OUT_DIR}/${file(manifest, "childhood")}`,
-    "utf8",
-  );
+  const chunk = readFileSync(`${OUT_DIR}/${file(manifest, "second")}`, "utf8");
   expect(chunk).toContain("REQUEST_FIXTURE_SECOND_SESSION");
-  expect(file(manifest, "childhood")).not.toBe(file(manifest, "orientation"));
+  expect(file(manifest, "second")).not.toBe(file(manifest, "orientation"));
 });
 
 test("each step downloads only what it needs", async ({ page }) => {
@@ -200,14 +198,17 @@ test("a deep link loads the current slide's component, not the first slide's", a
   expectNoOtherComponents(manifest, requested, needed);
 });
 
-test("an unavailable session's address downloads nothing beyond the list", async ({
+test("an address that is not a listed session downloads nothing beyond the list", async ({
   page,
 }) => {
   const manifest = readManifest();
   const assets = recordAssets(page);
-  await page.goto("/sessions/childhood");
+  await page.goto("/sessions/fixture-second");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Coming soon" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: site.ui.errors.sessionNotFound.heading,
+    }),
   ).toBeVisible();
   expect(assets.take()).toEqual(filesFor(manifest, SOURCES.entry));
 });

@@ -170,7 +170,7 @@ Approved with this design on November 17, 2026.
 **Session list and demo**
 
 - The session list shows all fourteen session names in project order (`docs/PROJECT_CONTEXT.md` section 9).
-- Orientation is the only session that can be opened in M0. The other thirteen show a visible "Coming soon" label and are left out of the tab order.
+- Orientation is the only session that can be opened in M0. The other thirteen show a visible "Coming soon" label and are left out of the tab order. Since December 2026 all fourteen open: the thirteen hold clearly marked placeholder content until GWEP supplies the real sessions (`docs/MEDIA_PROVENANCE.md`, "Placeholder sessions"). A session the catalog marks unavailable still shows "Coming soon".
 - The demo sequence, verified in M0-09: welcome, calendar day, calendar month, calendar year, weather with the movable thermometer, one Sounds slide with two or three placeholder clips, the four Orientation Reveal slides (prompts in `docs/PROJECT_CONTEXT.md` section 10), and closing.
 
 **Media limits**

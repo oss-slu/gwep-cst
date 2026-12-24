@@ -1,8 +1,9 @@
-// Makes the placeholder media for the Orientation demo in
-// public/media/orientation/. Everything is generated here, so the files are
-// original work with no outside rights: pictures are drawn with a small
-// pixel font defined below (no font files), and sounds are tones made by
-// FFmpeg and normalised to -16 LUFS. See docs/MEDIA_PROVENANCE.md.
+// Makes the placeholder media for every session in public/media/<slug>/:
+// Orientation's demo files, and the placeholder sessions' (see FOLDERS).
+// Everything is generated here, so the files are original work with no
+// outside rights: pictures are drawn with a small pixel font defined below
+// (no font files), and sounds are tones made by FFmpeg and normalised to
+// -16 LUFS. See docs/MEDIA_PROVENANCE.md.
 // Usage (needs ffmpeg on PATH): node scripts/make-placeholder-media.ts
 import { execFile } from "node:child_process";
 import { mkdir, rm, writeFile } from "node:fs/promises";
@@ -11,7 +12,27 @@ import { promisify } from "node:util";
 import { crc32, deflateSync } from "node:zlib";
 
 const run = promisify(execFile);
-const OUT = "public/media/orientation";
+const MEDIA = "public/media";
+
+/** How many placeholder pictures each session folder gets, and whether it gets the sounds. */
+const FOLDERS: Readonly<
+  Record<string, { readonly pictures: number; readonly sounds: boolean }>
+> = {
+  orientation: { pictures: 4, sounds: true },
+  childhood: { pictures: 4, sounds: true },
+  "physical-games": { pictures: 1, sounds: false },
+  "food-planning": { pictures: 3, sounds: true },
+  "current-affairs": { pictures: 1, sounds: false },
+  "famous-people": { pictures: 4, sounds: false },
+  "word-association": { pictures: 2, sounds: false },
+  art: { pictures: 1, sounds: false },
+  animals: { pictures: 4, sounds: false },
+  "using-money": { pictures: 4, sounds: false },
+  "number-games": { pictures: 2, sounds: false },
+  "word-games": { pictures: 1, sounds: true },
+  transportation: { pictures: 3, sounds: true },
+  "quiz-game": { pictures: 2, sounds: false },
+};
 
 // 5 x 7 pixel glyphs for the letters the labels use.
 const GLYPHS: Readonly<Record<string, readonly string[]>> = {
@@ -123,18 +144,19 @@ const PICTURES: readonly Rgb[] = [
 ];
 const WIDTH = 1200;
 
-// One picture each: the build makes the smaller copies (#45).
-async function pictures() {
-  for (const [index, background] of PICTURES.entries()) {
+// One file each: the build makes the smaller copies (#45). Picture n is the
+// same in every folder.
+async function pictures(out: string, count: number) {
+  for (const [index, background] of PICTURES.slice(0, count).entries()) {
     const number = String(index + 1);
     const name = `placeholder-${number}.png`;
     const file = draw(WIDTH, (WIDTH * 3) / 4, background, [
       "PLACEHOLDER",
       `IMAGE ${number}`,
     ]);
-    await writeFile(join(OUT, name), file);
+    await writeFile(join(out, name), file);
     console.log(
-      `${OUT}/${name}: ${String(WIDTH)} x ${String((WIDTH * 3) / 4)}, ${String(file.length)} bytes`,
+      `${out}/${name}: ${String(WIDTH)} x ${String((WIDTH * 3) / 4)}, ${String(file.length)} bytes`,
     );
   }
 }
@@ -161,9 +183,9 @@ async function ffmpeg(args: string[]): Promise<string> {
   return stderr;
 }
 
-async function sounds() {
+async function sounds(out: string) {
   for (const [name, expression] of Object.entries(SOUNDS)) {
-    const raw = join(OUT, `${name}.raw.wav`);
+    const raw = join(out, `${name}.raw.wav`);
     await ffmpeg([
       "-v",
       "error",
@@ -198,7 +220,7 @@ async function sounds() {
       `offset=${measured.target_offset ?? ""}`,
       "linear=true",
     ].join(":");
-    const out = join(OUT, `${name}.mp3`);
+    const file = join(out, `${name}.mp3`);
     await ffmpeg([
       "-v",
       "error",
@@ -218,13 +240,16 @@ async function sounds() {
       "-1",
       "-id3v2_version",
       "0",
-      out,
+      file,
     ]);
     await rm(raw);
-    console.log(`${out}: made`);
+    console.log(`${file}: made`);
   }
 }
 
-await mkdir(OUT, { recursive: true });
-await pictures();
-await sounds();
+for (const [folder, wanted] of Object.entries(FOLDERS)) {
+  const out = join(MEDIA, folder);
+  await mkdir(out, { recursive: true });
+  await pictures(out, wanted.pictures);
+  if (wanted.sounds) await sounds(out);
+}

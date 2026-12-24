@@ -302,6 +302,19 @@ async function reachField(page: Page, keyPath: string) {
   return target;
 }
 
+/**
+ * Presses the down arrow until `target` has focus. The editor's session list
+ * takes one Tab, and its arrow keys move from row to row.
+ */
+async function arrowTo(page: Page, target: Locator, limit = 20) {
+  for (let presses = 0; presses < limit; presses += 1) {
+    if (await target.evaluate((element) => element === document.activeElement))
+      return;
+    await page.keyboard.press("ArrowDown");
+  }
+  throw new Error(`The down arrow did not reach ${target.toString()}`);
+}
+
 /** Presses Tab (or Shift+Tab) until `target` has focus: keyboard reachable. */
 async function tabTo(
   page: Page,
@@ -772,7 +785,8 @@ test("the Orientation edit, by keyboard with visible focus: saved, valid and sho
 
   const orientation = page.getByRole("row", { name: "Orientation" });
   await orientation.waitFor();
-  await tabTo(page, orientation);
+  await tabTo(page, page.getByRole("row").first());
+  await arrowTo(page, orientation, await page.getByRole("row").count());
   await expectFocusVisible(orientation);
   await page.keyboard.press("Enter");
   await page.getByRole("textbox", { name: "Session title" }).waitFor();

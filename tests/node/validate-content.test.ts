@@ -175,8 +175,8 @@ describe("validate-content", () => {
 
   it("reads picture sizes from the files and explains pictures that cannot be used", async () => {
     await inTempProject(async (project) => {
-      // The real Orientation content and its pictures.
-      for (const folder of ["content", "public/media/orientation"]) {
+      // The real content and its pictures.
+      for (const folder of ["content", "public/media"]) {
         await cp(folder, join(project, folder), { recursive: true });
       }
       expect((await runValidator(project)).code).toBe(0);
