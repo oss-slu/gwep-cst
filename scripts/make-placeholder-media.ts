@@ -28,10 +28,9 @@ const FOLDERS: Readonly<
   art: { pictures: 1, sounds: false },
   animals: { pictures: 4, sounds: false },
   "using-money": { pictures: 4, sounds: false },
-  "number-games": { pictures: 2, sounds: false },
+  "number-games": { pictures: 1, sounds: false },
   "word-games": { pictures: 1, sounds: true },
   transportation: { pictures: 3, sounds: true },
-  "quiz-game": { pictures: 2, sounds: false },
 };
 
 // 5 x 7 pixel glyphs for the letters the labels use.
