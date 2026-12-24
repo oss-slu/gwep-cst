@@ -16,25 +16,34 @@ type Choice = ImageChoiceSlideData["choices"][number];
 export default function ImageChoiceSlide({
   slide,
 }: SlideProps<ImageChoiceSlideData>) {
-  const [chosen, setChosen] = useState<number | undefined>(undefined);
-
   return (
     <section className="slide image-choice">
       <h2 className="slide__heading">{slide.prompt}</h2>
-      <ul className="image-choice__grid">
-        {slide.choices.map((choice, index) => (
-          <li key={index}>
-            <ChoiceButton
-              choice={choice}
-              pressed={chosen === index}
-              onPress={() => {
-                setChosen((current) => (current === index ? undefined : index));
-              }}
-            />
-          </li>
-        ))}
-      </ul>
+      {/* Keyed by slide, so a choice never carries over to another slide,
+          whoever renders this one. */}
+      <Choices key={slide.id} choices={slide.choices} />
     </section>
+  );
+}
+
+function Choices({ choices }: { readonly choices: readonly Choice[] }) {
+  const [chosen, setChosen] = useState<number | undefined>(undefined);
+  return (
+    <ul className="image-choice__grid">
+      {choices.map((choice, index) => (
+        // Keyed by picture too, so a replaced picture is loaded afresh
+        // rather than keeping the old one's failure.
+        <li key={`${String(index)} ${choice.image.src}`}>
+          <ChoiceButton
+            choice={choice}
+            pressed={chosen === index}
+            onPress={() => {
+              setChosen((current) => (current === index ? undefined : index));
+            }}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }
 

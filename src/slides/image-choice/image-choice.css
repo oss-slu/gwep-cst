@@ -16,9 +16,14 @@
   list-style: none;
 }
 
+/* Never more than three columns: each column is at least a third of the
+   grid, less the gaps, so six pictures make two rows of three. */
 @media (min-width: 48rem) {
   .image-choice__grid {
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(14rem, calc((100% - 2rem) / 3)), 1fr)
+    );
   }
 }
 

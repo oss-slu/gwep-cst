@@ -479,12 +479,14 @@
                   "label": "Pictures to choose from",
                   "widget": "list",
                   "hint": "Between 2 and 6 pictures. The group picks one; nothing is saved.",
+                  "min": 2,
+                  "max": 6,
                   "fields": [
                     {
                       "name": "image",
                       "label": "Picture",
                       "widget": "object",
-                      "hint": "Every picture here needs a description, so do not tick Decorative picture.",
+                      "hint": "The picture is what the group presses, so it always needs a description.",
                       "fields": [
                         {
                           "name": "src",
@@ -496,15 +498,7 @@
                           "name": "alt",
                           "label": "Picture description",
                           "widget": "string",
-                          "required": false,
-                          "hint": "Describe the picture for someone who cannot see it. Leave empty only if the picture is decorative."
-                        },
-                        {
-                          "name": "decorative",
-                          "label": "Decorative picture",
-                          "widget": "boolean",
-                          "required": false,
-                          "hint": "Tick only if the picture adds nothing to the meaning of the slide."
+                          "hint": "Describe the picture for someone who cannot see it."
                         }
                       ]
                     },

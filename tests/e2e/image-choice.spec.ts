@@ -27,12 +27,15 @@ async function open(page: Page, slide: object) {
 
 const choices = (page: Page) => page.locator(".image-choice__button");
 
-/** Where each picture button is on the page. */
+/**
+ * Where each picture button is on the page (not the screen), so scrolling a
+ * pressed button into view does not count as moving it.
+ */
 const boxesOf = (page: Page) =>
   choices(page).evaluateAll((buttons) =>
     buttons.map((button) => {
       const { x, y, width, height } = button.getBoundingClientRect();
-      return { x, y, width, height };
+      return { x: x + window.scrollX, y: y + window.scrollY, width, height };
     }),
   );
 
@@ -127,4 +130,86 @@ test("choosing does not move any picture", async ({ page }) => {
   const before = await boxesOf(page);
   await choices(page).nth(4).click();
   expect(await boxesOf(page)).toEqual(before);
+});
+
+const two = {
+  type: "image-choice",
+  id: "pair",
+  prompt: "Which would you rather have, tea or coffee?",
+  choices: [
+    { image: picture("Fixture place 1"), caption: "Tea" },
+    { image: picture("Fixture place 2"), caption: "Coffee" },
+  ],
+};
+
+for (const viewport of viewports) {
+  test.describe(`two pictures on a ${viewport.name}`, () => {
+    test.use({ viewport: { width: viewport.width, height: viewport.height } });
+
+    test("sit side by side, legible, and fit the screen", async ({ page }) => {
+      await open(page, two);
+      const [first, second] = await boxesOf(page);
+      expect(first?.y).toBe(second?.y);
+      const facts = await measureSlideText(
+        page,
+        ".slide h2, .image-choice__caption",
+      );
+      expect(facts.horizontalScroll).toBe(false);
+      expect(facts.fitsViewport).toBe(true);
+      for (const text of facts.texts) {
+        expect(text.fontSize, text.text).toBeGreaterThanOrEqual(24);
+        expect(text.contrast, text.text).toBeGreaterThanOrEqual(7);
+      }
+      await expectNoBlockingAxe(page);
+    });
+  });
+}
+
+test.describe("six pictures on a shared screen", () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+
+  test("make two rows of three", async ({ page }) => {
+    await open(page, six);
+    const boxes = await boxesOf(page);
+    expect(new Set(boxes.map((box) => Math.round(box.x))).size).toBe(3);
+    expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(2);
+  });
+});
+
+test("a picture that fails shows its description, legible and large enough, and can still be chosen", async ({
+  page,
+}) => {
+  const broken = {
+    ...two,
+    choices: [
+      two.choices[0],
+      {
+        image: {
+          ...picture("Fixture coffee cup on a saucer"),
+          src: "/media/missing/coffee.png",
+        },
+        caption: "Coffee",
+      },
+    ],
+  };
+  await open(page, broken);
+  const fallback = page.locator(".image-choice__failed");
+  await expect(fallback).toHaveText("Fixture coffee cup on a saucer");
+
+  const facts = await measureSlideText(page, ".image-choice__failed");
+  expect(facts.texts).toHaveLength(1);
+  expect(facts.texts[0]?.fontSize).toBeGreaterThanOrEqual(24);
+  expect(facts.texts[0]?.contrast).toBeGreaterThanOrEqual(7);
+  expect(facts.texts[0]?.clipped).toBe(false);
+
+  const button = choices(page).nth(1);
+  await expect(button).toHaveAccessibleName(
+    "Fixture coffee cup on a saucer Coffee",
+  );
+  const box = await button.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expectNoBlockingAxe(page);
 });

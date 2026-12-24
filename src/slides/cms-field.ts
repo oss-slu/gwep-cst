@@ -30,8 +30,15 @@ export type CmsField =
       readonly options: readonly string[];
     })
   | (CmsFieldBase & {
-      readonly widget: "object" | "list";
+      readonly widget: "object";
       readonly fields: readonly CmsField[];
+    })
+  | (CmsFieldBase & {
+      readonly widget: "list";
+      readonly fields: readonly CmsField[];
+      /** Fewest and most items the editor allows; match the schema's limits. */
+      readonly min?: number;
+      readonly max?: number;
     });
 
 /**
@@ -43,34 +50,51 @@ export function imageFields(
   name: string,
   label: string,
   hint?: string,
+  /**
+   * False where a picture must always be described, for example when it is
+   * a button: the editor then has no Decorative box and requires the
+   * description, as the slide's schema does.
+   */
+  { decorative = true }: { readonly decorative?: boolean } = {},
 ): CmsField {
-  return {
-    name,
-    label,
-    widget: "object",
-    ...(hint === undefined ? {} : { hint }),
-    fields: [
-      {
-        name: "src",
-        label: "Picture",
-        widget: "image",
-        hint: "Upload a photo (JPEG, PNG, WebP or an iPhone photo). The editor makes it ready for the web, and the site makes smaller copies for phones and tablets.",
-      },
-      {
+  const picture: CmsField = {
+    name: "src",
+    label: "Picture",
+    widget: "image",
+    hint: "Upload a photo (JPEG, PNG, WebP or an iPhone photo). The editor makes it ready for the web, and the site makes smaller copies for phones and tablets.",
+  };
+  const description: CmsField = decorative
+    ? {
         name: "alt",
         label: "Picture description",
         widget: "string",
         required: false,
         hint: "Describe the picture for someone who cannot see it. Leave empty only if the picture is decorative.",
-      },
-      {
-        name: "decorative",
-        label: "Decorative picture",
-        widget: "boolean",
-        required: false,
-        hint: "Tick only if the picture adds nothing to the meaning of the slide.",
-      },
-    ],
+      }
+    : {
+        name: "alt",
+        label: "Picture description",
+        widget: "string",
+        hint: "Describe the picture for someone who cannot see it.",
+      };
+  return {
+    name,
+    label,
+    widget: "object",
+    ...(hint === undefined ? {} : { hint }),
+    fields: decorative
+      ? [
+          picture,
+          description,
+          {
+            name: "decorative",
+            label: "Decorative picture",
+            widget: "boolean",
+            required: false,
+            hint: "Tick only if the picture adds nothing to the meaning of the slide.",
+          },
+        ]
+      : [picture, description],
   };
 }
 

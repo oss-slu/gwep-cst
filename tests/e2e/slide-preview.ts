@@ -32,7 +32,11 @@ export async function openSlide(page: Page, slide: object) {
   await expect(page.locator(".slide")).toBeVisible();
 }
 
-/** No serious or critical axe findings on the page as it is now. */
+/**
+ * No serious or critical axe findings on the page as it is now. Filtering
+ * to those two levels is the project's rule (AGENTS.md, accessibility rule
+ * 11), the same as every other axe check in these tests.
+ */
 export async function expectNoBlockingAxe(page: Page) {
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

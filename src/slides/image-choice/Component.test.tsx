@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { slideRegistry } from "../registry.ts";
+import { imageChoiceCmsFields } from "./cms.ts";
 import { imageChoiceSlide } from "./index.ts";
 import {
   MAX_CHOICES,
@@ -78,6 +79,32 @@ describe("image choice slide", () => {
     expect(choice(/mountain/).getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("starts with nothing chosen on another slide, even in the same place", () => {
+    const { rerender } = render(<ImageChoice slide={slide} />);
+    fireEvent.click(choice(/beach/));
+    expect(choice(/beach/).getAttribute("aria-pressed")).toBe("true");
+
+    rerender(<ImageChoice slide={{ ...slide, id: "other-places" }} />);
+    expect(choice(/beach/).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("loads a replaced picture afresh instead of keeping the old one's failure", () => {
+    const { rerender } = render(<ImageChoice slide={slide} />);
+    fireEvent.error(screen.getByAltText("Fixture mountain"));
+    expect(screen.queryByAltText("Fixture mountain")).toBeNull();
+
+    const replaced = {
+      ...slide,
+      choices: slide.choices.map((item, index) =>
+        index === 1
+          ? { image: { ...item.image, src: "/media/test/narrow.png" } }
+          : item,
+      ),
+    };
+    rerender(<ImageChoice slide={replaced} />);
+    expect(screen.getByAltText("Fixture mountain")).toBeDefined();
+  });
+
   it("renders supplied text as text, never as markup", () => {
     const { container } = render(
       <ImageChoice
@@ -94,6 +121,35 @@ describe("image choice slide", () => {
     expect(container.querySelector("b, script")).toBeNull();
     expect(screen.getByText("<b>bold</b>")).toBeDefined();
     expect(screen.getByText("<script>x()</script>")).toBeDefined();
+  });
+});
+
+describe("image choice editor fields", () => {
+  const choices = imageChoiceCmsFields.find(
+    (field) => field.name === "choices",
+  );
+
+  it("allow as many pictures as the schema does", () => {
+    expect(choices).toMatchObject({
+      widget: "list",
+      min: MIN_CHOICES,
+      max: MAX_CHOICES,
+    });
+  });
+
+  it("always ask for a description, with no Decorative box", () => {
+    const image =
+      choices?.widget === "list"
+        ? choices.fields.find((field) => field.name === "image")
+        : undefined;
+    const names =
+      image?.widget === "object" ? image.fields.map((field) => field.name) : [];
+    expect(names).toEqual(["src", "alt"]);
+    const alt =
+      image?.widget === "object"
+        ? image.fields.find((field) => field.name === "alt")
+        : undefined;
+    expect(alt?.required).toBeUndefined();
   });
 });
 

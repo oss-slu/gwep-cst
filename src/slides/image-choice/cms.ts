@@ -13,11 +13,14 @@ export const imageChoiceCmsFields: readonly CmsField[] = [
     label: "Pictures to choose from",
     widget: "list",
     hint: `Between ${String(MIN_CHOICES)} and ${String(MAX_CHOICES)} pictures. The group picks one; nothing is saved.`,
+    min: MIN_CHOICES,
+    max: MAX_CHOICES,
     fields: [
       imageFields(
         "image",
         "Picture",
-        "Every picture here needs a description, so do not tick Decorative picture.",
+        "The picture is what the group presses, so it always needs a description.",
+        { decorative: false },
       ),
       {
         name: "caption",
