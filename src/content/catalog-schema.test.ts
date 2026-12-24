@@ -13,12 +13,8 @@ describe("catalog", () => {
     expect(issuesFor(catalog)).toEqual([]);
   });
 
-  it("makes only Orientation playable in M0", () => {
-    expect(
-      catalog.sessions
-        .filter((entry) => entry.available)
-        .map((entry) => entry.slug),
-    ).toEqual(["orientation"]);
+  it("opens every session: the thirteen besides Orientation hold placeholder content for now", () => {
+    expect(catalog.sessions.every((entry) => entry.available)).toBe(true);
   });
 
   it("requires all fourteen sessions", () => {

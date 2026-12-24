@@ -1,0 +1,106 @@
+{
+  "slug": "word-games",
+  "number": 12,
+  "title": "Word Games",
+  "slides": [
+    {
+      "type": "title",
+      "id": "welcome",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Welcome to Word Games",
+      "subheading": "Placeholder session: the real pictures, sounds and questions are still to come."
+    },
+    {
+      "type": "calendar-day",
+      "id": "day",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What day is it today?"
+    },
+    {
+      "type": "calendar-month",
+      "id": "month",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What month is it?"
+    },
+    {
+      "type": "calendar-year",
+      "id": "year",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What year is it?"
+    },
+    {
+      "type": "weather",
+      "id": "weather",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What is the weather like today?",
+      "levels": [
+        {
+          "label": "Cold"
+        },
+        {
+          "label": "Cool"
+        },
+        {
+          "label": "Mild"
+        },
+        {
+          "label": "Warm"
+        },
+        {
+          "label": "Hot"
+        }
+      ]
+    },
+    {
+      "type": "sounds",
+      "id": "sounds",
+      "notes": "Placeholder sounds generated for the demo; GWEP will supply the real clips.",
+      "heading": "Placeholder: what can you hear?",
+      "clips": [
+        {
+          "sound": {
+            "src": "/media/word-games/placeholder-chime.mp3",
+            "description": "Placeholder sound: a bell-like chime"
+          }
+        },
+        {
+          "sound": {
+            "src": "/media/word-games/placeholder-knock.mp3",
+            "description": "Placeholder sound: soft knocking"
+          }
+        },
+        {
+          "sound": {
+            "src": "/media/word-games/placeholder-whistle.mp3",
+            "description": "Placeholder sound: a rising whistle"
+          }
+        }
+      ]
+    },
+    {
+      "type": "discussion",
+      "id": "describe-it",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder: describe the word without saying it."
+    },
+    {
+      "type": "reveal",
+      "id": "guess-the-word",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder: guess the word from the clue.",
+      "image": {
+        "src": "/media/word-games/placeholder-1.png",
+        "alt": "Placeholder picture 1 for the word clue question. GWEP will supply the real picture.",
+        "decorative": false
+      },
+      "answer": "Placeholder answer: GWEP will supply the real answer."
+    },
+    {
+      "type": "title",
+      "id": "closing",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Thank you for coming",
+      "subheading": "Placeholder closing words until GWEP supplies them."
+    }
+  ]
+}

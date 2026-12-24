@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import catalog from "../../content/catalog.json" with { type: "json" };
 import site from "../../content/site.json" with { type: "json" };
 
 const viewports = [
@@ -62,7 +63,7 @@ for (const viewport of viewports) {
       );
       expect(fontSize).toBeGreaterThanOrEqual(24);
       // Reached by Tab after the sessions, with the visible focus outline.
-      for (let tries = 0; tries < 10; tries += 1) {
+      for (let tries = 0; tries <= catalog.sessions.length + 1; tries += 1) {
         if (
           await link.evaluate((element) => element === document.activeElement)
         )

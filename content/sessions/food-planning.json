@@ -1,0 +1,120 @@
+{
+  "slug": "food-planning",
+  "number": 3,
+  "title": "Food Planning",
+  "slides": [
+    {
+      "type": "title",
+      "id": "welcome",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Welcome to Food Planning",
+      "subheading": "Placeholder session: the real pictures, sounds and questions are still to come."
+    },
+    {
+      "type": "calendar-day",
+      "id": "day",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What day is it today?"
+    },
+    {
+      "type": "calendar-month",
+      "id": "month",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What month is it?"
+    },
+    {
+      "type": "calendar-year",
+      "id": "year",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What year is it?"
+    },
+    {
+      "type": "weather",
+      "id": "weather",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What is the weather like today?",
+      "levels": [
+        {
+          "label": "Cold"
+        },
+        {
+          "label": "Cool"
+        },
+        {
+          "label": "Mild"
+        },
+        {
+          "label": "Warm"
+        },
+        {
+          "label": "Hot"
+        }
+      ]
+    },
+    {
+      "type": "image-choice",
+      "id": "main-course",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder: which main course would you choose?",
+      "choices": [
+        {
+          "image": {
+            "src": "/media/food-planning/placeholder-1.png",
+            "alt": "Placeholder picture 1 for the main course question, choice 1. GWEP will supply the real picture.",
+            "decorative": false
+          },
+          "caption": "Placeholder 1"
+        },
+        {
+          "image": {
+            "src": "/media/food-planning/placeholder-2.png",
+            "alt": "Placeholder picture 2 for the main course question, choice 2. GWEP will supply the real picture.",
+            "decorative": false
+          },
+          "caption": "Placeholder 2"
+        },
+        {
+          "image": {
+            "src": "/media/food-planning/placeholder-3.png",
+            "alt": "Placeholder picture 3 for the main course question, choice 3. GWEP will supply the real picture.",
+            "decorative": false
+          },
+          "caption": "Placeholder 3"
+        }
+      ]
+    },
+    {
+      "type": "sounds",
+      "id": "sounds",
+      "notes": "Placeholder sounds generated for the demo; GWEP will supply the real clips.",
+      "heading": "Placeholder: what can you hear?",
+      "clips": [
+        {
+          "sound": {
+            "src": "/media/food-planning/placeholder-chime.mp3",
+            "description": "Placeholder sound: a bell-like chime"
+          }
+        },
+        {
+          "sound": {
+            "src": "/media/food-planning/placeholder-knock.mp3",
+            "description": "Placeholder sound: soft knocking"
+          }
+        },
+        {
+          "sound": {
+            "src": "/media/food-planning/placeholder-whistle.mp3",
+            "description": "Placeholder sound: a rising whistle"
+          }
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "id": "closing",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Thank you for coming",
+      "subheading": "Placeholder closing words until GWEP supplies them."
+    }
+  ]
+}

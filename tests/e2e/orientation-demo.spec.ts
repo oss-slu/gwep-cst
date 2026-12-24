@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import catalog from "../../content/catalog.json" with { type: "json" };
 import site from "../../content/site.json" with { type: "json" };
 import { startLevel } from "../../src/slides/weather/schema.ts";
 import {
@@ -336,7 +337,11 @@ test("the whole session works by keyboard alone", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: site.name }),
   ).toBeFocused();
-  await page.keyboard.press("Tab");
+  // Tab through the sessions before Orientation in the list.
+  const position = catalog.sessions.findIndex(
+    (entry) => entry.slug === "orientation",
+  );
+  for (let tab = 0; tab <= position; tab += 1) await page.keyboard.press("Tab");
   await expect(
     page.getByRole("link", { name: orientation.title }),
   ).toBeFocused();

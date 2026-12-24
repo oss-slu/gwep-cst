@@ -1,0 +1,136 @@
+{
+  "slug": "childhood",
+  "number": 1,
+  "title": "Childhood",
+  "slides": [
+    {
+      "type": "title",
+      "id": "welcome",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Welcome to Childhood",
+      "subheading": "Placeholder session: the real pictures, sounds and questions are still to come."
+    },
+    {
+      "type": "calendar-day",
+      "id": "day",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What day is it today?"
+    },
+    {
+      "type": "calendar-month",
+      "id": "month",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What month is it?"
+    },
+    {
+      "type": "calendar-year",
+      "id": "year",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What year is it?"
+    },
+    {
+      "type": "weather",
+      "id": "weather",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What is the weather like today?",
+      "levels": [
+        {
+          "label": "Cold"
+        },
+        {
+          "label": "Cool"
+        },
+        {
+          "label": "Mild"
+        },
+        {
+          "label": "Warm"
+        },
+        {
+          "label": "Hot"
+        }
+      ]
+    },
+    {
+      "type": "discussion",
+      "id": "school",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "How did you get to school?",
+      "image": {
+        "src": "/media/childhood/placeholder-1.png",
+        "alt": "Placeholder picture 1 for the school journey question. GWEP will supply the real picture.",
+        "decorative": false
+      },
+      "followUps": [
+        {
+          "text": "Placeholder follow-up question 1."
+        }
+      ]
+    },
+    {
+      "type": "image-choice",
+      "id": "toys",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder: which toy would you choose?",
+      "choices": [
+        {
+          "image": {
+            "src": "/media/childhood/placeholder-2.png",
+            "alt": "Placeholder picture 2 for the toy question, choice 1. GWEP will supply the real picture.",
+            "decorative": false
+          },
+          "caption": "Placeholder 1"
+        },
+        {
+          "image": {
+            "src": "/media/childhood/placeholder-3.png",
+            "alt": "Placeholder picture 3 for the toy question, choice 2. GWEP will supply the real picture.",
+            "decorative": false
+          },
+          "caption": "Placeholder 2"
+        },
+        {
+          "image": {
+            "src": "/media/childhood/placeholder-4.png",
+            "alt": "Placeholder picture 4 for the toy question, choice 3. GWEP will supply the real picture.",
+            "decorative": false
+          },
+          "caption": "Placeholder 3"
+        }
+      ]
+    },
+    {
+      "type": "sounds",
+      "id": "sounds",
+      "notes": "Placeholder sounds generated for the demo; GWEP will supply the real clips.",
+      "heading": "Placeholder: what can you hear?",
+      "clips": [
+        {
+          "sound": {
+            "src": "/media/childhood/placeholder-chime.mp3",
+            "description": "Placeholder sound: a bell-like chime"
+          }
+        },
+        {
+          "sound": {
+            "src": "/media/childhood/placeholder-knock.mp3",
+            "description": "Placeholder sound: soft knocking"
+          }
+        },
+        {
+          "sound": {
+            "src": "/media/childhood/placeholder-whistle.mp3",
+            "description": "Placeholder sound: a rising whistle"
+          }
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "id": "closing",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Thank you for coming",
+      "subheading": "Placeholder closing words until GWEP supplies them."
+    }
+  ]
+}

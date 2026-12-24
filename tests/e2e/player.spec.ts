@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import catalog from "../../content/catalog.json" with { type: "json" };
 import site from "../../content/site.json" with { type: "json" };
 import { readOrientation } from "./orientation-content.ts";
 
@@ -58,20 +59,23 @@ test.describe("entering from the list", () => {
     await expect(slideArea(page, 1)).toBeFocused();
   });
 
-  test("Tab reaches only Orientation in the list, then the staff link, and Enter opens Orientation", async ({
+  test("Tab reaches every session in order, then the staff link, and Enter opens Orientation", async ({
     page,
   }) => {
     await page.goto("/");
     await expect(
       page.getByRole("heading", { level: 1, name: site.name }),
     ).toBeFocused();
+    for (const entry of catalog.sessions) {
+      await page.keyboard.press("Tab");
+      await expect(page.locator(":focus")).toHaveAttribute(
+        "href",
+        `/sessions/${entry.slug}`,
+      );
+    }
+    // After the fourteen sessions, the staff link in the footer, and the
+    // next Tab leaves the page.
     await page.keyboard.press("Tab");
-    await expect(
-      page.getByRole("link", { name: orientation.title }),
-    ).toBeFocused();
-    await page.keyboard.press("Tab");
-    // The thirteen others are text, so the next Tab skips them to the staff
-    // link in the footer, and the one after leaves the page.
     await expect(
       page
         .getByRole("contentinfo")
@@ -85,14 +89,9 @@ test.describe("entering from the list", () => {
           document.activeElement === document.body,
       ),
     ).toBe(true);
-    await expect(page.getByText(ui.sessionList.comingSoon)).toHaveCount(13);
+    await expect(page.getByText(ui.sessionList.comingSoon)).toHaveCount(0);
 
-    // Back past the staff link to Orientation.
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Shift+Tab");
-    await expect(
-      page.getByRole("link", { name: orientation.title }),
-    ).toBeFocused();
+    await page.getByRole("link", { name: orientation.title }).focus();
     await page.keyboard.press("Enter");
     await expectSlide(page, 1);
   });
@@ -262,7 +261,6 @@ test.describe("addresses that do not match", () => {
   for (const [address, message] of [
     ["/sessions/not-a-session", ui.errors.sessionNotFound],
     ["/sessions/not-a-session/welcome", ui.errors.sessionNotFound],
-    ["/sessions/childhood", ui.errors.sessionComingSoon],
     ["/no-such-page", ui.errors.pageNotFound],
   ] as const) {
     test(`${address} explains itself and leads back to the list`, async ({

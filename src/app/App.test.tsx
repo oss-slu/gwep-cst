@@ -45,20 +45,25 @@ describe("session list", () => {
     );
   });
 
-  it("links only Orientation, by name; the other thirteen say Coming soon and are not focusable", async () => {
+  it("links every session by name, with nothing else focusable in the list", async () => {
     await renderAt("/");
     const links = within(screen.getByRole("list")).getAllByRole("link");
     // The link's name includes the session's title, so it makes sense in a
     // screen reader's list of links.
-    expect(links.map((link) => link.textContent)).toEqual([
-      `9Orientation${ui.sessionList.start}`,
-    ]);
-    expect(links[0]?.getAttribute("href")).toBe("/sessions/orientation");
-    expect(screen.getAllByText(ui.sessionList.comingSoon)).toHaveLength(13);
+    expect(links.map((link) => link.textContent)).toEqual(
+      catalog.map(
+        (entry) =>
+          `${String(entry.number)}${entry.title}${ui.sessionList.start}`,
+      ),
+    );
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(
+      catalog.map((entry) => `/sessions/${entry.slug}`),
+    );
+    expect(screen.queryByText(ui.sessionList.comingSoon)).toBeNull();
     const list = screen.getByRole("list");
     expect(
       list.querySelectorAll("a, button, [tabindex]:not([tabindex='-1'])"),
-    ).toHaveLength(1);
+    ).toHaveLength(14);
   });
 });
 
@@ -84,8 +89,6 @@ describe("link to the content editor", () => {
 
 describe("routes answered without loading the player", () => {
   it.each([
-    ["/sessions/childhood", ui.errors.sessionComingSoon.heading],
-    ["/sessions/childhood/welcome", ui.errors.sessionComingSoon.heading],
     ["/sessions/not-a-session", ui.errors.sessionNotFound.heading],
     ["/sessions/..%2Fetc", ui.errors.sessionNotFound.heading],
     ["/nope", ui.errors.pageNotFound.heading],

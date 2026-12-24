@@ -1,0 +1,106 @@
+{
+  "slug": "famous-people",
+  "number": 5,
+  "title": "Famous People",
+  "slides": [
+    {
+      "type": "title",
+      "id": "welcome",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Welcome to Famous People",
+      "subheading": "Placeholder session: the real pictures, sounds and questions are still to come."
+    },
+    {
+      "type": "calendar-day",
+      "id": "day",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What day is it today?"
+    },
+    {
+      "type": "calendar-month",
+      "id": "month",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What month is it?"
+    },
+    {
+      "type": "calendar-year",
+      "id": "year",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What year is it?"
+    },
+    {
+      "type": "weather",
+      "id": "weather",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What is the weather like today?",
+      "levels": [
+        {
+          "label": "Cold"
+        },
+        {
+          "label": "Cool"
+        },
+        {
+          "label": "Mild"
+        },
+        {
+          "label": "Warm"
+        },
+        {
+          "label": "Hot"
+        }
+      ]
+    },
+    {
+      "type": "reveal",
+      "id": "who-is-this",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder: who is this famous person?",
+      "image": {
+        "src": "/media/famous-people/placeholder-1.png",
+        "alt": "Placeholder picture 1 for the famous person question. GWEP will supply the real picture.",
+        "decorative": false
+      },
+      "answer": "Placeholder answer: GWEP will supply the real answer."
+    },
+    {
+      "type": "image-choice",
+      "id": "compare",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder: which of these would you invite to tea?",
+      "choices": [
+        {
+          "image": {
+            "src": "/media/famous-people/placeholder-2.png",
+            "alt": "Placeholder picture 2 for the invitation question, choice 1. GWEP will supply the real picture.",
+            "decorative": false
+          },
+          "caption": "Placeholder 1"
+        },
+        {
+          "image": {
+            "src": "/media/famous-people/placeholder-3.png",
+            "alt": "Placeholder picture 3 for the invitation question, choice 2. GWEP will supply the real picture.",
+            "decorative": false
+          },
+          "caption": "Placeholder 2"
+        },
+        {
+          "image": {
+            "src": "/media/famous-people/placeholder-4.png",
+            "alt": "Placeholder picture 4 for the invitation question, choice 3. GWEP will supply the real picture.",
+            "decorative": false
+          },
+          "caption": "Placeholder 3"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "id": "closing",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Thank you for coming",
+      "subheading": "Placeholder closing words until GWEP supplies them."
+    }
+  ]
+}

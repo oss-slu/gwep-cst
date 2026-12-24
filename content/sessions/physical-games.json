@@ -1,0 +1,87 @@
+{
+  "slug": "physical-games",
+  "number": 2,
+  "title": "Physical Games",
+  "slides": [
+    {
+      "type": "title",
+      "id": "welcome",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Welcome to Physical Games",
+      "subheading": "Placeholder session: the real pictures, sounds and questions are still to come."
+    },
+    {
+      "type": "calendar-day",
+      "id": "day",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What day is it today?"
+    },
+    {
+      "type": "calendar-month",
+      "id": "month",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What month is it?"
+    },
+    {
+      "type": "calendar-year",
+      "id": "year",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What year is it?"
+    },
+    {
+      "type": "weather",
+      "id": "weather",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "What is the weather like today?",
+      "levels": [
+        {
+          "label": "Cold"
+        },
+        {
+          "label": "Cool"
+        },
+        {
+          "label": "Mild"
+        },
+        {
+          "label": "Warm"
+        },
+        {
+          "label": "Hot"
+        }
+      ]
+    },
+    {
+      "type": "discussion",
+      "id": "getting-to-know-you",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder getting-to-know-you question for the ball toss.",
+      "followUps": [
+        {
+          "text": "Placeholder follow-up question 1."
+        },
+        {
+          "text": "Placeholder follow-up question 2."
+        }
+      ]
+    },
+    {
+      "type": "discussion",
+      "id": "team-game",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder: instructions for today's team game.",
+      "image": {
+        "src": "/media/physical-games/placeholder-1.png",
+        "alt": "Placeholder picture 1 for the team game. GWEP will supply the real picture.",
+        "decorative": false
+      }
+    },
+    {
+      "type": "title",
+      "id": "closing",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Thank you for coming",
+      "subheading": "Placeholder closing words until GWEP supplies them."
+    }
+  ]
+}

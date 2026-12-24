@@ -35,6 +35,28 @@ Gentle synthetic tones, 3.0 seconds each, mono MP3 at 96 kbps, normalised to -16
 
 Before presenting, play each sound once on the demo machine and room speakers to confirm the level is comfortable.
 
+## Placeholder sessions
+
+The thirteen sessions besides Orientation hold placeholder content until GWEP supplies the real sessions. Their pictures and sounds are **byte-for-byte copies** of the Orientation placeholders above, made by the same script (`scripts/make-placeholder-media.ts`, which lists how many each session gets), so the same source, rights and SHA-256 values apply. Each session keeps its own copies in `public/media/<slug>/`, so replacing one session's picture in the editor never changes another session.
+
+| Folder | Pictures | Sounds |
+| --- | --- | --- |
+| `childhood/` | `placeholder-1.png` to `placeholder-4.png` | chime, knock, whistle |
+| `physical-games/` | `placeholder-1.png` | none |
+| `food-planning/` | `placeholder-1.png` to `placeholder-3.png` | chime, knock, whistle |
+| `current-affairs/` | `placeholder-1.png` | none |
+| `famous-people/` | `placeholder-1.png` to `placeholder-4.png` | none |
+| `word-association/` | `placeholder-1.png`, `placeholder-2.png` | none |
+| `art/` | `placeholder-1.png` | none |
+| `animals/` | `placeholder-1.png` to `placeholder-4.png` | none |
+| `using-money/` | `placeholder-1.png` to `placeholder-4.png` | none |
+| `number-games/` | `placeholder-1.png`, `placeholder-2.png` | none |
+| `word-games/` | `placeholder-1.png` | chime, knock, whistle |
+| `transportation/` | `placeholder-1.png` to `placeholder-3.png` | chime, knock, whistle |
+| `quiz-game/` | `placeholder-1.png`, `placeholder-2.png` | none |
+
+Every picture's description and every sound's description starts with "Placeholder", and each slide's facilitator notes say the content is a placeholder.
+
 ## Content editor demo upload (M0-10)
 
 `tests/fixtures/media/cms-replacement.png` is the picture uploaded in the local content editor walkthrough and its browser test. It is `orientation/placeholder-2.png` scaled to 1000 x 750 with FFmpeg (`-vf scale=1000:750`), so it is the same original work under the same MIT license, and still reads "PLACEHOLDER IMAGE 2". It is never served by the site: it only lands in `public/media/orientation/` inside a disposable demo copy.
