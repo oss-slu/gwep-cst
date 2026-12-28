@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "CST Platform"
+abstract: "A web app that delivers the fourteen Cognitive Stimulation Therapy (CST) group sessions used by Saint Louis University, for older adults living with dementia, in a room or over a video call. Staff edit the sessions through a content editor."
+type: software
+authors:
+  - name: "SLU Open Source"
+  - name: "SLU GWEP"
+repository-code: "https://github.com/oss-slu/gwep-cst"
+license: MIT
+keywords:
+  - cognitive stimulation therapy
+  - dementia
+  - accessibility
+  - react
