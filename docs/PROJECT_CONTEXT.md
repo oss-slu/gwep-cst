@@ -135,7 +135,7 @@ Each slide has a `type` that maps to one React component and a stable `id`. Shar
 | `image-choice` | Choose among pictures | |
 | `drag-drop` | Sort items into groups | Works by click, tap and keyboard; dragging is an extra (#68). Matching pairs is not built until a session needs it |
 | `quiz` | Question with options and a reveal | |
-| `meal-builder` and `meal-summary` | Food Planning session: choose meal items, then show the whole meal together | |
+| `meal-builder` and `meal-summary` | Food Planning session: choose meal items, then show the whole meal together | One choice per course, kept in memory for the session only; the summary shows every course before it and says when nothing was chosen (#69) |
 | `discussion` | Open prompt with an image | |
 
 ## 9. The fourteen sessions

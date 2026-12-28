@@ -52,7 +52,7 @@ describe("image choice slide", () => {
     const { container } = render(<ImageChoice slide={slide} />);
     expect(choice(/^Fixture beach The seaside$/)).toBeDefined();
     expect(choice(/^Fixture mountain$/)).toBeDefined();
-    expect(container.querySelectorAll(".image-choice__caption")).toHaveLength(
+    expect(container.querySelectorAll(".picture-button__caption")).toHaveLength(
       1,
     );
   });

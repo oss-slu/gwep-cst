@@ -25,7 +25,7 @@ async function open(page: Page, slide: object) {
   await expect(page.getByAltText("Fixture place 1")).toBeVisible();
 }
 
-const choices = (page: Page) => page.locator(".image-choice__button");
+const choices = (page: Page) => page.locator(".picture-button");
 
 /**
  * Where each picture button is on the page (not the screen), so scrolling a
@@ -49,7 +49,7 @@ for (const viewport of viewports) {
       await open(page, six);
       await expectLegibleText(
         page,
-        ".slide h2, .image-choice__caption",
+        ".slide h2, .picture-button__caption",
         1 + captions.length,
       );
       for (const box of await boxesOf(page)) {
@@ -106,7 +106,7 @@ test("a chosen picture is marked by a thicker border and a check mark, not colou
         border: parseFloat(getComputedStyle(button).borderTopWidth),
         mark:
           getComputedStyle(
-            button.querySelector(".image-choice__mark") ?? button,
+            button.querySelector(".picture-button__mark") ?? button,
           ).display !== "none",
       }));
   const before = await look(0);
@@ -146,7 +146,7 @@ for (const viewport of viewports) {
       expect(first?.y).toBe(second?.y);
       const facts = await expectLegibleText(
         page,
-        ".slide h2, .image-choice__caption",
+        ".slide h2, .picture-button__caption",
       );
       expect(facts.fitsViewport).toBe(true);
       await expectNoBlockingAxe(page);
@@ -182,10 +182,10 @@ test("a picture that fails shows its description, legible and large enough, and 
     ],
   };
   await open(page, broken);
-  const fallback = page.locator(".image-choice__failed");
+  const fallback = page.locator(".picture-button__failed");
   await expect(fallback).toHaveText("Fixture coffee cup on a saucer");
 
-  const facts = await measureSlideText(page, ".image-choice__failed");
+  const facts = await measureSlideText(page, ".picture-button__failed");
   expect(facts.texts).toHaveLength(1);
   expect(facts.texts[0]?.fontSize).toBeGreaterThanOrEqual(24);
   expect(facts.texts[0]?.contrast).toBeGreaterThanOrEqual(7);

@@ -12,6 +12,7 @@ import { format, ui } from "../app/copy.ts";
 import { LoadErrorView } from "../app/LoadErrorView.tsx";
 import { slidePath } from "../app/paths.ts";
 import { AudioProvider, useAudio } from "../media/AudioProvider.tsx";
+import { SessionChoicesProvider } from "../slides/session-choices.tsx";
 import { ErrorBoundary } from "../ui/ErrorBoundary.tsx";
 import { ArrowLeft, ArrowRight } from "../ui/icons.tsx";
 import { Loading } from "../ui/Loading.tsx";
@@ -102,10 +103,13 @@ function LoadedSession<S extends AnySlide>({
   }
 
   // One audio player per session view: stopped on every slide change and
-  // released when the session closes.
+  // released when the session closes. The group's choices (the meal
+  // builder's) last as long, in memory only.
   return (
     <AudioProvider>
-      <Player data={data} session={session} slide={slide} index={index} />
+      <SessionChoicesProvider slides={session.slides}>
+        <Player data={data} session={session} slide={slide} index={index} />
+      </SessionChoicesProvider>
     </AudioProvider>
   );
 }

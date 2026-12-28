@@ -1,0 +1,111 @@
+{
+  "slug": "meal",
+  "number": 3,
+  "title": "Fixture meal",
+  "slides": [
+    {
+      "type": "title",
+      "id": "start",
+      "heading": "Fixture start"
+    },
+    {
+      "type": "meal-builder",
+      "id": "main",
+      "course": "Main course",
+      "prompt": "Which main course would you like?",
+      "options": [
+        {
+          "text": "Roast chicken",
+          "image": {
+            "src": "/media/test/landmark.png",
+            "alt": "",
+            "width": 1600,
+            "height": 1200,
+            "decorative": true
+          }
+        },
+        {
+          "text": "Fish pie",
+          "image": {
+            "src": "/media/test/landmark.png",
+            "alt": "",
+            "width": 1600,
+            "height": 1200,
+            "decorative": true
+          }
+        },
+        {
+          "text": "Vegetable soup",
+          "image": {
+            "src": "/media/test/landmark.png",
+            "alt": "",
+            "width": 1600,
+            "height": 1200,
+            "decorative": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "meal-builder",
+      "id": "dessert",
+      "course": "Dessert",
+      "prompt": "Which dessert would you like?",
+      "options": [
+        {
+          "text": "Apple pie",
+          "image": {
+            "src": "/media/test/landmark.png",
+            "alt": "",
+            "width": 1600,
+            "height": 1200,
+            "decorative": true
+          }
+        },
+        {
+          "text": "Ice cream",
+          "image": {
+            "src": "/media/test/landmark.png",
+            "alt": "",
+            "width": 1600,
+            "height": 1200,
+            "decorative": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "meal-builder",
+      "id": "drink",
+      "course": "Drink",
+      "prompt": "Which drink would you like?",
+      "options": [
+        {
+          "text": "Tea",
+          "image": {
+            "src": "/media/test/landmark.png",
+            "alt": "",
+            "width": 1600,
+            "height": 1200,
+            "decorative": true
+          }
+        },
+        {
+          "text": "Lemonade",
+          "image": {
+            "src": "/media/test/landmark.png",
+            "alt": "",
+            "width": 1600,
+            "height": 1200,
+            "decorative": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "meal-summary",
+      "id": "meal",
+      "heading": "Your meal"
+    }
+  ]
+}

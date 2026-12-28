@@ -71,6 +71,11 @@
         "hidden": "Your own sorting is back.",
         "restarted": "Every item is back, ready to sort again."
       },
+      "meal": {
+        "chosen": "{item} chosen for {course}.",
+        "cleared": "Choice cleared for {course}.",
+        "skipped": "Nothing chosen."
+      },
       "image": {
         "failed": "This picture didn't load.",
         "retry": "Load picture again",

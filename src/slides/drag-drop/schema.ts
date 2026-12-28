@@ -1,5 +1,6 @@
 import { z } from "zod/mini";
 import { imageSchema } from "../../content/schema.ts";
+import { repeatedNames } from "../text.ts";
 import type { SlideData } from "../types.ts";
 
 export const MIN_GROUPS = 2;
@@ -37,18 +38,6 @@ const groupSchema = z.strictObject({
 
 type Group = z.output<typeof groupSchema>;
 
-/** Names used more than once, ignoring case: each must be told apart when announced. */
-function repeated(names: readonly string[]): string[] {
-  const seen = new Set<string>();
-  const twice = new Set<string>();
-  for (const name of names) {
-    const key = name.toLocaleLowerCase();
-    if (seen.has(key)) twice.add(name);
-    seen.add(key);
-  }
-  return [...twice];
-}
-
 export const dragDropFields = {
   prompt: z
     .string()
@@ -71,14 +60,14 @@ export const dragDropFields = {
           message: `A sorting slide can have at most ${String(MAX_ITEMS)} items in all`,
         });
       }
-      for (const name of repeated(groups.map((group) => group.name))) {
+      for (const name of repeatedNames(groups.map((group) => group.name))) {
         ctx.addIssue({
           code: "custom",
           input: groups,
           message: `Two groups are both called "${name}"; give each group its own name`,
         });
       }
-      for (const text of repeated(items.map((item) => item.text))) {
+      for (const text of repeatedNames(items.map((item) => item.text))) {
         ctx.addIssue({
           code: "custom",
           input: groups,

@@ -43,7 +43,7 @@ The thirteen sessions besides Orientation hold placeholder content until GWEP su
 | --- | --- | --- |
 | `childhood/` | `placeholder-1.png` to `placeholder-4.png` | chime, knock, whistle |
 | `physical-games/` | `placeholder-1.png` | none |
-| `food-planning/` | `placeholder-1.png` to `placeholder-3.png` | chime, knock, whistle |
+| `food-planning/` | `placeholder-1.png` to `placeholder-4.png` | chime, knock, whistle |
 | `current-affairs/` | `placeholder-1.png` | none |
 | `famous-people/` | `placeholder-1.png` to `placeholder-4.png` | none |
 | `word-association/` | `placeholder-1.png`, `placeholder-2.png` | none |

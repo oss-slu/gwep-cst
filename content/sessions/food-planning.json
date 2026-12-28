@@ -52,36 +52,60 @@
       ]
     },
     {
-      "type": "image-choice",
+      "type": "meal-builder",
       "id": "main-course",
       "notes": "Placeholder until GWEP supplies the content for this session.",
-      "prompt": "Placeholder: which main course would you choose?",
-      "choices": [
+      "course": "Placeholder main course",
+      "prompt": "Placeholder: which main course would you like?",
+      "options": [
         {
+          "text": "Placeholder 1",
           "image": {
             "src": "/media/food-planning/placeholder-1.png",
-            "alt": "Placeholder picture 1 for the main course question, choice 1. GWEP will supply the real picture.",
+            "alt": "Placeholder picture 1 for the main course choice. GWEP will supply the real picture.",
             "decorative": false
-          },
-          "caption": "Placeholder 1"
+          }
         },
         {
+          "text": "Placeholder 2",
           "image": {
             "src": "/media/food-planning/placeholder-2.png",
-            "alt": "Placeholder picture 2 for the main course question, choice 2. GWEP will supply the real picture.",
+            "alt": "Placeholder picture 2 for the main course choice. GWEP will supply the real picture.",
             "decorative": false
-          },
-          "caption": "Placeholder 2"
-        },
-        {
-          "image": {
-            "src": "/media/food-planning/placeholder-3.png",
-            "alt": "Placeholder picture 3 for the main course question, choice 3. GWEP will supply the real picture.",
-            "decorative": false
-          },
-          "caption": "Placeholder 3"
+          }
         }
       ]
+    },
+    {
+      "type": "meal-builder",
+      "id": "dessert",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "course": "Placeholder dessert",
+      "prompt": "Placeholder: which dessert would you like?",
+      "options": [
+        {
+          "text": "Placeholder 3",
+          "image": {
+            "src": "/media/food-planning/placeholder-3.png",
+            "alt": "Placeholder picture 3 for the dessert choice. GWEP will supply the real picture.",
+            "decorative": false
+          }
+        },
+        {
+          "text": "Placeholder 4",
+          "image": {
+            "src": "/media/food-planning/placeholder-4.png",
+            "alt": "Placeholder picture 4 for the dessert choice. GWEP will supply the real picture.",
+            "decorative": false
+          }
+        }
+      ]
+    },
+    {
+      "type": "meal-summary",
+      "id": "meal",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "heading": "Placeholder: your meal"
     },
     {
       "type": "sounds",

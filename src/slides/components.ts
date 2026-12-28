@@ -15,6 +15,8 @@ export const slideComponents = {
   "image-choice": () => import("./image-choice/Component.tsx"),
   quiz: () => import("./quiz/Component.tsx"),
   "drag-drop": () => import("./drag-drop/Component.tsx"),
+  "meal-builder": () => import("./meal-builder/Component.tsx"),
+  "meal-summary": () => import("./meal-summary/Component.tsx"),
 } as const;
 
 /** Starts downloading a slide type's code; unknown types are ignored. */
