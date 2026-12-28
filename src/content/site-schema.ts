@@ -49,6 +49,11 @@ export const siteSchema = z.strictObject({
         hidden: text,
         restarted: text,
       }),
+      meal: z.strictObject({
+        chosen: template("item", "course"),
+        cleared: template("course"),
+        skipped: text,
+      }),
       image: z.strictObject({ failed: text, retry: text, retrying: text }),
       sound: z.strictObject({
         play: text,

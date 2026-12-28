@@ -9,6 +9,7 @@ import "./preview.css";
 import { AudioProvider } from "../../src/media/AudioProvider.tsx";
 import { TodayProvider } from "../../src/slides/calendar/today.tsx";
 import { slideRegistry } from "../../src/slides/registry.ts";
+import { SessionChoicesProvider } from "../../src/slides/session-choices.tsx";
 
 const params = new URLSearchParams(window.location.search);
 const parsed = slideRegistry.slideSchema.safeParse(
@@ -30,9 +31,11 @@ if (!parsed.success) {
     <StrictMode>
       <TodayProvider date={{ year, month, day }}>
         <AudioProvider>
-          <main className="preview">
-            <Slide slide={slide} />
-          </main>
+          <SessionChoicesProvider slides={[slide]}>
+            <main className="preview">
+              <Slide slide={slide} />
+            </main>
+          </SessionChoicesProvider>
         </AudioProvider>
       </TodayProvider>
     </StrictMode>,

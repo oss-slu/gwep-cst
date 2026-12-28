@@ -21,7 +21,7 @@ const FOLDERS: Readonly<
   orientation: { pictures: 4, sounds: true },
   childhood: { pictures: 4, sounds: true },
   "physical-games": { pictures: 1, sounds: false },
-  "food-planning": { pictures: 3, sounds: true },
+  "food-planning": { pictures: 4, sounds: true },
   "current-affairs": { pictures: 1, sounds: false },
   "famous-people": { pictures: 4, sounds: false },
   "word-association": { pictures: 2, sounds: false },

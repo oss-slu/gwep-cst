@@ -1,0 +1,17 @@
+.slide.meal-builder {
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+/* The course above the question, for example "Main course". */
+.meal-builder__course {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  font-weight: 600;
+}
+
+/* Last, so a longer message never moves the choices. */
+.meal-builder__status {
+  min-height: 1.4em;
+  text-align: center;
+}

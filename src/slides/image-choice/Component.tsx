@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IMAGE_SIZES, srcSet } from "../image/sources.ts";
+import { PictureButton } from "../image/PictureButton.tsx";
 import type { SlideProps } from "../types.ts";
 import type { ImageChoiceSlideData } from "./schema.ts";
 import "../slides.css";
@@ -29,13 +29,14 @@ export default function ImageChoiceSlide({
 function Choices({ choices }: { readonly choices: readonly Choice[] }) {
   const [chosen, setChosen] = useState<number | undefined>(undefined);
   return (
-    <ul className="image-choice__grid">
+    <ul className="picture-grid">
       {choices.map((choice, index) => (
         // Keyed by picture too, so a replaced picture is loaded afresh
         // rather than keeping the old one's failure.
         <li key={`${String(index)} ${choice.image.src}`}>
-          <ChoiceButton
-            choice={choice}
+          <PictureButton
+            image={choice.image}
+            caption={choice.caption ?? ""}
             pressed={chosen === index}
             onPress={() => {
               setChosen((current) => (current === index ? undefined : index));
@@ -44,64 +45,5 @@ function Choices({ choices }: { readonly choices: readonly Choice[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/**
- * The picture inside a button. If it fails to load, its description takes
- * its place, so the choice keeps its name and can still be pressed. (The
- * slide picture's own Load again button cannot go inside a button.)
- */
-function ChoiceButton({
-  choice,
-  pressed,
-  onPress,
-}: {
-  readonly choice: Choice;
-  readonly pressed: boolean;
-  readonly onPress: () => void;
-}) {
-  const [failed, setFailed] = useState(false);
-  const { image } = choice;
-  const caption = choice.caption ?? "";
-
-  return (
-    <button
-      type="button"
-      className="image-choice__button"
-      aria-pressed={pressed}
-      onClick={onPress}
-    >
-      {failed ? (
-        <span className="image-choice__failed">{image.alt}</span>
-      ) : (
-        <img
-          className="image-choice__picture"
-          src={image.src}
-          srcSet={image.variants === undefined ? undefined : srcSet(image)}
-          sizes={IMAGE_SIZES}
-          width={image.width}
-          height={image.height}
-          alt={image.alt}
-          onError={() => {
-            setFailed(true);
-          }}
-        />
-      )}
-      {/* The space keeps the description and caption apart in the button's
-          name ("Beach The seaside", not "BeachThe seaside"); the flex
-          layout does not show it. */}
-      {caption !== "" && (
-        <>
-          {" "}
-          <span className="image-choice__caption">{caption}</span>
-        </>
-      )}
-      {/* Chosen is shown by the thick border and this mark, not by colour
-          alone; aria-pressed tells screen readers. */}
-      <span className="image-choice__mark" aria-hidden="true">
-        ✓
-      </span>
-    </button>
   );
 }
