@@ -52,6 +52,36 @@
       ]
     },
     {
+      "type": "drag-drop",
+      "id": "sort-into-groups",
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder: which group does each item belong in?",
+      "groups": [
+        {
+          "name": "Placeholder group 1",
+          "items": [
+            {
+              "text": "Placeholder item 1"
+            },
+            {
+              "text": "Placeholder item 3"
+            }
+          ]
+        },
+        {
+          "name": "Placeholder group 2",
+          "items": [
+            {
+              "text": "Placeholder item 2"
+            },
+            {
+              "text": "Placeholder item 4"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "type": "image-choice",
       "id": "odd-one-out",
       "notes": "Placeholder until GWEP supplies the content for this session.",

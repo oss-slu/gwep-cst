@@ -133,7 +133,7 @@ Each slide has a `type` that maps to one React component and a stable `id`. Shar
 | `sounds` | Play sound clips and guess | No "A, B, C" labels. Every clip normalized to one loudness target. Each clip has a text description |
 | `reveal` | Picture or question, answer appears on click | Used heavily, including the four new Orientation slides |
 | `image-choice` | Choose among pictures | |
-| `drag-drop` | Sort or match items | Must also work with clicks or keyboard only, never drag alone |
+| `drag-drop` | Sort items into groups | Works by click, tap and keyboard; dragging is an extra (#68). Matching pairs is not built until a session needs it |
 | `quiz` | Question with options and a reveal | |
 | `meal-builder` and `meal-summary` | Food Planning session: choose meal items, then show the whole meal together | |
 | `discussion` | Open prompt with an image | |

@@ -4,6 +4,7 @@ import { calendarDaySlide } from "./calendar-day/index.ts";
 import { calendarMonthSlide } from "./calendar-month/index.ts";
 import { calendarYearSlide } from "./calendar-year/index.ts";
 import { discussionSlide } from "./discussion/index.ts";
+import { dragDropSlide } from "./drag-drop/index.ts";
 import { imageChoiceSlide } from "./image-choice/index.ts";
 import { quizSlide } from "./quiz/index.ts";
 import { revealSlide } from "./reveal/index.ts";
@@ -128,4 +129,5 @@ export const slideRegistry = createSlideRegistry([
   discussionSlide,
   imageChoiceSlide,
   quizSlide,
+  dragDropSlide,
 ]);

@@ -79,7 +79,7 @@ describe("validate-content", () => {
       "Registered types: title, calendar-day, calendar-month, calendar-year, weather, reveal, sounds";
     expect(result.code).toBe(1);
     expect(result.stderr).toContain(
-      `${SESSIONS}/childhood.json: slides[0].type: Unknown slide type "drag-drop". ${registered}`,
+      `${SESSIONS}/childhood.json: slides[0].type: Unknown slide type "no-such-slide-type". ${registered}`,
     );
     expect(result.stderr).toContain(
       `${SESSIONS}/orientation.json: slides[1].type: Unknown slide type "not-a-slide-type". ${registered}`,

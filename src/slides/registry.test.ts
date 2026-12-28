@@ -153,6 +153,7 @@ describe("the production registry", () => {
       "discussion",
       "image-choice",
       "quiz",
+      "drag-drop",
     ]);
   });
 
@@ -166,7 +167,7 @@ describe("the production registry", () => {
       ]).success,
     ).toBe(true);
     expect(problems(session([{ type: "not-a-type", id: "x" }]))).toEqual([
-      'slides.0.type: Unknown slide type "not-a-type". Registered types: title, calendar-day, calendar-month, calendar-year, weather, reveal, sounds, discussion, image-choice, quiz',
+      'slides.0.type: Unknown slide type "not-a-type". Registered types: title, calendar-day, calendar-month, calendar-year, weather, reveal, sounds, discussion, image-choice, quiz, drag-drop',
     ]);
   });
 

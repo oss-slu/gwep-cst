@@ -58,6 +58,19 @@
         "correct": "Correct answer",
         "answer": "The answer is {answer}."
       },
+      "dragDrop": {
+        "tray": "Still to sort",
+        "putIn": "Put in {group}",
+        "putBack": "Put back",
+        "startAgain": "Start again",
+        "pickedUp": "{item} picked up. Choose a group.",
+        "moved": "{item} moved to {group}.",
+        "returned": "{item} put back.",
+        "cancelled": "Cancelled.",
+        "revealed": "Every item is now in its right group.",
+        "hidden": "Your own sorting is back.",
+        "restarted": "Every item is back, ready to sort again."
+      },
       "image": {
         "failed": "This picture didn't load.",
         "retry": "Load picture again",

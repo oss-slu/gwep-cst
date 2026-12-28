@@ -1,0 +1,137 @@
+/* Top-aligned, so picking up or moving an item never moves the question. */
+.slide.drag-drop {
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+.drag-drop__body {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 72rem;
+}
+
+/* "Still to sort" across the top, the groups side by side below it,
+   sharing the width (one column on a phone). */
+.drag-drop__areas,
+.drag-drop__groups {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.drag-drop__groups {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.drag-drop__area {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 3px dashed var(--color-muted);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.drag-drop__area--tray {
+  border-style: solid;
+  border-color: var(--color-border);
+  background: var(--color-background);
+}
+
+.drag-drop__name {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.drag-drop__target {
+  align-self: stretch;
+}
+
+.drag-drop__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drag-drop__item {
+  box-sizing: border-box;
+  display: inline-grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.25rem;
+  min-width: 44px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 3px solid var(--color-muted);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+button.drag-drop__item {
+  cursor: grab;
+  /* Only the items keep a finger from scrolling the page, so they can be
+     dragged; everything else scrolls as usual. */
+  touch-action: none;
+}
+
+button.drag-drop__item:hover {
+  background: var(--color-action-soft);
+}
+
+/* Picked up: a thicker border, as for a chosen picture. */
+.drag-drop__item[aria-pressed="true"] {
+  border-width: 6px;
+  border-color: var(--color-action);
+  padding: calc(0.5rem - 3px) calc(1rem - 3px);
+  background: var(--color-action-soft);
+}
+
+.drag-drop__item--dragging {
+  position: relative;
+  z-index: 1;
+  cursor: grabbing;
+  box-shadow: var(--shadow-raised);
+}
+
+.drag-drop__picture {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(15vh, 7rem);
+  object-fit: contain;
+  border-radius: 0.5rem;
+  pointer-events: none;
+}
+
+.drag-drop__text {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.drag-drop__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.drag-drop__status {
+  justify-self: center;
+  min-height: 1.4em;
+  text-align: center;
+}
