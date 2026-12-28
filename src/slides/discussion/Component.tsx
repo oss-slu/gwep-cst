@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { ui } from "../../app/copy.ts";
+import { ShowHideButton } from "../../ui/ShowHideButton.tsx";
 import { SlideImage } from "../image/SlideImage.tsx";
 import type { SlideProps } from "../types.ts";
 import type { DiscussionSlideData } from "./schema.ts";
@@ -34,30 +35,15 @@ function FollowUps({ questions }: { readonly questions: readonly string[] }) {
 
   return (
     <>
-      <button
-        type="button"
-        className="button discussion__toggle"
-        aria-expanded={shown}
-        aria-controls={listId}
-        onClick={() => {
+      <ShowHideButton
+        shown={shown}
+        controls={listId}
+        show={show}
+        hide={hide}
+        onToggle={() => {
           setShown((visible) => !visible);
         }}
-      >
-        {/* Both labels share one cell, as on the Reveal slide, so the button
-            keeps its width. The hidden label is left out of its name. */}
-        <span
-          className={shown ? "discussion__label--hidden" : undefined}
-          aria-hidden={shown}
-        >
-          {show}
-        </span>
-        <span
-          className={shown ? undefined : "discussion__label--hidden"}
-          aria-hidden={!shown}
-        >
-          {hide}
-        </span>
-      </button>
+      />
       <div id={listId} className="discussion__follow-ups" aria-live="polite">
         {shown && (
           <ul>

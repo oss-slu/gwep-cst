@@ -52,28 +52,42 @@
       ]
     },
     {
-      "type": "reveal",
+      "type": "quiz",
       "id": "question-1",
       "notes": "Placeholder until GWEP supplies the content for this session.",
       "prompt": "Placeholder quiz question 1.",
-      "image": {
-        "src": "/media/quiz-game/placeholder-1.png",
-        "alt": "Placeholder picture 1 for quiz question 1. GWEP will supply the real picture.",
-        "decorative": false
-      },
-      "answer": "Placeholder answer: GWEP will supply the real answer."
+      "options": [
+        {
+          "text": "Placeholder option 1",
+          "correct": true
+        },
+        {
+          "text": "Placeholder option 2"
+        },
+        {
+          "text": "Placeholder option 3"
+        }
+      ],
+      "explanation": "Placeholder explanation until GWEP supplies it."
     },
     {
-      "type": "reveal",
+      "type": "quiz",
       "id": "question-2",
       "notes": "Placeholder until GWEP supplies the content for this session.",
       "prompt": "Placeholder quiz question 2.",
-      "image": {
-        "src": "/media/quiz-game/placeholder-2.png",
-        "alt": "Placeholder picture 2 for quiz question 2. GWEP will supply the real picture.",
-        "decorative": false
-      },
-      "answer": "Placeholder answer: GWEP will supply the real answer."
+      "options": [
+        {
+          "text": "Placeholder option 1",
+          "correct": true
+        },
+        {
+          "text": "Placeholder option 2"
+        },
+        {
+          "text": "Placeholder option 3"
+        }
+      ],
+      "explanation": "Placeholder explanation until GWEP supplies it."
     },
     {
       "type": "title",

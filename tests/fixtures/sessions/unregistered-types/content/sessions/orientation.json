@@ -9,7 +9,7 @@
       "heading": "Fixture heading"
     },
     {
-      "type": "quiz",
+      "type": "not-a-slide-type",
       "id": "quiz-1",
       "question": "Fixture question"
     }

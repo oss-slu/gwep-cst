@@ -50,10 +50,9 @@ The thirteen sessions besides Orientation hold placeholder content until GWEP su
 | `art/` | `placeholder-1.png` | none |
 | `animals/` | `placeholder-1.png` to `placeholder-4.png` | none |
 | `using-money/` | `placeholder-1.png` to `placeholder-4.png` | none |
-| `number-games/` | `placeholder-1.png`, `placeholder-2.png` | none |
+| `number-games/` | `placeholder-1.png` | none |
 | `word-games/` | `placeholder-1.png` | chime, knock, whistle |
 | `transportation/` | `placeholder-1.png` to `placeholder-3.png` | chime, knock, whistle |
-| `quiz-game/` | `placeholder-1.png`, `placeholder-2.png` | none |
 
 Every picture's description and every sound's description starts with "Placeholder", and each slide's facilitator notes say the content is a placeholder. Two items in these sessions are not placeholders and must be kept when the rest is replaced: Childhood's question "How did you get to school?" and the Number Games answer 64, both GWEP corrections from `docs/PROJECT_CONTEXT.md` section 10. Their slides' facilitator notes say so.
 

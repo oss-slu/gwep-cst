@@ -1,0 +1,11 @@
+.show-hide {
+  display: inline-grid;
+}
+
+.show-hide > span {
+  grid-area: 1 / 1;
+}
+
+.show-hide__label--hidden {
+  visibility: hidden;
+}

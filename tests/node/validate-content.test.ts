@@ -82,7 +82,7 @@ describe("validate-content", () => {
       `${SESSIONS}/childhood.json: slides[0].type: Unknown slide type "drag-drop". ${registered}`,
     );
     expect(result.stderr).toContain(
-      `${SESSIONS}/orientation.json: slides[1].type: Unknown slide type "quiz". ${registered}`,
+      `${SESSIONS}/orientation.json: slides[1].type: Unknown slide type "not-a-slide-type". ${registered}`,
     );
   });
 

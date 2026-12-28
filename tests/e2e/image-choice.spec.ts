@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoBlockingAxe, openSlide, viewports } from "./slide-preview.ts";
-import { measureSlideText } from "./slide-text.ts";
+import { expectLegibleText, measureSlideText } from "./slide-text.ts";
 
 const picture = (alt: string) => ({
   src: "/media/test/landmark.png",
@@ -47,17 +47,11 @@ for (const viewport of viewports) {
       page,
     }) => {
       await open(page, six);
-      const facts = await measureSlideText(
+      await expectLegibleText(
         page,
         ".slide h2, .image-choice__caption",
+        1 + captions.length,
       );
-      expect(facts.horizontalScroll).toBe(false);
-      expect(facts.texts).toHaveLength(1 + captions.length);
-      for (const text of facts.texts) {
-        expect(text.fontSize, text.text).toBeGreaterThanOrEqual(24);
-        expect(text.contrast, text.text).toBeGreaterThanOrEqual(7);
-        expect(text.insideWidth, text.text).toBe(true);
-      }
       for (const box of await boxesOf(page)) {
         expect(box.width).toBeGreaterThanOrEqual(44);
         expect(box.height).toBeGreaterThanOrEqual(44);
@@ -150,16 +144,11 @@ for (const viewport of viewports) {
       await open(page, two);
       const [first, second] = await boxesOf(page);
       expect(first?.y).toBe(second?.y);
-      const facts = await measureSlideText(
+      const facts = await expectLegibleText(
         page,
         ".slide h2, .image-choice__caption",
       );
-      expect(facts.horizontalScroll).toBe(false);
       expect(facts.fitsViewport).toBe(true);
-      for (const text of facts.texts) {
-        expect(text.fontSize, text.text).toBeGreaterThanOrEqual(24);
-        expect(text.contrast, text.text).toBeGreaterThanOrEqual(7);
-      }
       await expectNoBlockingAxe(page);
     });
   });

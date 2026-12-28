@@ -7,19 +7,6 @@
   gap: 1rem;
 }
 
-/* Both labels share one grid cell, so the button keeps one width. */
-.discussion__toggle {
-  display: inline-grid;
-}
-
-.discussion__toggle > span {
-  grid-area: 1 / 1;
-}
-
-.discussion__label--hidden {
-  visibility: hidden;
-}
-
 .discussion__follow-ups {
   max-width: 100%;
 }

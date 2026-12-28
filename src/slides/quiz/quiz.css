@@ -1,0 +1,109 @@
+/*
+ * Top-aligned with the answer last, so guessing or revealing never moves
+ * the question, the options or the button.
+ */
+.slide.quiz {
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+/* One column on a phone, at most three on larger screens. */
+.quiz__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 60rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .quiz__options {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(12rem, calc((100% - 1.5rem) / 3)), 1fr)
+    );
+  }
+}
+
+.quiz__option {
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 3px solid var(--color-muted);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.quiz__option:hover {
+  background: var(--color-action-soft);
+}
+
+/* The group's guess: a thicker border, as on the picture choice slide. */
+.quiz__option[aria-pressed="true"] {
+  border-width: 6px;
+  border-color: var(--color-action);
+  padding: calc(0.5rem - 3px) calc(1rem - 3px);
+}
+
+.quiz__picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(20vh, 10rem);
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+
+.quiz__text {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* "Correct answer" takes its space from the start and appears only on the
+   right option once revealed: words and a check mark, not colour alone. */
+.quiz__correct {
+  visibility: hidden;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.quiz__option--correct {
+  background: var(--color-accent-soft);
+}
+
+.quiz__option--correct .quiz__correct {
+  visibility: visible;
+}
+
+.quiz__answer {
+  max-width: 100%;
+}
+
+.quiz__answer .slide__text {
+  padding: 0.125rem 1.25rem;
+  border-left: 0.375rem solid var(--color-accent);
+  border-radius: 0.75rem;
+  background: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .quiz__option {
+    transition: background-color 0.15s;
+  }
+}

@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { ui } from "../../app/copy.ts";
+import { ShowHideButton } from "../../ui/ShowHideButton.tsx";
 import { SlideImage } from "../image/SlideImage.tsx";
 import type { SlideProps } from "../types.ts";
 import type { RevealSlideData } from "./schema.ts";
@@ -20,31 +21,15 @@ export default function RevealSlide({ slide }: SlideProps<RevealSlideData>) {
     <section className="slide reveal">
       <h2 className="slide__heading">{slide.prompt}</h2>
       <SlideImage image={slide.image} />
-      <button
-        type="button"
-        className="button reveal__toggle"
-        aria-expanded={revealed}
-        aria-controls={answerId}
-        onClick={() => {
+      <ShowHideButton
+        shown={revealed}
+        controls={answerId}
+        show={show}
+        hide={hide}
+        onToggle={() => {
           setRevealed((shown) => !shown);
         }}
-      >
-        {/* Both labels share one cell, so the button keeps the width of the
-            longer one and does not move when its label changes. The hidden
-            label is left out of the button's name. */}
-        <span
-          className={revealed ? "reveal__label--hidden" : undefined}
-          aria-hidden={revealed}
-        >
-          {show}
-        </span>
-        <span
-          className={revealed ? undefined : "reveal__label--hidden"}
-          aria-hidden={!revealed}
-        >
-          {hide}
-        </span>
-      </button>
+      />
       <div id={answerId} className="reveal__answer" aria-live="polite">
         {revealed && <p className="slide__text">{slide.answer}</p>}
       </div>

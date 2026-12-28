@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import site from "../../content/site.json" with { type: "json" };
 import { expectNoBlockingAxe, openSlide, viewports } from "./slide-preview.ts";
-import { measureSlideText } from "./slide-text.ts";
+import { expectLegibleText } from "./slide-text.ts";
 
 const { ui } = site;
 
@@ -31,17 +31,6 @@ const questionOnly = {
 const toggle = (page: Page) =>
   page.getByRole("button", { name: /^(Show|Hide) more questions$/ });
 
-async function expectReadable(page: Page, count: number) {
-  const facts = await measureSlideText(page, ".slide h2, .slide li");
-  expect(facts.horizontalScroll).toBe(false);
-  expect(facts.texts).toHaveLength(count);
-  for (const text of facts.texts) {
-    expect(text.fontSize, text.text).toBeGreaterThanOrEqual(24);
-    expect(text.contrast, text.text).toBeGreaterThanOrEqual(7);
-    expect(text.insideWidth, text.text).toBe(true);
-  }
-}
-
 for (const viewport of viewports) {
   test.describe(`discussion slide on a ${viewport.name}`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
@@ -53,12 +42,12 @@ for (const viewport of viewports) {
       await expect(
         page.getByAltText("Fixture picture description"),
       ).toBeVisible();
-      await expectReadable(page, 1);
+      await expectLegibleText(page, ".slide h2, .slide li", 1);
       await expectNoBlockingAxe(page);
 
       await toggle(page).click();
       await expect(page.getByRole("listitem")).toHaveCount(3);
-      await expectReadable(page, 4);
+      await expectLegibleText(page, ".slide h2, .slide li", 4);
       await expectNoBlockingAxe(page);
     });
 
@@ -66,7 +55,7 @@ for (const viewport of viewports) {
       page,
     }) => {
       await openSlide(page, questionOnly);
-      await expectReadable(page, 1);
+      await expectLegibleText(page, ".slide h2, .slide li", 1);
       await expect(toggle(page)).toHaveCount(0);
       expect(
         await page.evaluate(

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /**
  * Layout facts measured in the page: for each element matching `selector`,
@@ -65,4 +65,25 @@ export function measureSlideText(page: Page, selector: string) {
         .length,
     };
   }, selector);
+}
+
+/**
+ * Every element matching `selector` (and `count` of them, when given) is at
+ * least 24px, at 7:1 contrast or better, and within the screen's width, with
+ * no horizontal scrolling. Returns the facts for further checks.
+ */
+export async function expectLegibleText(
+  page: Page,
+  selector: string,
+  count?: number,
+) {
+  const facts = await measureSlideText(page, selector);
+  expect(facts.horizontalScroll).toBe(false);
+  if (count !== undefined) expect(facts.texts).toHaveLength(count);
+  for (const text of facts.texts) {
+    expect(text.fontSize, text.text).toBeGreaterThanOrEqual(24);
+    expect(text.contrast, text.text).toBeGreaterThanOrEqual(7);
+    expect(text.insideWidth, text.text).toBe(true);
+  }
+  return facts;
 }

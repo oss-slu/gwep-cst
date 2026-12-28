@@ -512,6 +512,95 @@
                   ]
                 }
               ]
+            },
+            {
+              "name": "quiz",
+              "label": "Quiz: a question with options and a hidden answer",
+              "widget": "object",
+              "fields": [
+                {
+                  "name": "id",
+                  "label": "Slide id",
+                  "widget": "string",
+                  "hint": "A short name for this slide, such as landmark-1. Use lowercase letters, digits and hyphens. Keep it the same after the slide is published.",
+                  "pattern": [
+                    "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                    "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "notes",
+                  "label": "Facilitator notes",
+                  "widget": "text",
+                  "required": false,
+                  "hint": "Shown to the facilitator only, never to the group."
+                },
+                {
+                  "name": "prompt",
+                  "label": "Question",
+                  "widget": "string",
+                  "hint": "The question for the group, for example: How many minutes are in an hour?"
+                },
+                {
+                  "name": "options",
+                  "label": "Answer options",
+                  "widget": "list",
+                  "hint": "Between 2 and 6 options. Tick This is the right answer on exactly one.",
+                  "min": 2,
+                  "max": 6,
+                  "fields": [
+                    {
+                      "name": "text",
+                      "label": "Option",
+                      "widget": "string",
+                      "hint": "The words on the option, for example: 60."
+                    },
+                    {
+                      "name": "image",
+                      "label": "Picture",
+                      "widget": "object",
+                      "hint": "Optional. Tick Add Picture to show a picture on this option.",
+                      "fields": [
+                        {
+                          "name": "src",
+                          "label": "Picture",
+                          "widget": "image",
+                          "hint": "Upload a photo (JPEG, PNG, WebP or an iPhone photo). The editor makes it ready for the web, and the site makes smaller copies for phones and tablets."
+                        },
+                        {
+                          "name": "alt",
+                          "label": "Picture description",
+                          "widget": "string",
+                          "required": false,
+                          "hint": "Describe the picture for someone who cannot see it. Leave empty only if the picture is decorative."
+                        },
+                        {
+                          "name": "decorative",
+                          "label": "Decorative picture",
+                          "widget": "boolean",
+                          "required": false,
+                          "hint": "Tick only if the picture adds nothing to the meaning of the slide."
+                        }
+                      ],
+                      "required": false
+                    },
+                    {
+                      "name": "correct",
+                      "label": "This is the right answer",
+                      "widget": "boolean",
+                      "required": false,
+                      "hint": "Shown only when the facilitator presses Reveal answer."
+                    }
+                  ]
+                },
+                {
+                  "name": "explanation",
+                  "label": "Explanation",
+                  "widget": "text",
+                  "required": false,
+                  "hint": "Optional. Shown with the answer, for example: There are 60 minutes in an hour."
+                }
+              ]
             }
           ]
         }

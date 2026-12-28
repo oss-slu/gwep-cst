@@ -52,16 +52,22 @@
       ]
     },
     {
-      "type": "reveal",
+      "type": "quiz",
       "id": "when-im",
-      "notes": "GWEP-approved answer: keep 64 (docs/PROJECT_CONTEXT.md section 10 corrects the old 65). Only the picture and the question's wording are placeholders until GWEP supplies them.",
+      "notes": "GWEP-approved answer: keep 64 (docs/PROJECT_CONTEXT.md section 10 corrects the old 65). The question's wording and the other options are placeholders until GWEP supplies them.",
       "prompt": "Placeholder: finish the Beatles song title \"When I'm ___\".",
-      "image": {
-        "src": "/media/number-games/placeholder-1.png",
-        "alt": "Placeholder picture 1 for the Beatles song question. GWEP will supply the real picture.",
-        "decorative": false
-      },
-      "answer": "64"
+      "options": [
+        {
+          "text": "Placeholder option 1"
+        },
+        {
+          "text": "64",
+          "correct": true
+        },
+        {
+          "text": "Placeholder option 2"
+        }
+      ]
     },
     {
       "type": "reveal",
@@ -69,8 +75,8 @@
       "notes": "Placeholder until GWEP supplies the content for this session.",
       "prompt": "Placeholder: how many are in the jar?",
       "image": {
-        "src": "/media/number-games/placeholder-2.png",
-        "alt": "Placeholder picture 2 for the counting question. GWEP will supply the real picture.",
+        "src": "/media/number-games/placeholder-1.png",
+        "alt": "Placeholder picture 1 for the counting question. GWEP will supply the real picture.",
         "decorative": false
       },
       "answer": "Placeholder answer: GWEP will supply the real answer."
