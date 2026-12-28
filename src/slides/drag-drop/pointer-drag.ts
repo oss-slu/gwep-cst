@@ -37,18 +37,21 @@ export function usePointerDrag(onDrop: (x: number, y: number) => void) {
           x: event.clientX,
           y: event.clientY,
         };
+        // A mouse's later moves go to whatever is under it, and the first
+        // move of a quick drag is often already outside the item: capture
+        // them. A finger or pen is captured by the browser already, and
+        // capturing it again can stop a tap from becoming a click.
+        if (event.pointerType === "mouse") {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
       },
       onPointerMove(event: PointerEvent<HTMLElement>) {
         const from = start.current;
         if (from?.id !== event.pointerId) return;
         const x = event.clientX - from.x;
         const y = event.clientY - from.y;
-        if (!dragged.current) {
-          if (Math.hypot(x, y) < DRAG_THRESHOLD) return;
-          dragged.current = true;
-          // Keeps the events coming when a fast mouse leaves the item.
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }
+        if (!dragged.current && Math.hypot(x, y) < DRAG_THRESHOLD) return;
+        dragged.current = true;
         setOffset({ x, y });
       },
       onPointerUp(event: PointerEvent<HTMLElement>) {

@@ -240,8 +240,10 @@ describe("drag and drop slide", () => {
 describe("dragging an item", () => {
   // jsdom has no layout: each area gets a box 100px tall, one below the
   // other, in page order (Still to sort, Farm, Wild).
+  let capture = vi.fn();
   beforeEach(() => {
-    HTMLElement.prototype.setPointerCapture = vi.fn();
+    capture = vi.fn();
+    HTMLElement.prototype.setPointerCapture = capture;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
       function (this: HTMLElement) {
         const areas = [...document.querySelectorAll(".drag-drop__area")];
@@ -276,6 +278,19 @@ describe("dragging an item", () => {
       format(text.moved, { item: "Lion", group: "Wild" }),
     );
     expect(screen.queryByRole("button", { pressed: true })).toBeNull();
+  });
+
+  it("captures a mouse on press, so a quick drag that leaves the item still counts; leaves a finger to the browser", () => {
+    render(<DragDrop slide={slide} />);
+    const lion = item("Lion");
+    fireEvent.pointerDown(lion, { ...pointer, pointerType: "touch" });
+    expect(capture).not.toHaveBeenCalled();
+    fireEvent.pointerDown(lion, {
+      ...pointer,
+      pointerType: "mouse",
+      pointerId: 7,
+    });
+    expect(capture).toHaveBeenCalledWith(7);
   });
 
   it("leaves the item where it was when let go outside every group", () => {

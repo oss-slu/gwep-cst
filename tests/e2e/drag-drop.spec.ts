@@ -126,7 +126,8 @@ test("dragging with a mouse moves an item to the group it is dropped on", async 
   const to = await center(area(page, "Wild animals"));
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
-  await page.mouse.move(to.x, to.y, { steps: 10 });
+  // A quick drag: the first move is already outside the item.
+  await page.mouse.move(to.x, to.y, { steps: 2 });
   await page.mouse.up();
   await expect(itemsIn(page, "Wild animals")).toHaveText(["Zebra"]);
   await expect(status(page)).toHaveText("Zebra moved to Wild animals.");
@@ -150,10 +151,16 @@ test.describe("on a touch screen", () => {
     isMobile: true,
   });
 
-  test("a finger can drag an item to a group, or tap to pick it up and place it", async ({
+  test("a finger can tap to pick an item up and place it, or drag it to a group", async ({
     page,
   }) => {
     await openSlide(page, sorting);
+    // Taps first: Chromium does not count a touch that comes straight after
+    // a drag as a new tap, though a person always pauses between the two.
+    await item(page, "Lion").tap();
+    await target(page, "Wild animals").tap();
+    await expect(itemsIn(page, "Wild animals")).toHaveText(["Lion"]);
+
     const from = await center(item(page, "Cow"));
     const to = await center(area(page, "Farm animals"));
     const cdp = await page.context().newCDPSession(page);
@@ -174,9 +181,5 @@ test.describe("on a touch screen", () => {
     }
     await touch("touchEnd");
     await expect(itemsIn(page, "Farm animals")).toHaveText(["Cow"]);
-
-    await item(page, "Lion").tap();
-    await target(page, "Wild animals").tap();
-    await expect(itemsIn(page, "Wild animals")).toHaveText(["Lion"]);
   });
 });
