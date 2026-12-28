@@ -9,15 +9,19 @@ import type { Dirent } from "node:fs";
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  checkAudible,
   checkAudioStreams,
+  checkDuration,
   checkLoudness,
   checkPixels,
   checkSize,
   classifyPath,
   imageDimensions,
   imageFormatOf,
+  type AudioFormat,
   type MediaType,
 } from "./media/rules.ts";
+import { soundCopyFile } from "./media/sounds.ts";
 import {
   checkTools,
   decodeImage,
@@ -29,6 +33,7 @@ import {
   type MediaFinding,
   type MediaUse,
 } from "./publishing-help/media-report.ts";
+import { slidePlace } from "./publishing-help/places.ts";
 import type { MediaCode, Report } from "./publishing-help/report.ts";
 
 const MEDIA = "public/media";
@@ -41,11 +46,14 @@ if (reportFlag !== -1 && reportFile === undefined) {
   process.exit(2);
 }
 
+/** Problems with files under public/media, printed with where each is used. */
+const fileProblems: { readonly file: string; readonly message: string }[] = [];
+/** Problems with references in session files. */
 const problems: string[] = [];
 const warnings: string[] = [];
 const findings: MediaFinding[] = [];
 const report = (file: string, message: string, code: MediaCode) => {
-  problems.push(`${file}: ${message}`);
+  fileProblems.push({ file, message });
   findings.push({ file, code });
 };
 
@@ -119,6 +127,47 @@ for (const { entry, relative } of entries) {
   checks.push({ file, ...kind });
 }
 
+/**
+ * A sound staff uploaded must be one usable recording, at most a minute
+ * long, with sound in it. Its loudness does not matter: the build makes the
+ * copy the site plays at -16 LUFS (#62), and that copy is what is measured.
+ */
+async function checkSound(file: string, format: AudioFormat): Promise<void> {
+  const probe = await probeAudio(file);
+  const streamProblems = checkAudioStreams(
+    format,
+    probe.container,
+    probe.streams,
+  );
+  for (const message of streamProblems) report(file, message, "sound-format");
+  if (streamProblems.length > 0) return;
+  if (probe.duration === undefined) {
+    report(
+      file,
+      "its length could not be read; it may be damaged",
+      "unreadable",
+    );
+    return;
+  }
+  const tooLong = checkDuration(probe.duration);
+  if (tooLong !== undefined) {
+    report(file, tooLong, "sound-too-long");
+    return;
+  }
+  const silent = checkAudible((await measureLoudness(file)).integrated);
+  if (silent !== undefined) {
+    report(file, silent, "sound-silent");
+    return;
+  }
+  const copy = await soundCopyFile(process.cwd(), file.slice("public".length));
+  for (const message of checkLoudness(await measureLoudness(copy)))
+    report(
+      file,
+      `the copy made at the site's loudness: ${message}`,
+      "sound-loudness",
+    );
+}
+
 // The tools are needed only when there is media to inspect.
 const passed = new Set<string>();
 if (checks.length > 0) {
@@ -133,7 +182,7 @@ if (checks.length > 0) {
 
 for (const check of checks) {
   const { file } = check;
-  const before = problems.length;
+  const before = fileProblems.length;
   try {
     const { size } = await stat(file);
     const sizeCheck = checkSize(check.kind, size);
@@ -171,23 +220,12 @@ for (const check of checks) {
           "unreadable",
         );
     } else {
-      const probe = await probeAudio(file);
-      const streamProblems = checkAudioStreams(
-        check.format,
-        probe.container,
-        probe.streams,
-      );
-      for (const message of streamProblems)
-        report(file, message, "sound-format");
-      if (streamProblems.length === 0) {
-        for (const message of checkLoudness(await measureLoudness(file)))
-          report(file, message, "sound-loudness");
-      }
+      await checkSound(file, check.format);
     }
   } catch (error) {
     report(file, describe(error), "unreadable");
   }
-  if (problems.length === before) passed.add(file);
+  if (fileProblems.length === before) passed.add(file);
 }
 
 // References must point at files that passed, so a rejected file, a symbolic
@@ -200,7 +238,7 @@ try {
 } catch (error) {
   if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 }
-const uses = new Map<string, MediaUse>();
+const uses = new Map<string, MediaUse & { readonly sessionFile: string }>();
 for (const name of sessionFiles) {
   const sessionFile = `${SESSIONS}/${name}`;
   let data: unknown;
@@ -212,7 +250,8 @@ for (const name of sessionFiles) {
   for (const { path, src } of mediaReferences(data)) {
     if (!src.startsWith("/media/")) continue; // validate-content rejects these.
     const file = `public${src}`;
-    if (!uses.has(file)) uses.set(file, { sessionData: data, path });
+    if (!uses.has(file))
+      uses.set(file, { sessionData: data, path, sessionFile });
     if (!passed.has(file)) {
       problems.push(
         `${sessionFile}: ${path}: ${src} is not a valid media file (${file} is missing or failed its checks)`,
@@ -234,13 +273,26 @@ if (reportFile !== undefined) {
   await writeFile(reportFile, `${JSON.stringify(result, null, 2)}\n`);
 }
 
+/** Where a file is used, such as ' (used on slide 7 "sounds" in content/sessions/food-planning.json)'. */
+function usedOn(file: string): string {
+  const use = uses.get(file);
+  if (use === undefined) return " (not used on any slide)";
+  const slide = slidePlace(use.sessionData, use.path)?.slide;
+  const name =
+    slide === undefined
+      ? ""
+      : ` on slide ${String(slide.number)}${slide.id === undefined ? "" : ` "${slide.id}"`}`;
+  return ` (used${name} in ${use.sessionFile})`;
+}
+
 for (const warning of warnings) console.warn(`warning: ${warning}`);
+for (const { file, message } of fileProblems)
+  console.error(`${file}: ${message}${usedOn(file)}`);
 for (const problem of problems) console.error(problem);
 const count = `${String(entries.length)} media file${entries.length === 1 ? "" : "s"}`;
-if (problems.length > 0) {
-  console.error(
-    `\nvalidate-media: ${String(problems.length)} problem(s) in ${count}.`,
-  );
+const total = fileProblems.length + problems.length;
+if (total > 0) {
+  console.error(`\nvalidate-media: ${String(total)} problem(s) in ${count}.`);
   process.exitCode = 1;
 } else {
   console.log(`validate-media: ${count} in ${MEDIA}, no problems.`);

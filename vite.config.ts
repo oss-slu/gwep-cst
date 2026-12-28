@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { localAdmin } from "./scripts/cms/admin-server.ts";
-import { pictureCopies } from "./scripts/media/picture-copies-plugin.ts";
+import { mediaCopies } from "./scripts/media/media-copies-plugin.ts";
 import { configDefaults, defineConfig } from "vitest/config";
 import site from "./content/site.json" with { type: "json" };
 
@@ -77,7 +77,7 @@ export default defineConfig(({ mode }) => ({
     siteTitle(),
     localAdmin(),
     // Picture sizes and smaller copies come from the picture files (#45).
-    pictureCopies(),
+    mediaCopies(),
     ...(mode === REQUEST_FIXTURE_MODE ? [requestFixtureSessions()] : []),
   ],
   ...(mode === REQUEST_FIXTURE_MODE && {

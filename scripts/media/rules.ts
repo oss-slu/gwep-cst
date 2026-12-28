@@ -5,6 +5,13 @@ export const IMAGE_MAX_BYTES = 2_000_000;
 /** A performance target, not a limit: larger images pass with a warning. */
 export const IMAGE_TARGET_BYTES = 500_000;
 export const AUDIO_MAX_BYTES = 5_000_000;
+/** The longest a sound may be, in seconds (#62). */
+export const AUDIO_MAX_SECONDS = 60;
+/**
+ * Quieter than this, in LUFS, a recording has no sound to make louder: it
+ * is silent or almost so (loudnorm reports silence as -inf, or about -70).
+ */
+export const AUDIBLE_MIN_LUFS = -60;
 /**
  * The most pixels a picture may have. The byte cap limits the file, but a
  * small file can decode to a huge picture, so this bounds what decoding can
@@ -143,7 +150,8 @@ const EXPECTED_AUDIO: Readonly<
 
 /**
  * The file must be the container and codec its extension says, with exactly
- * one stream: a single mono audio stream (no second track, no cover art).
+ * one stream: a single audio stream (no second track, no cover art). Any
+ * number of channels: the build mixes the copy the site plays to mono.
  */
 export function checkAudioStreams(
   format: AudioFormat,
@@ -176,18 +184,32 @@ export function checkAudioStreams(
         `audio codec is "${stream.codecName ?? "unknown"}"; .${format} files must use ${expected.codecs.join(" or ")}`,
       );
     }
-    if (stream.channels !== 1) {
-      problems.push(
-        `has ${String(stream.channels ?? "an unknown number of")} channels; sounds must be mono (1 channel)`,
-      );
-    }
   }
   return problems;
 }
 
+/** A sound longer than the limit fails. */
+export function checkDuration(seconds: number): string | undefined {
+  return seconds > AUDIO_MAX_SECONDS
+    ? `sound is ${seconds.toFixed(1)} s long, over the ${String(AUDIO_MAX_SECONDS)} s limit`
+    : undefined;
+}
+
+/** A recording with no sound in it fails: there is nothing to make louder. */
+export function checkAudible(
+  integrated: string | undefined,
+): string | undefined {
+  const loudness = parseMeasurement(integrated);
+  if (loudness !== undefined && loudness >= AUDIBLE_MIN_LUFS) return undefined;
+  return integrated === undefined
+    ? "sound is silent or almost silent (its loudness could not be measured)"
+    : `sound is silent or almost silent (measured ${integrated} LUFS)`;
+}
+
 /**
- * Loudness rules. Values are compared exactly as the measuring tool reports
- * them, without rounding again. A missing or non-finite value fails.
+ * Loudness rules, for the copy the site plays (the build makes it, #62).
+ * Values are compared exactly as the measuring tool reports them, without
+ * rounding again. A missing or non-finite value fails.
  */
 export function checkLoudness(measured: {
   readonly integrated: string | undefined;

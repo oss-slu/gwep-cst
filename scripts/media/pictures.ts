@@ -2,7 +2,7 @@
 // module adds what the site needs from the picture file itself: its width and
 // height, so the page reserves its space while it loads, and the smaller
 // copies the build makes for phones and tablets. validate-content and the
-// build (scripts/media/picture-copies-plugin.ts) both use it, so the checks
+// build (scripts/media/media-copies-plugin.ts) both use it, so the checks
 // see exactly what the site serves.
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -13,6 +13,8 @@ import {
   imageFormatOf,
   type Dimensions,
 } from "./rules.ts";
+import { cachedCopy } from "./copy-cache.ts";
+import { COPY_ENCODING, makePictureCopy } from "./tools.ts";
 
 /** Widths of the smaller copies, kept only when narrower than the picture. */
 export const COPY_WIDTHS: readonly number[] = [400, 800, 1600];
@@ -176,4 +178,21 @@ export function readPictureSize(
     size !== undefined && size.width > 0 && size.height > 0 ? size : undefined;
   sizeCache.set(file, { mtimeMs, size: usable });
   return usable;
+}
+
+/** A picture's smaller copy, made once per picture contents, width and settings. */
+export function pictureCopy(
+  root: string,
+  src: string,
+  width: number,
+): Promise<Buffer> {
+  const original = publicFile(root, src);
+  return cachedCopy({
+    root,
+    folder: "picture-copies",
+    original,
+    settings: `${String(width)}\n${COPY_ENCODING}`,
+    extension: "webp",
+    make: (output) => makePictureCopy(original, width, output),
+  });
 }

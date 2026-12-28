@@ -110,7 +110,12 @@ export function audioFields(
     widget: "object",
     ...(hint === undefined ? {} : { hint }),
     fields: [
-      { name: "src", label: "Sound file", widget: "file" },
+      {
+        name: "src",
+        label: "Sound file",
+        widget: "file",
+        hint: "An MP3, M4A or OGG recording, up to 5 MB and 1 minute. Upload it as it is: the site makes every sound the same loudness.",
+      },
       {
         name: "description",
         label: "Sound description",

@@ -5,7 +5,11 @@ import {
   IMAGE_MAX_BYTES,
   IMAGE_MAX_PIXELS,
   IMAGE_TARGET_BYTES,
+  AUDIBLE_MIN_LUFS,
+  AUDIO_MAX_SECONDS,
+  checkAudible,
   checkAudioStreams,
+  checkDuration,
   checkLoudness,
   checkPixels,
   checkSize,
@@ -189,9 +193,9 @@ describe("audio streams", () => {
     );
   });
 
-  it("rejects stereo, a second audio stream and embedded cover art", () => {
+  it("accepts stereo, which the build mixes to mono, but rejects a second audio stream and embedded cover art", () => {
     expect(checkAudioStreams("mp3", "mp3", [{ ...mono, channels: 2 }])).toEqual(
-      ["has 2 channels; sounds must be mono (1 channel)"],
+      [],
     );
     expect(checkAudioStreams("mp3", "mp3", [mono, mono])).toEqual([
       "has 2 audio streams; exactly 1 is allowed",
@@ -207,6 +211,32 @@ describe("audio streams", () => {
     expect(checkAudioStreams("mp3", "mp3", [])).toEqual([
       "has 0 audio streams; exactly 1 is allowed",
     ]);
+  });
+});
+
+describe("sound length and silence", () => {
+  it("allows a sound up to the limit and rejects a longer one", () => {
+    expect(checkDuration(AUDIO_MAX_SECONDS)).toBeUndefined();
+    expect(checkDuration(AUDIO_MAX_SECONDS + 0.05)).toBe(
+      "sound is 60.0 s long, over the 60 s limit",
+    );
+    expect(checkDuration(75.25)).toBe(
+      "sound is 75.3 s long, over the 60 s limit",
+    );
+  });
+
+  it("rejects silence, near silence and a loudness that cannot be measured, whatever the level otherwise", () => {
+    expect(checkAudible("-30.5")).toBeUndefined();
+    expect(checkAudible(String(AUDIBLE_MIN_LUFS))).toBeUndefined();
+    expect(checkAudible("-70.0")).toBe(
+      "sound is silent or almost silent (measured -70.0 LUFS)",
+    );
+    expect(checkAudible("-inf")).toBe(
+      "sound is silent or almost silent (measured -inf LUFS)",
+    );
+    expect(checkAudible(undefined)).toBe(
+      "sound is silent or almost silent (its loudness could not be measured)",
+    );
   });
 });
 

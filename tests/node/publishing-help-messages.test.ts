@@ -165,14 +165,14 @@ describe("describeProblem (#80)", () => {
       describeProblem(
         {
           kind: "media",
-          code: "sound-loudness",
+          code: "sound-silent",
           media: "sound",
           slide: { number: 6, id: "sounds", type: "sounds" },
         },
         fields,
       ),
     ).toBe(
-      "Slide 6 (sounds): the sound is not at the standard loudness. Send the sound to OSS to prepare it.",
+      "Slide 6 (sounds): the sound is silent. Check the recording and upload it again.",
     );
   });
 

@@ -69,11 +69,17 @@ Pictures and sounds live in `public/media/<folder>/<file>`. `npm run validate-me
 | Rule | Limit |
 | --- | --- |
 | Pictures | `.jpg`, `.jpeg`, `.png`, `.webp` or `.avif`, whose contents really are that format and decode fully; at most 2,000,000 bytes and 16,000,000 pixels (read from the header before decoding, and enforced again by the decoder). Above 500,000 bytes prints a warning (a target, not a limit) |
-| Sounds | `.mp3` (MP3), `.m4a` (AAC) or `.ogg` (Vorbis or Opus), with exactly one mono audio stream and no cover art; at most 5,000,000 bytes per clip |
-| Loudness | Integrated loudness from -17.0 to -15.0 LUFS (target -16), and true peak at or below -1.0 dBTP, as measured by FFmpeg's `loudnorm` filter (ITU-R BS.1770). A clip that cannot be measured, for example silence or under 0.4 s, fails |
+| Sounds | `.mp3` (MP3), `.m4a` (AAC) or `.ogg` (Vorbis or Opus), with exactly one audio stream (mono or stereo) and no cover art; at most 5,000,000 bytes and 60 seconds per clip; not silent (quieter than -60 LUFS fails). The recording level does not matter |
+| Loudness | Checked on the copy the site plays (below): integrated loudness from -17.0 to -15.0 LUFS (target -16), and true peak at or below -1.0 dBTP, as measured by FFmpeg's `loudnorm` filter (ITU-R BS.1770) |
 | References | Every `/media/` path in `content/sessions/*.json` must be a file that passed these checks |
 
 Sizes are decimal: 1 MB = 1,000,000 bytes. Files must be regular files (not symbolic links), and other files, including hidden ones such as `.DS_Store`, fail.
+
+### Sound loudness
+
+Staff upload a sound as it is (#62). The build makes the copy the site plays: two-pass `loudnorm` to -16 LUFS with a true peak at most -1.5 dBTP (`linear=true`), mixed to mono, 48 kHz MP3 at 96 kbit/s, without the original's metadata (`makeSoundCopy` in `scripts/media/tools.ts`, the same step `scripts/make-placeholder-media.ts` uses). The session the app loads points each sound at `/media-copies/<folder>/<file>/sound.mp3`; the uploaded file in `public/media/` is never changed. `validate-media` makes each copy and measures it, so the build fails rather than ship a clip at the wrong loudness. Copies are never committed: they are kept in `node_modules/.cache/sound-copies`, named by the recording's contents and the settings, so an unchanged sound is not converted again, and the dev server makes each one on first request.
+
+Build time: `validate-media` takes about 3.8 s with no cached copies and 3.5 s with them (2.4 s before #62), for the 49 placeholder files; CI starts with no cache and needs no cache step at this size.
 
 ### Picture sizes and smaller copies
 

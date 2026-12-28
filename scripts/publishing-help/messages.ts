@@ -132,9 +132,13 @@ function mediaMessage(problem: MediaReportProblem): string {
     case "unreadable":
       return `${where} is damaged or cannot be read. Upload it again.`;
     case "sound-format":
-      return `${where} must be one plain (mono) track. Send the sound to OSS to prepare it.`;
+      return `${where} must be a single sound track, with no picture inside it. Save it again as an MP3 and upload it.`;
+    case "sound-too-long":
+      return `${where} is longer than 1 minute. Use a shorter clip and upload it again.`;
+    case "sound-silent":
+      return `${where} is silent. Check the recording and upload it again.`;
     case "sound-loudness":
-      return `${where} is not at the standard loudness. Send the sound to OSS to prepare it.`;
+      return `${where} could not be made the standard loudness. Send the sound to OSS.`;
     case "missing-file":
       return `${where} file is missing. Upload it again.`;
   }
