@@ -31,6 +31,8 @@ export const MEDIA_CODES = [
   "wrong-type",
   "unreadable",
   "sound-format",
+  "sound-too-long",
+  "sound-silent",
   "sound-loudness",
   "missing-file",
 ] as const;

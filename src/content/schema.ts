@@ -43,6 +43,20 @@ export const PICTURE_COPY_PATH = new RegExp(
   `^/media-copies/(${MEDIA_FILE}\\.(?:${PICTURE_EXTENSIONS.join("|")}))/([1-9][0-9]*)\\.webp$`,
 );
 
+const SOUND_EXTENSIONS = ["mp3", "m4a", "ogg"] as const;
+
+/** A sound uploaded to the site: /media/<folder>/<file>.<mp3|m4a|ogg>. */
+export const SOUND_PATH = mediaPattern(SOUND_EXTENSIONS);
+
+/**
+ * The copy of a sound the build makes at the site's loudness
+ * (scripts/media/sounds.ts): /media-copies/<folder>/<file>.<ext>/sound.mp3.
+ * Never uploaded.
+ */
+export const SOUND_COPY_PATH = new RegExp(
+  `^/media-copies/(${MEDIA_FILE}\\.(?:${SOUND_EXTENSIONS.join("|")}))/sound\\.mp3$`,
+);
+
 function mediaPath(kind: string, extensions: readonly string[]) {
   const pattern = mediaPattern(extensions);
   return z
@@ -134,8 +148,20 @@ export const imageSchema = z
   );
 
 /** A sound clip with the text description every sound needs (AGENTS.md rule 6). */
+/**
+ * A sound and its description. Content files give the uploaded sound; the
+ * build points `src` at the copy it makes at the site's loudness (#62)
+ * before this schema checks the session the app loads.
+ */
 export const audioSchema = z.strictObject({
-  src: mediaPath("Audio", ["mp3", "m4a", "ogg"]),
+  src: z
+    .string()
+    .check(
+      z.refine(
+        (path) => SOUND_PATH.test(path) || SOUND_COPY_PATH.test(path),
+        `Audio path must look like /media/<folder>/<file> and end in .${SOUND_EXTENSIONS.join(", .")}`,
+      ),
+    ),
   description: requiredText("Audio description"),
 });
 

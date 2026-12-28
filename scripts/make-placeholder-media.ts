@@ -10,6 +10,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { crc32, deflateSync } from "node:zlib";
+import { makeSoundCopy } from "./media/tools.ts";
 
 const run = promisify(execFile);
 const MEDIA = "public/media";
@@ -196,51 +197,9 @@ async function sounds(out: string) {
       "1",
       raw,
     ]);
-    // Two-pass loudness normalisation to -16 LUFS, true peak at most -1.5 dBTP.
-    const target = "I=-16:TP=-1.5:LRA=11";
-    const first = await ffmpeg([
-      "-i",
-      raw,
-      "-af",
-      `loudnorm=${target}:print_format=json`,
-      "-f",
-      "null",
-      "-",
-    ]);
-    const measured = JSON.parse(
-      first.slice(first.lastIndexOf("{"), first.lastIndexOf("}") + 1),
-    ) as Record<string, string>;
-    const second = [
-      target,
-      `measured_I=${measured.input_i ?? ""}`,
-      `measured_TP=${measured.input_tp ?? ""}`,
-      `measured_LRA=${measured.input_lra ?? ""}`,
-      `measured_thresh=${measured.input_thresh ?? ""}`,
-      `offset=${measured.target_offset ?? ""}`,
-      "linear=true",
-    ].join(":");
+    // The same two-pass step the build uses for every sound staff upload.
     const file = join(out, `${name}.mp3`);
-    await ffmpeg([
-      "-v",
-      "error",
-      "-i",
-      raw,
-      "-af",
-      `loudnorm=${second}`,
-      "-ar",
-      "48000",
-      "-ac",
-      "1",
-      "-c:a",
-      "libmp3lame",
-      "-b:a",
-      "96k",
-      "-map_metadata",
-      "-1",
-      "-id3v2_version",
-      "0",
-      file,
-    ]);
+    await makeSoundCopy(raw, file);
     await rm(raw);
     console.log(`${file}: made`);
   }

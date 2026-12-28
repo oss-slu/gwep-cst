@@ -3,6 +3,7 @@ import { execFile } from "node:child_process";
 import {
   mkdir,
   mkdtemp,
+  readdir,
   readFile,
   rm,
   stat,
@@ -14,7 +15,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { imageDimensions, imageFormatOf } from "../../scripts/media/rules.ts";
-import { decodeImage } from "../../scripts/media/tools.ts";
+import { decodeImage, measureLoudness } from "../../scripts/media/tools.ts";
 import { parseReport } from "../../scripts/publishing-help/report.ts";
 import {
   AAC,
@@ -104,6 +105,7 @@ beforeAll(async () => {
     // About -16 LUFS overall, with brief near-full-scale clicks.
     audio(at("peaky.mp3"), tone(0.2238, 4, "+0.95*lt(mod(t,0.5),0.0004)"), MP3),
     audio(at("silent.mp3"), "anullsrc=r=48000:cl=mono:d=3", MP3),
+    audio(at("long.mp3"), tone(0.2238, 61), MP3),
     twoStreams(at("two-streams.m4a")),
   ]);
   await padPng(at("big.png"), 700_000);
@@ -212,28 +214,13 @@ realMedia("validate-media with real files", () => {
       'file contents are "mp3", not the ogg format its .ogg extension says',
     ],
     ["truncated.png", "truncated.png", "image could not be decoded: "],
-    [
-      "stereo.mp3",
-      "stereo.mp3",
-      "has 2 channels; sounds must be mono (1 channel)",
-    ],
     ["two.m4a", "two-streams.m4a", "has 2 audio streams; exactly 1 is allowed"],
     [
-      "quiet.mp3",
-      "quiet.mp3",
-      "LUFS is outside the allowed -17 to -15 LUFS (target -16 LUFS)",
-    ],
-    [
-      "loud.mp3",
-      "loud.mp3",
-      "LUFS is outside the allowed -17 to -15 LUFS (target -16 LUFS)",
-    ],
-    ["peaky.mp3", "peaky.mp3", "dBTP is above the -1.0 dBTP limit"],
-    [
       "silent.mp3",
       "silent.mp3",
-      "integrated loudness could not be measured (got -inf)",
+      "sound is silent or almost silent (measured -inf LUFS)",
     ],
+    ["long.mp3", "long.mp3", "sound is 61.0 s long, over the 60 s limit"],
     ["a.gif", "ok.png", 'Unsupported file type ".gif"'],
     ["a.wav", "ok.mp3", 'Unsupported file type ".wav"'],
     [
@@ -291,13 +278,48 @@ realMedia("validate-media with real files", () => {
     expect(await decodeImage(join(library, "ok.png"))).toBeUndefined();
   });
 
-  it("measures the loudness of the passing tone inside the range, without rounding", async () => {
-    const dir = await project({ "loud.mp3": "loud.mp3" });
+  it.each(["stereo.mp3", "quiet.mp3", "loud.mp3", "peaky.mp3"])(
+    "passes %s as uploaded: the copy the site plays is mono at -16 LUFS with a safe peak",
+    async (name) => {
+      const dir = await project({ [name]: name });
+      const result = await validate(dir);
+      expect(result.stderr).toBe("");
+      expect(result.code).toBe(0);
+      // The upload is unchanged; its copy is in the project's cache.
+      expect(await readFile(join(dir, "public/media/test", name))).toEqual(
+        await readFile(join(library, name)),
+      );
+      const cache = join(dir, "node_modules/.cache/sound-copies");
+      const [copy] = await readdir(cache);
+      const { integrated, truePeak } = await measureLoudness(
+        join(cache, String(copy)),
+      );
+      expect(Number(integrated)).toBeGreaterThanOrEqual(-17);
+      expect(Number(integrated)).toBeLessThanOrEqual(-15);
+      expect(Number(truePeak)).toBeLessThanOrEqual(-1);
+    },
+  );
+
+  it("names the slide that uses a sound with a problem", async () => {
+    const dir = await project(
+      { "silent.mp3": "silent.mp3" },
+      {
+        "food.json": {
+          slides: [
+            { type: "title", id: "welcome" },
+            {
+              type: "sounds",
+              id: "sounds",
+              clips: [{ sound: { src: "/media/test/silent.mp3" } }],
+            },
+          ],
+        },
+      },
+    );
     const result = await validate(dir);
-    const measured = /integrated loudness (-?\d+(?:\.\d+)?) LUFS/.exec(
-      result.stderr,
-    )?.[1];
-    expect(Number(measured)).toBeGreaterThan(-15);
+    expect(result.stderr).toContain(
+      'public/media/test/silent.mp3: sound is silent or almost silent (measured -inf LUFS) (used on slide 2 "sounds" in content/sessions/food.json)',
+    );
   });
 
   it("rejects a symbolic link and a folder at the wrong depth", async () => {
@@ -323,13 +345,13 @@ realMedia("validate-media with real files", () => {
 
   it("requires each session reference to be a file that passed its checks", async () => {
     const dir = await project(
-      { "ok.png": "ok.png", "stereo.mp3": "stereo.mp3" },
+      { "ok.png": "ok.png", "silent.mp3": "silent.mp3" },
       {
         "orientation.json": {
           slides: [
             { image: { src: "/media/test/ok.png" } },
             { image: { src: "/media/test/missing.png" } },
-            { clips: [{ sound: { src: "/media/test/stereo.mp3" } }] },
+            { clips: [{ sound: { src: "/media/test/silent.mp3" } }] },
           ],
         },
       },
@@ -348,7 +370,7 @@ realMedia("validate-media with real files", () => {
       "content/sessions/orientation.json: slides[1].image.src: /media/test/missing.png is not a valid media file (public/media/test/missing.png is missing or failed its checks)",
     );
     expect(result.stderr).toContain(
-      "content/sessions/orientation.json: slides[2].clips[0].sound.src: /media/test/stereo.mp3 is not a valid media file",
+      "content/sessions/orientation.json: slides[2].clips[0].sound.src: /media/test/silent.mp3 is not a valid media file",
     );
     expect(result.stderr).toContain(
       "content/sessions/linked.json: slides[0].image.src: /media/test/link.png is not a valid media file",
@@ -372,8 +394,9 @@ realMedia("validate-media --report (#80)", () => {
         "over.png": "over.png",
         "huge.png": "huge.png",
         "truncated.png": "truncated.png",
-        "stereo.mp3": "stereo.mp3",
-        "quiet.mp3": "quiet.mp3",
+        "two.m4a": "two-streams.m4a",
+        "silent.mp3": "silent.mp3",
+        "long.mp3": "long.mp3",
         "unused.mp3": "over.mp3",
       },
       {
@@ -387,8 +410,9 @@ realMedia("validate-media --report (#80)", () => {
               type: "sounds",
               id: "sounds",
               clips: [
-                { sound: { src: "/media/test/stereo.mp3" } },
-                { sound: { src: "/media/test/quiet.mp3" } },
+                { sound: { src: "/media/test/two.m4a" } },
+                { sound: { src: "/media/test/silent.mp3" } },
+                { sound: { src: "/media/test/long.mp3" } },
               ],
             },
           ],
@@ -438,7 +462,13 @@ realMedia("validate-media --report (#80)", () => {
         },
         {
           kind: "media",
-          code: "sound-loudness",
+          code: "sound-silent",
+          media: "sound",
+          slide: slide(5, "sounds", "sounds"),
+        },
+        {
+          kind: "media",
+          code: "sound-too-long",
           media: "sound",
           slide: slide(5, "sounds", "sounds"),
         },
@@ -450,7 +480,7 @@ realMedia("validate-media --report (#80)", () => {
         },
       ]) as unknown,
     );
-    expect(report?.problems).toHaveLength(7);
+    expect(report?.problems).toHaveLength(8);
   });
 });
 

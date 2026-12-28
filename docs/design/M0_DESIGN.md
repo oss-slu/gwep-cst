@@ -183,8 +183,9 @@ Approved with this design on November 17, 2026.
 | Audio channels | Mono | Yes |
 | Audio loudness | −16 LUFS integrated target | Yes |
 | Audio true peak | −1 dBTP ceiling | Yes |
+| Audio length | 60 seconds maximum per clip (since #62) | Yes |
 
-CI media validation enforces the mandatory limits (every row marked Yes) and fails the build on any violation. The 500 KB figure is an optimization target, not a cap: an otherwise compliant 700 KB image passes.
+CI media validation enforces the mandatory limits (every row marked Yes) and fails the build on any violation. Since #62 the channel, loudness and true peak rows apply to the copy of each sound that the build makes and the site plays; staff upload recordings at any level, mono or stereo. The 500 KB figure is an optimization target, not a cap: an otherwise compliant 700 KB image passes.
 
 **Hosting and previews**
 

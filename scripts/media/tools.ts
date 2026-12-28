@@ -111,6 +111,8 @@ export async function decodeImage(path: string): Promise<string | undefined> {
 export interface AudioProbe {
   readonly container: string | undefined;
   readonly streams: readonly AudioStream[];
+  /** In seconds, as the file's header says; undefined if it does not. */
+  readonly duration: number | undefined;
 }
 
 export async function probeAudio(path: string): Promise<AudioProbe> {
@@ -119,7 +121,7 @@ export async function probeAudio(path: string): Promise<AudioProbe> {
     "-v",
     "error",
     "-show_entries",
-    "format=format_name:stream=codec_type,codec_name,channels",
+    "format=format_name,duration:stream=codec_type,codec_name,channels",
     "-of",
     "json",
     ...input(path),
@@ -130,17 +132,46 @@ export async function probeAudio(path: string): Promise<AudioProbe> {
     );
   }
   const parsed = JSON.parse(result.stdout) as {
-    format?: { format_name?: string };
+    format?: { format_name?: string; duration?: string };
     streams?: { codec_type?: string; codec_name?: string; channels?: number }[];
   };
+  const duration = Number(parsed.format?.duration);
   return {
     container: parsed.format?.format_name,
+    duration: Number.isFinite(duration) ? duration : undefined,
     streams: (parsed.streams ?? []).map((stream) => ({
       codecType: stream.codec_type ?? "unknown",
       codecName: stream.codec_name,
       channels: stream.channels,
     })),
   };
+}
+
+/** What ffmpeg's loudnorm filter reports about its input. */
+type LoudnormReport = Readonly<Record<string, string | undefined>>;
+
+/** Runs loudnorm in measurement mode with the given settings. */
+async function loudnormReport(
+  path: string,
+  settings: string,
+): Promise<LoudnormReport | undefined> {
+  const result = await run("ffmpeg", [
+    "-nostdin",
+    "-hide_banner",
+    "-nostats",
+    ...input(path),
+    "-map",
+    "0:a:0",
+    "-af",
+    `loudnorm=${settings}print_format=json`,
+    "-f",
+    "null",
+    "-",
+  ]);
+  const start = result.stderr.lastIndexOf("{");
+  const end = result.stderr.lastIndexOf("}");
+  if (result.code !== 0 || start === -1 || end < start) return undefined;
+  return JSON.parse(result.stderr.slice(start, end + 1)) as LoudnormReport;
 }
 
 /**
@@ -151,29 +182,72 @@ export async function measureLoudness(path: string): Promise<{
   integrated: string | undefined;
   truePeak: string | undefined;
 }> {
+  const report = await loudnormReport(path, "");
+  return { integrated: report?.input_i, truePeak: report?.input_tp };
+}
+
+/** The loudness every sound the site plays is made to (#62). */
+const LOUDNESS_TARGET = "I=-16:TP=-1.5:LRA=11";
+
+/** Settings for the sound copies; part of their cache key. */
+export const SOUND_ENCODING = `two-pass loudnorm ${LOUDNESS_TARGET} linear, mono, 48 kHz, libmp3lame 96k, no metadata`;
+
+/**
+ * Writes a copy of a sound at the site's loudness: two-pass loudnorm to
+ * -16 LUFS with a true peak at most -1.5 dBTP, as one mono 48 kHz MP3 at
+ * 96 kbit/s, without the original's metadata. A stereo recording is mixed
+ * to mono. Throws with ffmpeg's message if it cannot.
+ */
+export async function makeSoundCopy(
+  path: string,
+  output: string,
+): Promise<void> {
+  const measured = await loudnormReport(path, `${LOUDNESS_TARGET}:`);
+  if (measured === undefined) {
+    throw new Error(`ffmpeg could not measure the loudness of ${path}`);
+  }
+  const second = [
+    LOUDNESS_TARGET,
+    `measured_I=${measured.input_i ?? ""}`,
+    `measured_TP=${measured.input_tp ?? ""}`,
+    `measured_LRA=${measured.input_lra ?? ""}`,
+    `measured_thresh=${measured.input_thresh ?? ""}`,
+    `offset=${measured.target_offset ?? ""}`,
+    "linear=true",
+  ].join(":");
   const result = await run("ffmpeg", [
     "-nostdin",
     "-hide_banner",
-    "-nostats",
+    "-v",
+    "error",
     ...input(path),
     "-map",
     "0:a:0",
     "-af",
-    "loudnorm=print_format=json",
+    `loudnorm=${second}`,
+    "-ar",
+    "48000",
+    "-ac",
+    "1",
+    "-c:a",
+    "libmp3lame",
+    "-b:a",
+    "96k",
+    "-map_metadata",
+    "-1",
+    "-id3v2_version",
+    "0",
     "-f",
-    "null",
-    "-",
+    "mp3",
+    "-y",
+    `file:${output}`,
   ]);
-  const start = result.stderr.lastIndexOf("{");
-  const end = result.stderr.lastIndexOf("}");
-  if (result.code !== 0 || start === -1 || end < start) {
-    return { integrated: undefined, truePeak: undefined };
+  if (result.code !== 0) {
+    const reason = result.stderr.trim().split("\n")[0] ?? "";
+    throw new Error(
+      `ffmpeg could not make a sound copy of ${path}: ${reason || `exit ${String(result.code)}`}`,
+    );
   }
-  const report = JSON.parse(result.stderr.slice(start, end + 1)) as {
-    input_i?: string;
-    input_tp?: string;
-  };
-  return { integrated: report.input_i, truePeak: report.input_tp };
 }
 
 /** Settings for the smaller copies; part of their cache key. */

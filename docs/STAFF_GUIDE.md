@@ -82,13 +82,13 @@ The editor refuses to save a picture without a description, unless it is marked 
 
 ## 5. Change a sound
 
-Sounds are stricter than pictures. Each sound must:
+Upload a sound as it is. You do not need to adjust its volume: the site makes every sound the same loudness, so no clip is much louder or quieter than the others. Each sound must:
 
 - be an MP3, M4A or OGG file,
-- be at most 5 MB,
-- be at the site's standard loudness, so no clip is much louder or quieter than the others.
+- be at most 5 MB and 1 minute long,
+- have sound in it (not be silent).
 
-The loudness is hard to check by ear. **If you are not sure a sound meets these rules, send the sound file to OSS first** and they will prepare it. A sound that breaks a rule stops Publish (see [When Publish does not work](#8-when-publish-does-not-work)).
+A sound that breaks a rule stops Publish, and the message says which slide to fix (see [When Publish does not work](#8-when-publish-does-not-work)).
 
 1. Open the slide. Under **Sounds**, open the sound. Under **Sound file**, choose **Replace File**, or **Upload** for a new sound.
 2. Fill in **Sound description**. Say in words what the sound is, for people who cannot hear it. For example: "A dog barking twice."
@@ -143,7 +143,7 @@ This almost always means the checks are not finished yet.
 1. Wait 5 more minutes, then choose **Publish** again.
 2. If it still does not work 15 minutes after you saved, open the page **Why can't I publish?** in the same browser, where you are signed in to the editor: <https://gwep-cst.gwepcst.workers.dev/admin/publishing-help/>. It lists each change you saved that is not published yet, and says what to do. For example:
    - "The site is checking this change." Wait, then choose **Check again**.
-   - "Publish is blocked. Fix the following…", with one line per problem, such as "Slide 6 (sounds): the sound is not at the standard loudness. Send the sound to OSS to prepare it." Fix each one in the editor, choose **Save**, wait about 10 minutes, then choose **Check again** on the page.
+   - "Publish is blocked. Fix the following…", with one line per problem, such as "Slide 6 (sounds): the sound is longer than 1 minute. Use a shorter clip and upload it again." Fix each one in the editor, choose **Save**, wait about 10 minutes, then choose **Check again** on the page.
    - "This is not caused by your change. Try again later or contact OSS." Nothing is wrong with what you did. Try again later.
    - "All checks passed." Go back to the editor and choose **Publish**.
 3. If the page does not help, contact OSS (see [Who to contact](#10-who-to-contact)). Say which session you changed and when you saved. Your saved change stays in the editor until it is fixed.

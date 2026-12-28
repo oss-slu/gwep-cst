@@ -11,13 +11,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { imageSchema } from "../../src/content/schema.ts";
-import { pictureCopy } from "../../scripts/media/picture-copies-plugin.ts";
 import {
   COPY_WIDTHS,
   copiesIn,
   copySrc,
   copyWidths,
   parseCopySrc,
+  pictureCopy,
   readPictureSize,
   resolvePictures,
 } from "../../scripts/media/pictures.ts";

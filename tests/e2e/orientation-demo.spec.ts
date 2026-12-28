@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import catalog from "../../content/catalog.json" with { type: "json" };
 import site from "../../content/site.json" with { type: "json" };
+import { parseSoundCopySrc, soundCopySrc } from "../../scripts/media/sounds.ts";
 import { startLevel } from "../../src/slides/weather/schema.ts";
 import {
   described,
@@ -79,6 +80,8 @@ function recordMedia(page: Page) {
     if (pathname.startsWith("/media/")) requests.push(pathname);
     const copy = /^\/media-copies\/(.+)\/\d+\.webp$/.exec(pathname);
     if (copy !== null) requests.push(`/media/${String(copy[1])}`);
+    // The site plays a copy of each sound at one loudness (#62).
+    if (parseSoundCopySrc(pathname) !== undefined) requests.push(pathname);
   });
   return requests;
 }
@@ -184,6 +187,10 @@ test("every sound has its description and plays only on request", async ({
       (await audioElements(page)).some((element) => element.playing),
     )
     .toBe(true);
+  // What plays is the build's copy at the site's loudness, not the upload.
+  expect(media.filter((file) => file.endsWith(".mp3"))).toEqual([
+    soundCopySrc(clips[0]?.src ?? ""),
+  ]);
   await expectNoBlockingAxe(page);
 
   // Leaving the slide stops the sound and releases the element.
@@ -300,8 +307,9 @@ test("a sound that fails offers Try again, which plays it once the file is back"
   const clip = sounds?.slide.clips?.[0]?.sound ?? { src: "", description: "" };
   await trackAudio(page);
   let failing = true;
+  // The site plays the build's copy of the sound (#62).
   await page.route(
-    (url) => url.pathname === clip.src,
+    (url) => url.pathname === soundCopySrc(clip.src),
     async (route) => {
       if (failing) await route.abort("internetdisconnected");
       else await route.fallback();
