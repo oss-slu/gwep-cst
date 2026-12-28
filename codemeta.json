@@ -1,0 +1,23 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "CST Platform",
+  "description": "A web app that delivers the fourteen Cognitive Stimulation Therapy (CST) group sessions used by Saint Louis University, for older adults living with dementia, in a room or over a video call. Staff edit the sessions through a content editor.",
+  "author": [
+    { "@type": "Organization", "name": "SLU Open Source" },
+    { "@type": "Organization", "name": "SLU GWEP" }
+  ],
+  "codeRepository": "https://github.com/oss-slu/gwep-cst",
+  "issueTracker": "https://github.com/oss-slu/gwep-cst/issues",
+  "license": "https://spdx.org/licenses/MIT",
+  "programmingLanguage": ["TypeScript"],
+  "runtimePlatform": "Web browser",
+  "softwareRequirements": ["Node.js 24", "React 19", "Vite 8"],
+  "developmentStatus": "active",
+  "keywords": [
+    "cognitive stimulation therapy",
+    "dementia",
+    "accessibility",
+    "react"
+  ]
+}

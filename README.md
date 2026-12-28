@@ -259,3 +259,7 @@ GitHub turns off scheduled workflows in a public repository after 60 days with n
 ### Rolling back
 
 In the Cloudflare dashboard, open **Workers & Pages → gwep-cst → Deployments**, choose the last good version and **Rollback**. From a terminal with the token set, `./node_modules/.bin/wrangler rollback` does the same. The next push to `main` deploys again, so also revert the pull request that caused the problem.
+
+## License
+
+The code is released under the [MIT License](LICENSE), copyright SLU Open Source and SLU GWEP. Session content, pictures and sounds (`content/` and `public/media/`) are not covered by it: their rights belong to GWEP or the sources recorded in `docs/MEDIA_PROVENANCE.md`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) to take part, and [`CITATION.cff`](CITATION.cff) to cite the project. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
