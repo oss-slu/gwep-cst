@@ -36,6 +36,11 @@ export const siteSchema = z.strictObject({
     levels: z.strictObject({
       every: text,
       names: z.strictObject({ 1: text, 2: text, 3: text }),
+      // The player (#131): the question when a session opens, the name of
+      // the row of level buttons, and the progress line at a level.
+      choose: text,
+      buttons: text,
+      position: template("level", "current", "total"),
     }),
     slides: z.strictObject({
       reveal: z.strictObject({ show: text, hide: text }),

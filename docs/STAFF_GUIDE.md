@@ -60,7 +60,7 @@ Each slide has:
 - **Facilitator notes**, shown to the facilitator only, never to the group.
 - the slide's own words, pictures or sounds. Every box has a short help text under it.
 
-Keep the slides in this order: the **Every level** slides that open the session, then the Level 1 slides, then Level 2, then Level 3, then the **Every level** slides that close it. If a slide is out of order, the checks stop **Publish** and say which slide to fix. For now the site shows every level one after the other; buttons to choose a level are coming.
+Keep the slides in this order: the **Every level** slides that open the session, then the Level 1 slides, then Level 2, then Level 3, then the **Every level** slides that close it. If a slide is out of order, the checks stop **Publish** and say which slide to fix. On the site, a session with levels first asks which level to start with, then shows the opening slides, that level's slides and the closing slides. On every level slide, buttons go to the other levels.
 
 ## 3. Change words
 

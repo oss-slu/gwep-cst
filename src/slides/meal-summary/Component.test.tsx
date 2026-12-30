@@ -101,10 +101,10 @@ describe("meal choices in the session player", () => {
     slides: [main, dessert, summary],
   };
 
-  async function setup() {
-    const location = memoryLocation({ path: "/sessions/food/main" });
+  async function setup(path = "/sessions/food/main", playing = session) {
+    const location = memoryLocation({ path });
     const data = createPlayerData(
-      { loadSession: () => Promise.resolve(session) },
+      { loadSession: () => Promise.resolve(playing) },
       slideRegistry,
     );
     await act(async () => {
@@ -162,6 +162,35 @@ describe("meal choices in the session player", () => {
     );
     expect(again.getByText(ui.slides.meal.skipped)).toBeDefined();
   });
+
+  it("shows only the courses on the level's path, keeping choices through a change of level (#131)", async () => {
+    const drink = builder("drink", ["Tea", "Coffee"]);
+    const levelled = {
+      ...session,
+      slides: [
+        main,
+        { ...dessert, level: 1 as const },
+        { ...drink, level: 2 as const },
+        summary,
+      ],
+    };
+    const location = await setup("/sessions/food/main?level=1", levelled);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Picture of Fish Fish" }),
+    );
+    const courses = async () =>
+      (await screen.findAllByRole("heading", { level: 3 })).map(
+        (heading) => heading.textContent,
+      );
+
+    await go(location, "/sessions/food/meal?level=1");
+    expect(await courses()).toEqual(["Fixture main", "Fixture dessert"]);
+
+    await go(location, "/sessions/food/meal?level=2");
+    expect(await courses()).toEqual(["Fixture main", "Fixture drink"]);
+    const card = within(course("Fixture main") ?? document.body);
+    expect(card.getByText("Fish")).toBeDefined();
+  });
 });
 
 describe("the meal summary rule", () => {
@@ -179,6 +208,28 @@ describe("the meal summary rule", () => {
         (issue) => `${issue.path.join(".")}: ${issue.message}`,
       ),
     ).toEqual([`slides.0.type: ${NO_BUILDER_MESSAGE}`]);
+  });
+
+  it("needs a builder before the summary on every level's path (#131)", () => {
+    const at = <T extends object>(slide: T, level: 1 | 2) => ({
+      ...slide,
+      level,
+    });
+    expect(parse([main, at(dessert, 1), summary]).success).toBe(true);
+    // Each level has its own builder before the shared summary.
+    expect(parse([at(main, 1), at(dessert, 2), summary]).success).toBe(true);
+    // Level 2 sees only a title slide before the shared summary.
+    const pause = { type: "title", id: "pause", heading: "Fixture pause" };
+    const lonely = parse([at(main, 1), at(pause, 2), summary]);
+    expect(
+      lonely.error?.issues.map(
+        (issue) => `${issue.path.join(".")}: ${issue.message}`,
+      ),
+    ).toEqual([`slides.2.type: ${NO_BUILDER_MESSAGE}`]);
+    const ownLevel = parse([at(main, 1), at(summary, 2)]);
+    expect(ownLevel.error?.issues.map((issue) => issue.path.join("."))).toEqual(
+      ["slides.1.type"],
+    );
   });
 
   it("finds every lonely summary", () => {

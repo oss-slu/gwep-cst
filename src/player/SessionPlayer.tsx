@@ -6,17 +6,22 @@ import {
   useRef,
   useState,
 } from "react";
-import { Link, Redirect, useLocation } from "wouter";
+import { Link, Redirect, useLocation, useSearch } from "wouter";
 import { BackToSessions } from "../app/BackToSessions.tsx";
 import { format, ui } from "../app/copy.ts";
 import { LoadErrorView } from "../app/LoadErrorView.tsx";
 import { slidePath } from "../app/paths.ts";
+import { levelPath, sessionLevels } from "../content/levels.ts";
+import type { Level } from "../content/schema.ts";
 import { AudioProvider, useAudio } from "../media/AudioProvider.tsx";
 import { SessionChoicesProvider } from "../slides/session-choices.tsx";
 import { ErrorBoundary } from "../ui/ErrorBoundary.tsx";
 import { ArrowLeft, ArrowRight } from "../ui/icons.tsx";
 import { Loading } from "../ui/Loading.tsx";
 import { StatusMessage } from "../ui/StatusMessage.tsx";
+import { LevelButtons } from "./LevelButtons.tsx";
+import { LevelChoice } from "./LevelChoice.tsx";
+import { shownLevel } from "./levels.ts";
 import type { AnySlide, PlayableSession, PlayerData } from "./player-data.ts";
 import { usePreloadSlide } from "./preload.ts";
 import { useSlideKeys } from "./slide-keys.ts";
@@ -65,9 +70,12 @@ function LoadedSession<S extends AnySlide>({
   slug,
   slideId,
 }: SessionPlayerProps<S>) {
+  const search = useSearch();
+  const [, navigate] = useLocation();
   // Already loaded when the player was prepared (see prepareSession), so
   // a deep link does not suspend a second time.
   const session = data.readySession(slug) ?? use(data.loadSession(slug));
+  const levels = sessionLevels(session.slides);
   const first = session.slides[0];
   if (first === undefined) {
     // The schema requires at least one slide; this is a safety net.
@@ -80,14 +88,27 @@ function LoadedSession<S extends AnySlide>({
     );
   }
 
-  // /sessions/:slug opens the first slide. Replacing the history entry means
-  // Back from the first slide returns to the page before, not to this redirect.
+  // /sessions/:slug asks for a level in a session with two or more levels
+  // (#131), and otherwise opens the first slide, at the only level if there
+  // is one. Replacing the history entry means Back from the first slide
+  // returns to the page before, not to this redirect.
   if (slideId === undefined) {
-    return <Redirect to={slidePath(slug, first.id)} replace />;
+    if (levels.length <= 1) {
+      return <Redirect to={slidePath(slug, first.id, levels[0])} replace />;
+    }
+    return (
+      <LevelChoice
+        title={session.title}
+        levels={levels}
+        onChoose={(level) => {
+          const start = levelPath(session.slides, level)[0] ?? first;
+          navigate(slidePath(slug, start.id, level));
+        }}
+      />
+    );
   }
 
-  const index = session.slides.findIndex((slide) => slide.id === slideId);
-  const slide = session.slides[index];
+  const slide = session.slides.find((candidate) => candidate.id === slideId);
   if (slide === undefined) {
     const { firstSlide, ...message } = ui.errors.slideNotFound;
     return (
@@ -102,13 +123,31 @@ function LoadedSession<S extends AnySlide>({
     );
   }
 
+  // At a level, the group sees the shared slides and that level's own:
+  // Previous, Next, the position and the meal summary all follow this path.
+  const level = shownLevel(levels, slide, search);
+  // An address naming no level, or another level than the slide's, is
+  // corrected in place, so a copied link always shows the same level.
+  if (level !== undefined && search !== `level=${String(level)}`) {
+    return <Redirect to={slidePath(slug, slide.id, level)} replace />;
+  }
+  const path =
+    level === undefined ? session.slides : levelPath(session.slides, level);
+
   // One audio player per session view: stopped on every slide change and
   // released when the session closes. The group's choices (the meal
-  // builder's) last as long, in memory only.
+  // builder's) last as long, in memory only, through changes of level.
   return (
     <AudioProvider>
-      <SessionChoicesProvider slides={session.slides}>
-        <Player data={data} session={session} slide={slide} index={index} />
+      <SessionChoicesProvider slides={path}>
+        <Player
+          data={data}
+          session={session}
+          path={path}
+          slide={slide}
+          levels={levels}
+          level={level}
+        />
       </SessionChoicesProvider>
     </AudioProvider>
   );
@@ -117,13 +156,19 @@ function LoadedSession<S extends AnySlide>({
 function Player<S extends AnySlide>({
   data,
   session,
+  path,
   slide,
-  index,
+  levels,
+  level,
 }: {
   readonly data: PlayerData<S>;
   readonly session: PlayableSession<S>;
+  /** The slides shown, in order: the session, or one level's path. */
+  readonly path: readonly S[];
   readonly slide: S;
-  readonly index: number;
+  /** The session's levels; none in a session without levels. */
+  readonly levels: readonly Level[];
+  readonly level: Level | undefined;
 }) {
   const [, navigate] = useLocation();
   const audio = useAudio();
@@ -133,15 +178,31 @@ function Player<S extends AnySlide>({
   // Forward) moves focus to the slide.
   const keepFocus = useRef(false);
 
-  const total = session.slides.length;
-  usePreloadSlide(data, session.slides[index + 1]);
-  const position = format(ui.player.position, { current: index + 1, total });
+  const index = path.indexOf(slide);
+  const total = path.length;
+  usePreloadSlide(data, path[index + 1]);
+  const position =
+    level === undefined
+      ? format(ui.player.position, { current: index + 1, total })
+      : format(ui.levels.position, {
+          level: ui.levels.names[level],
+          current: index + 1,
+          total,
+        });
 
   function goTo(target: number) {
-    const next = session.slides[target];
+    const next = path[target];
     if (next === undefined) return;
     keepFocus.current = true;
-    navigate(slidePath(session.slug, next.id));
+    navigate(slidePath(session.slug, next.id, level));
+  }
+
+  // A change of level is like following a link: focus moves to the new
+  // slide, and the position line, which names the level, is announced.
+  function changeLevel(target: Level) {
+    const start = session.slides.find((other) => other.level === target);
+    if (start !== undefined)
+      navigate(slidePath(session.slug, start.id, target));
   }
 
   useSlideKeys(
@@ -182,6 +243,13 @@ function Player<S extends AnySlide>({
       <header className="player__header">
         <BackToSessions />
         <h1 className="player__title">{session.title}</h1>
+        {slide.level !== undefined && levels.length > 1 && (
+          <LevelButtons
+            levels={levels}
+            current={slide.level}
+            onChoose={changeLevel}
+          />
+        )}
       </header>
       <section
         ref={slideArea}

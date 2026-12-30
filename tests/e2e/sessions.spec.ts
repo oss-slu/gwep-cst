@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import catalog from "../../content/catalog.json" with { type: "json" };
+import site from "../../content/site.json" with { type: "json" };
+import { sessionLevels } from "../../src/content/levels.ts";
+import type { Level } from "../../src/content/schema.ts";
+import { positionText } from "./level-content.ts";
 
 // Every session the catalog opens, read from its content file. GWEP staff
 // replace the placeholder content through the editor, so these tests check
@@ -13,7 +17,11 @@ import catalog from "../../content/catalog.json" with { type: "json" };
 interface SessionFile {
   readonly slug: string;
   readonly title: string;
-  readonly slides: readonly { readonly id: string; readonly type: string }[];
+  readonly slides: readonly {
+    readonly id: string;
+    readonly type: string;
+    readonly level?: Level;
+  }[];
 }
 
 const SHARED = new Set([
@@ -57,15 +65,23 @@ for (const session of sessions) {
   }) => {
     await page.goto("/");
     await page.locator(`a[href="/sessions/${session.slug}"]`).click();
-    await expect(page.locator(".player__position")).toHaveText(
-      `Slide 1 of ${String(session.slides.length)}`,
-    );
+    if (sessionLevels(session.slides).length > 1) {
+      // A session with two or more levels asks for one first (#131).
+      await expect(
+        page.getByRole("heading", { level: 2, name: site.ui.levels.choose }),
+      ).toBeVisible();
+      await expectNoBlockingAxe(page, `${session.slug} level choice`);
+    } else {
+      await expect(page.locator(".player__position")).toHaveText(
+        positionText(session.slides, session.slides[0]?.id ?? ""),
+      );
+    }
 
-    for (const [index, slide] of session.slides.entries()) {
+    for (const slide of session.slides) {
       if (SHARED.has(slide.type)) continue;
       await page.goto(`/sessions/${session.slug}/${slide.id}`);
       await expect(page.locator(".player__position")).toHaveText(
-        `Slide ${String(index + 1)} of ${String(session.slides.length)}`,
+        positionText(session.slides, slide.id),
       );
       await expect(page.locator(".player__slide .slide")).toBeVisible();
       await expectNoBlockingAxe(page, `${session.slug}/${slide.id}`);

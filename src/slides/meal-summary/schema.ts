@@ -13,7 +13,7 @@ export type MealSummarySlideData = SlideData<
 >;
 
 export const NO_BUILDER_MESSAGE =
-  "A meal summary needs at least one meal builder slide before it in the session";
+  "A meal summary needs at least one meal builder slide before it, at its own level or for every level";
 
 /**
  * The meal summaries in a session with no meal builder slide before them:
