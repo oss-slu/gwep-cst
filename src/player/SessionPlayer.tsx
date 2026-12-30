@@ -88,12 +88,13 @@ function LoadedSession<S extends AnySlide>({
     );
   }
 
-  // /sessions/:slug asks for a level in a session with levels (#131), and
-  // otherwise opens the first slide. Replacing the history entry means Back
-  // from the first slide returns to the page before, not to this redirect.
+  // /sessions/:slug asks for a level in a session with two or more levels
+  // (#131), and otherwise opens the first slide, at the only level if there
+  // is one. Replacing the history entry means Back from the first slide
+  // returns to the page before, not to this redirect.
   if (slideId === undefined) {
-    if (levels.length === 0) {
-      return <Redirect to={slidePath(slug, first.id)} replace />;
+    if (levels.length <= 1) {
+      return <Redirect to={slidePath(slug, first.id, levels[0])} replace />;
     }
     return (
       <LevelChoice

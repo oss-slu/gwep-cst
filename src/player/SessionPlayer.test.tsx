@@ -522,6 +522,24 @@ describe("session levels in the player (#131)", () => {
     expect(screen.getByText(at(1, 2, 4))).toBeDefined();
   });
 
+  it("opens a session with only one level on its first slide, with no choice to make", async () => {
+    const single = {
+      ...levelled,
+      slides: levelled.slides.filter(
+        (slide) => slide.level !== 1 && slide.level !== 3,
+      ),
+    };
+    const location = await setup("/sessions/orientation", {
+      loadSession: () => Promise.resolve(single),
+    });
+    expect(await screen.findByText("Fixture slide welcome")).toBeDefined();
+    expect(
+      screen.queryByRole("heading", { name: ui.levels.choose }),
+    ).toBeNull();
+    expect(location.history).toEqual(["/sessions/orientation/welcome?level=2"]);
+    expect(screen.getByText(at(2, 1, 3))).toBeDefined();
+  });
+
   it("shows a deep-linked level slide at its own level, whatever the address says", async () => {
     const location = await open("/sessions/orientation/hard?level=1");
     await screen.findByText("Fixture slide hard");

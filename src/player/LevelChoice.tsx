@@ -4,8 +4,8 @@ import { ui } from "../app/copy.ts";
 import type { Level } from "../content/schema.ts";
 
 /**
- * Shown when a session with levels opens (#131): which level the group
- * starts with. The shared opening slides come first at every level.
+ * Shown when a session with two or more levels opens (#131): which level
+ * the group starts with. The shared opening slides come first at every level.
  */
 export function LevelChoice({
   title,

@@ -65,8 +65,8 @@ for (const session of sessions) {
   }) => {
     await page.goto("/");
     await page.locator(`a[href="/sessions/${session.slug}"]`).click();
-    if (sessionLevels(session.slides).length > 0) {
-      // A session with levels asks for one first (#131).
+    if (sessionLevels(session.slides).length > 1) {
+      // A session with two or more levels asks for one first (#131).
       await expect(
         page.getByRole("heading", { level: 2, name: site.ui.levels.choose }),
       ).toBeVisible();
