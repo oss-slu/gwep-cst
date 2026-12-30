@@ -44,8 +44,12 @@ const SLIDE_BASE_FIELDS: readonly CmsField[] = [
     widget: "select",
     required: false,
     hint: "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
-    // The level names are the ones the site shows (content/site.json).
+    // The level names are the ones the site shows (content/site.json, which
+    // the editor does not edit; cms:check fails if this config is stale).
     options: [
+      // Choosing this leaves "level" out of the file: Sveltia omits an empty
+      // optional field (omit_empty_optional_fields below). The schema rejects
+      // an explicit "level": null, so it must never be saved.
       { label: site.ui.levels.every, value: null },
       ...LEVELS.map((level) => ({
         label: site.ui.levels.names[level],

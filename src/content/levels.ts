@@ -40,5 +40,7 @@ export function misplacedLevelSlides(
     if (level < highest) misplaced.push({ index, problem: "out-of-order" });
     highest = Math.max(highest, level);
   });
-  return misplaced.sort((a, b) => a.index - b.index);
+  // Already in slide order: shared slides are reported before the level
+  // slide that follows them.
+  return misplaced;
 }
