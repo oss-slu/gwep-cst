@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
+import site from "../../content/site.json" with { type: "json" };
 import committedConfig from "../../public/admin/config.yml?raw";
 import {
   ADDITIONS_URL,
@@ -58,14 +59,16 @@ describe("CMS config generation", () => {
     const types = slideTypes(buildCmsConfig(testRegistry.modules));
     expect(types.map((type) => type.name)).toEqual(["test-text", "test-media"]);
     for (const type of types) {
-      expect(type.fields.slice(0, 2).map((field) => field.name)).toEqual([
+      expect(type.fields.slice(0, 3).map((field) => field.name)).toEqual([
         "id",
+        "level",
         "notes",
       ]);
     }
     const media = types.find((type) => type.name === "test-media");
     expect(media?.fields.map((field) => field.name)).toEqual([
       "id",
+      "level",
       "notes",
       "image",
       "sound",
@@ -79,7 +82,24 @@ describe("CMS config generation", () => {
     );
     for (const module of slideRegistry.modules) {
       const type = types.find((candidate) => candidate.name === module.type);
-      expect(type?.fields.slice(2)).toEqual(module.cmsFields);
+      expect(type?.fields.slice(3)).toEqual(module.cmsFields);
+    }
+  });
+
+  it("offers every slide a Level choice named as the site names the levels, saving 1, 2 or 3 (#132)", () => {
+    for (const type of slideTypes(buildCmsConfig())) {
+      const level = type.fields.find((field) => field.name === "level");
+      expect(level).toMatchObject({
+        label: "Level",
+        widget: "select",
+        required: false,
+        options: [
+          { label: site.ui.levels.every, value: null },
+          { label: site.ui.levels.names[1], value: 1 },
+          { label: site.ui.levels.names[2], value: 2 },
+          { label: site.ui.levels.names[3], value: 3 },
+        ],
+      });
     }
   });
 

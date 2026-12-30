@@ -54,6 +54,7 @@
     {
       "type": "discussion",
       "id": "getting-to-know-you",
+      "level": 1,
       "notes": "Placeholder until GWEP supplies the content for this session.",
       "prompt": "Placeholder getting-to-know-you question for the ball toss.",
       "followUps": [
@@ -68,6 +69,7 @@
     {
       "type": "discussion",
       "id": "team-game",
+      "level": 2,
       "notes": "Placeholder until GWEP supplies the content for this session.",
       "prompt": "Placeholder: instructions for today's team game.",
       "image": {
@@ -75,6 +77,13 @@
         "alt": "Placeholder picture 1 for the team game. GWEP will supply the real picture.",
         "decorative": false
       }
+    },
+    {
+      "type": "discussion",
+      "id": "harder-team-game",
+      "level": 3,
+      "notes": "Placeholder until GWEP supplies the content for this session.",
+      "prompt": "Placeholder: instructions for a harder team game."
     },
     {
       "type": "title",

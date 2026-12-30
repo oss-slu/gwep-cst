@@ -117,6 +117,14 @@ describe("validate-content", () => {
     );
   });
 
+  it("reports a level slide out of order at its level (#132)", async () => {
+    const result = await runValidator(fixture("misplaced-level"));
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain(
+      `${SESSIONS}/orientation.json: slides[2].level: This slide's level comes after a higher level. Put all Level 1 slides first, then Level 2, then Level 3`,
+    );
+  });
+
   it("reports malformed JSON with the line and column on Node 24", async () => {
     const result = await runValidator(fixture("malformed"));
     expect(result.code).toBe(1);
@@ -324,13 +332,21 @@ describe("validate-content --report (#80)", () => {
     expect(slideId?.slide?.number).toBe(3);
   });
 
-  it("names duplicate slide ids, unreadable files and catalog problems", async () => {
+  it("names duplicate slide ids, misplaced levels, unreadable files and catalog problems", async () => {
     expect((await reportFor("duplicate-ids")).problems).toEqual([
       {
         kind: "content",
         code: "slide-id",
         slide: { number: 2, id: "day", type: "calendar-month" },
         field: "id",
+      },
+    ]);
+    expect((await reportFor("misplaced-level")).problems).toEqual([
+      {
+        kind: "content",
+        code: "slide-level",
+        slide: { number: 3, id: "easier", type: "title" },
+        field: "level",
       },
     ]);
     expect(codes((await reportFor("malformed")).problems)).toContain(

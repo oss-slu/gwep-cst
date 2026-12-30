@@ -30,6 +30,7 @@ function slideCode(
   )
     return "picture-file";
   if (field === "id") return "slide-id";
+  if (field === "level") return "slide-level";
   if (field !== undefined && /(^|\.)alt$/.test(field)) {
     const picture = valueAt(source.sessionData, path.replace(/\.alt$/, ""));
     const decorative =

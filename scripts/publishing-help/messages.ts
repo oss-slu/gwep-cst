@@ -104,6 +104,8 @@ function contentMessage(
       return `${where}: a decorative picture must have an empty “Picture description”.`;
     case "slide-id":
       return `${where}: “Slide id” must use lowercase letters, digits and hyphens, and be used only once.`;
+    case "slide-level":
+      return `${where}: check “Level”. The order is Level 1, then 2, then 3, with Every level slides before or after them.`;
     case "picture-file":
       return `${where}: the picture could not be read. Upload it again as a JPEG, PNG or WebP photo.`;
     case "field":

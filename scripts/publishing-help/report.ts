@@ -16,6 +16,8 @@ export const CONTENT_CODES = [
   "decorative-description",
   /** A slide id is in the wrong form or used twice. */
   "slide-id",
+  /** A slide's level is out of order, or not 1, 2 or 3 (#132). */
+  "slide-level",
   /** A picture file named by the session cannot be read as a picture. */
   "picture-file",
   /** The name, number or title, or the catalog: set by the developers. */

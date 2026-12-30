@@ -13,6 +13,16 @@ interface CmsFieldBase {
   readonly readonly?: boolean;
 }
 
+/**
+ * A choice in a select field: the label staff see and the value saved. A
+ * `null` value is the choice that leaves the field out of the file, for an
+ * optional field.
+ */
+export interface SelectOption {
+  readonly label: string;
+  readonly value: number | null;
+}
+
 export type CmsField =
   | (CmsFieldBase & {
       readonly widget: "string" | "text";
@@ -27,7 +37,7 @@ export type CmsField =
     })
   | (CmsFieldBase & {
       readonly widget: "select";
-      readonly options: readonly string[];
+      readonly options: readonly string[] | readonly SelectOption[];
     })
   | (CmsFieldBase & {
       readonly widget: "object";
