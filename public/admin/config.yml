@@ -97,6 +97,31 @@
                   ]
                 },
                 {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
+                  ]
+                },
+                {
                   "name": "notes",
                   "label": "Facilitator notes",
                   "widget": "text",
@@ -134,6 +159,31 @@
                   ]
                 },
                 {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
+                  ]
+                },
+                {
                   "name": "notes",
                   "label": "Facilitator notes",
                   "widget": "text",
@@ -162,6 +212,31 @@
                   "pattern": [
                     "^[a-z0-9]+(?:-[a-z0-9]+)*$",
                     "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
                   ]
                 },
                 {
@@ -196,6 +271,31 @@
                   ]
                 },
                 {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
+                  ]
+                },
+                {
                   "name": "notes",
                   "label": "Facilitator notes",
                   "widget": "text",
@@ -224,6 +324,31 @@
                   "pattern": [
                     "^[a-z0-9]+(?:-[a-z0-9]+)*$",
                     "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
                   ]
                 },
                 {
@@ -267,6 +392,31 @@
                   "pattern": [
                     "^[a-z0-9]+(?:-[a-z0-9]+)*$",
                     "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
                   ]
                 },
                 {
@@ -333,6 +483,31 @@
                   ]
                 },
                 {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
+                  ]
+                },
+                {
                   "name": "notes",
                   "label": "Facilitator notes",
                   "widget": "text",
@@ -387,6 +562,31 @@
                   "pattern": [
                     "^[a-z0-9]+(?:-[a-z0-9]+)*$",
                     "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
                   ]
                 },
                 {
@@ -463,6 +663,31 @@
                   ]
                 },
                 {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
+                  ]
+                },
+                {
                   "name": "notes",
                   "label": "Facilitator notes",
                   "widget": "text",
@@ -527,6 +752,31 @@
                   "pattern": [
                     "^[a-z0-9]+(?:-[a-z0-9]+)*$",
                     "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
                   ]
                 },
                 {
@@ -616,6 +866,31 @@
                   "pattern": [
                     "^[a-z0-9]+(?:-[a-z0-9]+)*$",
                     "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
                   ]
                 },
                 {
@@ -710,6 +985,31 @@
                   ]
                 },
                 {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
+                  ]
+                },
+                {
                   "name": "notes",
                   "label": "Facilitator notes",
                   "widget": "text",
@@ -787,6 +1087,31 @@
                   "pattern": [
                     "^[a-z0-9]+(?:-[a-z0-9]+)*$",
                     "Use lowercase letters, digits and single hyphens"
+                  ]
+                },
+                {
+                  "name": "level",
+                  "label": "Level",
+                  "widget": "select",
+                  "required": false,
+                  "hint": "Keep Every level for slides every group sees, such as the welcome and the calendar. Level slides go in order: Level 1, then 2, then 3.",
+                  "options": [
+                    {
+                      "label": "Every level",
+                      "value": null
+                    },
+                    {
+                      "label": "Level 1: Basic",
+                      "value": 1
+                    },
+                    {
+                      "label": "Level 2: Intermediate",
+                      "value": 2
+                    },
+                    {
+                      "label": "Level 3: Advanced",
+                      "value": 3
+                    }
                   ]
                 },
                 {

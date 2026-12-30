@@ -80,7 +80,7 @@ describe("defineSlide at compile time", () => {
 describe("defineSlide at run time", () => {
   const loadComponent = () => Promise.resolve({ default: () => null });
 
-  it.each(["id", "type", "notes"])(
+  it.each(["id", "type", "notes", "level"])(
     "throws when fields redefine the reserved %s field",
     (name) => {
       const fields = { [name]: z.string() };
@@ -166,5 +166,23 @@ describe("defineSlide at run time", () => {
     expect(module.schema.safeParse({ ...ok, id: "Bad Id" }).success).toBe(
       false,
     );
+  });
+
+  it("gives every slide an optional level: 1, 2 or 3 (#132)", () => {
+    const module = defineSlide({
+      type: "test-text",
+      label: "Text",
+      fields: { text: z.string() },
+      cmsFields: [textField],
+      loadComponent,
+    });
+    const ok = { type: "test-text", id: "welcome", text: "Hi" };
+    for (const level of [undefined, 1, 2, 3])
+      expect(module.schema.safeParse({ ...ok, level }).success).toBe(true);
+    for (const level of [0, 4, 1.5, "2", null]) {
+      const result = module.schema.safeParse({ ...ok, level });
+      expect(result.success).toBe(false);
+      expect(result.error?.issues[0]?.message).toBe("Level must be 1, 2 or 3");
+    }
   });
 });

@@ -409,6 +409,22 @@ function toggleText(n: number, type: string): RegExp {
 }
 
 /** The first Reveal slide with a described picture, expanded in the edit pane. */
+/**
+ * Orientation as the editor saved it, read straight from the editor's own
+ * folder, leaving the shared copy as it was for the tests that follow.
+ */
+function savedOrientation(page: Page): Promise<string> {
+  return page.evaluate(async () => {
+    const storage = await navigator.storage.getDirectory();
+    let folder = await storage.getDirectoryHandle("repo");
+    for (const name of ["content", "sessions"]) {
+      folder = await folder.getDirectoryHandle(name);
+    }
+    const file = await folder.getFileHandle("orientation.json");
+    return (await file.getFile()).text();
+  });
+}
+
 async function openFirstReveal(page: Page) {
   await page.getByRole("button", { name: "Collapse All" }).first().click();
   const item = page.getByRole("group", { name: REVEAL.item });
@@ -574,18 +590,7 @@ test("the session's web address name, number and title are shown but cannot be c
   const reveal = await openFirstReveal(page);
   await reveal.getByRole("textbox", { name: "Question" }).fill(NEW_PROMPT);
   await page.getByRole("button", { name: "Save" }).click();
-  // Read what the editor saved straight from its folder, leaving the shared
-  // copy as it was for the tests that follow.
-  const savedText = () =>
-    page.evaluate(async () => {
-      const storage = await navigator.storage.getDirectory();
-      let folder = await storage.getDirectoryHandle("repo");
-      for (const name of ["content", "sessions"]) {
-        folder = await folder.getDirectoryHandle(name);
-      }
-      const file = await folder.getFileHandle("orientation.json");
-      return (await file.getFile()).text();
-    });
+  const savedText = () => savedOrientation(page);
   await expect.poll(savedText, { timeout: 15_000 }).toContain(NEW_PROMPT);
   const saved = JSON.parse(await savedText()) as {
     slug: string;
@@ -601,6 +606,57 @@ test("the session's web address name, number and title are shown but cannot be c
     number: original.number,
     title: original.title,
   });
+});
+
+test("a slide's Level is chosen by name and saved as a number; slides left at Every level have none (#132)", async ({
+  page,
+}) => {
+  needsReveal();
+  type Levels = { slides: { id: string; level?: unknown }[] };
+  const levelsOf = ({ slides }: Levels) =>
+    slides.map(({ id, level }) => ({ id, level }));
+  const before = await copyFiles();
+  const original = JSON.parse(
+    await readFile(join(copy, "content/sessions/orientation.json"), "utf8"),
+  ) as Levels;
+  test.skip(
+    original.slides.some((slide) => slide.id === REVEAL.id && "level" in slide),
+    "The first Reveal slide already has a level",
+  );
+  await openEditor(page, before);
+  await page.getByRole("button", { name: LOCAL }).click();
+  await page.getByRole("row", { name: "Orientation" }).click();
+  await page.getByRole("textbox", { name: "Session title" }).waitFor();
+  const reveal = await openFirstReveal(page);
+  const levels = reveal.getByRole("radiogroup", { name: "Level" });
+  const names = [
+    "Every level",
+    "Level 1: Basic",
+    "Level 2: Intermediate",
+    "Level 3: Advanced",
+  ];
+  await expect(levels.getByRole("radio")).toHaveCount(names.length);
+  for (const [index, name] of names.entries())
+    await expect(levels.getByRole("radio").nth(index)).toHaveAccessibleName(
+      name,
+    );
+  await expect(
+    levels.getByRole("radio", { name: "Every level" }),
+  ).toBeChecked();
+  await levels.getByRole("radio", { name: "Level 2: Intermediate" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+
+  const savedText = () => savedOrientation(page);
+  await expect.poll(savedText, { timeout: 15_000 }).toContain('"level"');
+  // Only the chosen slide changed: every other slide keeps its level, and a
+  // slide at Every level is saved with no level at all (toEqual tells a
+  // missing level from null).
+  const saved = JSON.parse(await savedText()) as Levels;
+  expect(levelsOf(saved)).toEqual(
+    levelsOf(original).map((slide) =>
+      slide.id === REVEAL.id ? { id: slide.id, level: 2 } : slide,
+    ),
+  );
 });
 
 test("a picture without a description is not saved, and the editor says what to fix", async ({

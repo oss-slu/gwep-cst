@@ -1,0 +1,10 @@
+{
+  "slug": "orientation",
+  "number": 9,
+  "title": "Fixture: Orientation",
+  "slides": [
+    { "type": "calendar-day", "id": "day" },
+    { "type": "title", "id": "harder", "heading": "Fixture", "level": 2 },
+    { "type": "title", "id": "easier", "heading": "Fixture", "level": 1 }
+  ]
+}

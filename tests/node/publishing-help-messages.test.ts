@@ -152,6 +152,17 @@ describe("describeProblem (#80)", () => {
     );
   });
 
+  it("says how levels must be ordered, naming the slide's Level box (#132)", () => {
+    const message = describeProblem(
+      { kind: "content", code: "slide-level", slide: reveal, field: "level" },
+      fields,
+    );
+    expect(message).toBe(
+      "Slide 7 (landmark-state): check “Level”. The order is Level 1, then 2, then 3, with Every level slides before or after them.",
+    );
+    expect(message.length).toBeLessThanOrEqual(MAX_MESSAGE_LENGTH);
+  });
+
   it("gives the exact reason for a picture or sound file", () => {
     expect(
       describeProblem(

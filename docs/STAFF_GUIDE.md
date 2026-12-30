@@ -56,8 +56,11 @@ To sign out, open the same menu and choose **Sign Out**. Always sign out on a sh
 Each slide has:
 
 - a **Slide id**, a short name such as `landmark-1`. Keep it the same once the slide is published.
+- a **Level**: **Every level** for a slide every group sees, such as the welcome, the calendar and the closing, or **Level 1: Basic**, **Level 2: Intermediate** or **Level 3: Advanced** for a slide that belongs to one level.
 - **Facilitator notes**, shown to the facilitator only, never to the group.
 - the slide's own words, pictures or sounds. Every box has a short help text under it.
+
+Keep the slides in this order: the **Every level** slides that open the session, then the Level 1 slides, then Level 2, then Level 3, then the **Every level** slides that close it. If a slide is out of order, the checks stop **Publish** and say which slide to fix. For now the site shows every level one after the other; buttons to choose a level are coming.
 
 ## 3. Change words
 

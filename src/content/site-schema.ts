@@ -32,6 +32,11 @@ export const siteSchema = z.strictObject({
       controls: text,
       position: template("current", "total"),
     }),
+    // The names of the session levels (#132), by level number.
+    levels: z.strictObject({
+      every: text,
+      names: z.strictObject({ 1: text, 2: text, 3: text }),
+    }),
     slides: z.strictObject({
       reveal: z.strictObject({ show: text, hide: text }),
       discussion: z.strictObject({ show: text, hide: text }),

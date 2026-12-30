@@ -166,12 +166,21 @@ export const audioSchema = z.strictObject({
 });
 
 /**
+ * The levels a session comes in (#132): 1 Basic, 2 Intermediate and
+ * 3 Advanced. Their names are site text, in content/site.json.
+ */
+export const LEVELS = [1, 2, 3] as const;
+export type Level = (typeof LEVELS)[number];
+
+/**
  * Fields every slide shares. Slide modules add these to their own strict
- * schema through defineSlide() in src/slides/types.ts.
+ * schema through defineSlide() in src/slides/types.ts. A slide with no
+ * level is shown at every level, like the welcome and the calendar.
  */
 export const baseSlideShape = {
   id: kebabCase("Slide id"),
   notes: z.optional(z.string()),
+  level: z.optional(z.literal(LEVELS, "Level must be 1, 2 or 3")),
 };
 
 /** Builds the session schema around the slide check of a slide registry. */

@@ -20,7 +20,7 @@ export function isDefinedSlideModule(module: object): boolean {
 }
 
 /** Field names every slide already has; slide-specific fields cannot reuse them. */
-export const RESERVED_FIELDS = ["id", "type", "notes"] as const;
+export const RESERVED_FIELDS = ["id", "type", "notes", "level"] as const;
 type ReservedField = (typeof RESERVED_FIELDS)[number];
 
 type SlideShape<
@@ -73,7 +73,7 @@ export interface SlideDefinition<
 > {
   readonly type: T;
   readonly label: string;
-  /** Slide-specific fields. Must not redefine id, type or notes. */
+  /** Slide-specific fields. Must not redefine id, type, notes or level. */
   readonly fields: F & { readonly [K in ReservedField]?: never };
   readonly cmsFields: readonly CmsField[];
   readonly loadComponent: () => Promise<{

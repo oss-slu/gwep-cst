@@ -149,7 +149,12 @@ async function project(
 
 const realMedia = describe.skipIf(!tools && !required);
 
-realMedia("validate-media with real files", () => {
+// These run the real media tools, and making each sound's loudness copy
+// (#62) takes two FFmpeg passes: about 3 s on 4 CPUs, which a busy CI runner
+// can stretch past Vitest's 5 s default.
+const MEDIA_TIMEOUT = 30_000;
+
+realMedia("validate-media with real files", { timeout: MEDIA_TIMEOUT }, () => {
   it("passes every supported format, a 700 KB picture with a warning, and exact size limits", async () => {
     const dir = await project(
       {
