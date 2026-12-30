@@ -81,6 +81,83 @@
 }
 
 /*
+ * The row of levels on a level slide (#131), on its own line under the
+ * title. The current level is named in words, with a check mark and a
+ * thicker dark border, so it never depends on colour alone.
+ */
+.level-buttons {
+  flex-basis: 100%;
+}
+
+.level-buttons__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level-buttons__current {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1.5rem;
+  border: 3px solid var(--color-text);
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text);
+  background: var(--color-action-soft);
+}
+
+/* Choosing the level a session starts with: one large button per level. */
+.level-choice {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.level-choice__panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  min-height: 0;
+  overflow: auto;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    var(--shadow-raised);
+}
+
+.level-choice__question {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.level-choice__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(100%, 24rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level-choice__button {
+  width: 100%;
+  min-height: 64px;
+  font-size: 1.5rem;
+}
+
+/*
  * On narrow screens such as phones the controls give the slide every pixel
  * they can: the buttons keep their text but lose the arrows, extra padding
  * and extra height, and the progress bar gives way to the text alone.
@@ -98,6 +175,15 @@
   .player__header .icon,
   .player__controls .icon {
     display: none;
+  }
+
+  /* The check mark is part of how the current level is shown. */
+  .player__header .level-buttons__current .icon {
+    display: revert;
+  }
+
+  .level-buttons__current {
+    padding-inline: 0.625rem;
   }
 
   .player__bar {

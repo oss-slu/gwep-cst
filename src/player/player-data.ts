@@ -1,4 +1,5 @@
 import type { ContentSource } from "../content/content-source.ts";
+import type { Level } from "../content/schema.ts";
 import type { SlideRegistry } from "../slides/registry.ts";
 import type { SlideComponent } from "../slides/types.ts";
 import { createLoadCache } from "../ui/load-cache.ts";
@@ -6,6 +7,8 @@ import { createLoadCache } from "../ui/load-cache.ts";
 export interface AnySlide {
   readonly id: string;
   readonly type: string;
+  /** Undefined for a slide every level shares (#132). */
+  readonly level?: Level;
 }
 
 /** The parts of a session the player uses. */

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { LEVEL_MESSAGES, misplacedLevelSlides } from "./levels.ts";
+import {
+  LEVEL_MESSAGES,
+  levelPath,
+  misplacedLevelSlides,
+  sessionLevels,
+} from "./levels.ts";
 import type { Level } from "./schema.ts";
 import { sessionSchema } from "./session-schema.ts";
 
@@ -48,6 +53,38 @@ describe("misplacedLevelSlides", () => {
       { index: 1, problem: "between-levels" },
       { index: 2, problem: "out-of-order" },
     ]);
+  });
+});
+
+describe("sessionLevels", () => {
+  it("lists the levels a session has, in order, once each", () => {
+    expect(sessionLevels(slides(undefined, 2, 2, 3, undefined))).toEqual([
+      2, 3,
+    ]);
+    expect(sessionLevels(slides(undefined, 1, 2, 3))).toEqual([1, 2, 3]);
+  });
+
+  it("finds none in a session without levels", () => {
+    expect(sessionLevels(slides(undefined, undefined))).toEqual([]);
+  });
+});
+
+describe("levelPath", () => {
+  const session: { id: string; level?: Level }[] = [
+    { id: "welcome" },
+    { id: "a1", level: 1 },
+    { id: "b1", level: 1 },
+    { id: "a2", level: 2 },
+    { id: "a3", level: 3 },
+    { id: "closing" },
+  ];
+  const ids = (level: Level) =>
+    levelPath(session, level).map((slide) => slide.id);
+
+  it("keeps the shared slides and the level's own, in session order", () => {
+    expect(ids(1)).toEqual(["welcome", "a1", "b1", "closing"]);
+    expect(ids(2)).toEqual(["welcome", "a2", "closing"]);
+    expect(ids(3)).toEqual(["welcome", "a3", "closing"]);
   });
 });
 
